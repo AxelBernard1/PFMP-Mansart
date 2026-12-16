@@ -27,6 +27,8 @@ jobs:
         run: |
           node tests/performance-browser.mjs
           PFMP_TABLET=1 node tests/performance-browser.mjs
+      - name: Viewport, keyboard and PDF rendering checks
+        run: node tests/quality-browser.mjs
       - name: Encrypted synthetic vault regression
         run: node tests/vault.mjs
       - name: Institutional authorization and audit laboratory
