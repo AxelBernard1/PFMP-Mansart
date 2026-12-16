@@ -29,7 +29,7 @@ export function createLab({verifyAssertion,now=()=>Date.now(),auditKey=randomByt
   if(!c||c.exp<=now())return reject('unknown','login');
   // Adapter is a trust boundary: production must verify signature, challenge, exact origin, RP ID, UV, credential and identity.
   let verified;try{verified=await verifyAssertion({assertion,challenge})}catch{return reject('unknown','login')}
-  if(now()>=c.exp||!verified||verified.verified!==true||verified.userVerified!==true||verified.challenge!==challenge||!Object.hasOwn(identities,verified.subject)||disabled.has(verified.subject))return reject('unknown','login');
+  if(now()>=c.exp||!verified||verified.verified!==true||verified.userVerified!==true||verified.challenge!==challenge||typeof verified.subject!=='string'||!Object.hasOwn(identities,verified.subject)||disabled.has(verified.subject))return reject('unknown','login');
   prune();if(sessions.size>=100)throw Error('Session capacity exceeded');
   const secret=token(),csrf=token(),actor=verified.subject,t=now();audit(actor,'login','-','allowed');sessions.set(hash(secret),{actor,csrf:hash(csrf),idle:t+sessionIdle,absolute:t+sessionAbsolute});return {ok:true,session:secret,csrf}
  }
