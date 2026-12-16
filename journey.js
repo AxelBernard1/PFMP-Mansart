@@ -20,7 +20,7 @@ const journeyCore=function journeyCore(){
  // Native select is reliable on touch screens; manual entry remains possible.
  const picker=document.createElement('select');picker.id='quickStudentPicker';picker.setAttribute('aria-label','Sélectionner un élève de la classe');picker.hidden=true;student.before(picker);
  const selectedClass=()=>cls.value==='__custom__'?other.value.trim():cls.value;
- function check(){try{C.validate(level.value,cls.value,other.value,student.value);submit.disabled=false}catch{submit.disabled=true}}
+ function check(){try{C.validate(level.value,cls.value,other.value,student.value);submit.disabled=!q('quickDate').value||!q('quickDate').validity.valid}catch{submit.disabled=true}refreshHistory()}
  function updateStudents(reset=true){
   if(reset)student.value='';
   const names=C.candidates(db.roster,level.value,selectedClass());
@@ -45,20 +45,22 @@ const journeyCore=function journeyCore(){
  other.oninput=()=>updateStudents();
  picker.onchange=()=>{student.value=picker.value==='__manual__'?'':picker.value;student.hidden=picker.value!=='__manual__';student.required=!student.hidden;if(!student.hidden)student.focus();check()};
  student.oninput=()=>{error.textContent='';check()};
- q('quickClose').onclick=()=>modal.close();
+ q('quickClose').onclick=()=>modal.close();q('quickDate').oninput=check;
+ function localDate(){const now=new Date();return [now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-')}
+ let previousId=null,lastClass=null;function refreshHistory(){const name=student.value.trim().replace(/\s+/g,' '),cl=selectedClass(),matches=name&&cl?Object.values(db.records).filter(r=>r.data.level===level.value&&r.data.class===cl&&String(r.data.student||'').trim().replace(/\s+/g,' ').toLocaleLowerCase('fr')===name.toLocaleLowerCase('fr')&&metrics(r.data).started).sort((a,b)=>String(b.updated).localeCompare(String(a.updated))):[];previousId=matches[0]?.id||null;q('quickHistory').hidden=!matches.length;q('quickHistoryCount').textContent=matches.length+' visite'+(matches.length>1?'s':'')+' précédente'+(matches.length>1?'s':'')+' dans cette session'}q('quickPrevious').onclick=()=>{if(previousId){modal.close();switchRecord(previousId)}};
  function open(){
-  form.reset();error.textContent='';let p=db.settings||{},known=classGroup(p.class),l=known||p.level;
+  form.reset();q('quickDate').value=localDate();error.textContent='';let p=lastClass||db.settings||{},known=classGroup(p.class),l=known||p.level;
   level.value=Object.hasOwn(profiles,l)?l:'';
   updateClasses(level.value&&(!known||known===level.value)?p.class||'':'');modal.showModal();
  }
  form.onsubmit=e=>{
   e.preventDefault();try{
-   const identity=C.validate(level.value,cls.value,other.value,student.value);
+   const identity=C.validate(level.value,cls.value,other.value,student.value);if(!q('quickDate').value||!q('quickDate').validity.valid)throw Error('Renseignez une date de visite valide.');identity.visit=q('quickDate').value;
    if(!storageOK&&!confirm('Le stockage local est indisponible. Créer une fiche en mémoire ? Exportez vos données avant de fermer l’application.'))return;
    const r=fresh();delete r.data.customGrid;Object.assign(r.data,identity);adoptDefaultGrid(r.data);
    // Replace only a never-started placeholder. No existing evaluated visit is changed.
    if(!metrics(d).started){r.id=db.active;db.records[r.id]=r}else db.records[r.id]=r;
-   modal.close();switchRecord(r.id);
+   lastClass={level:identity.level,class:identity.class};modal.close();switchRecord(r.id);
   }catch(err){error.textContent=err.message}
  };
  globalThis.openQuickStart=open;
