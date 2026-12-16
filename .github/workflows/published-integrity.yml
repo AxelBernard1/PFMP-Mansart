@@ -1,0 +1,24 @@
+name: Published demo integrity
+on:
+  push:
+    branches:
+      - develop/v0.6-classes
+    paths:
+      - 'release/demo-manifest.json'
+      - '.github/workflows/published-integrity.yml'
+      - 'tests/release-integrity.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  published-integrity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Verify published demo resources
+        run: |
+          git fetch --no-tags --depth=1 https://github.com/AxelBernard1/PFMP-Mansart.git main
+          node tests/release-integrity.mjs --published
