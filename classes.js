@@ -46,12 +46,13 @@ const rosterCore = function rosterCore(){
   const scores=new Map([['Insuffisant',0],['À renforcer',1],['Satisfaisant',2],['Très satisfaisant',3]]);
   let out={up:0,same:0,down:0};for(let k of ratingKeys){if(!scores.has(a[k])||!scores.has(b[k]))continue;let delta=scores.get(b[k])-scores.get(a[k]);out[delta>0?'up':delta<0?'down':'same']++}return out
  }
- return {norm,identity,parse,sanitize,readCSV,mergeRoster,csv,compare}
+ function importSummary(old,items){const m=mergeRoster(old,items),unique=mergeRoster([],items).items,keys=new Set(old.map(x=>identity(x.name,x.class))),counts=new Map();for(const x of unique){const k=norm(x.class),r=counts.get(k)||{class:x.class,total:0,added:0};r.total++;if(!keys.has(identity(x.name,x.class)))r.added++;counts.set(k,r)}return {...m,counts:[...counts.values()].sort((a,b)=>a.class.localeCompare(b.class,'fr'))}}
+ return {norm,identity,parse,sanitize,readCSV,mergeRoster,importSummary,csv,compare}
 };
 (function rosterUI(C){
  let list=[];
  try{list=(Array.isArray(db.roster)?db.roster:[]).map(C.sanitize)}catch(e){toast('La liste de classe enregistrée ne peut pas être lue. Elle n’a pas été modifiée.')}
- let pending=[],selection=null;
+ let pending=[],selection=null,importToken=0;
  const q=id=>document.getElementById(id);
  const keyOf=x=>C.identity(x.name,x.class);
  const visits=x=>Object.values(db.records).filter(r=>r.data&&C.identity(r.data.student,r.data.class)===keyOf(x)&&metrics(r.data).started);
@@ -68,8 +69,8 @@ const rosterCore = function rosterCore(){
   q('rosterCount').textContent=list.length+' élève'+(list.length===1?'':'s')+' dans vos listes';
  }
  function show(){if(q('records').open)q('records').close();paint();q('rosterDialog').showModal()}
- function preview(items){pending=items;const m=C.mergeRoster(list,pending);q('rosterImportStatus').textContent=m.added+' nouvel(s) élève(s) · '+m.duplicates+' doublon(s) ignoré(s)'+(m.conflicts?' · '+m.conflicts+' profil(s) différents : profil existant conservé':'');q('rosterCommit').disabled=!m.added}
- function resetImport(){pending=[];q('rosterFile').value='';q('rosterImportStatus').textContent='';q('rosterCommit').disabled=true}
+ function preview(items){pending=items;const m=C.importSummary(list,pending);q('rosterImportStatus').textContent=m.added+' nouvelle(s) inscription(s) · '+m.duplicates+' doublon(s) ignoré(s)'+(m.conflicts?' · '+m.conflicts+' profil(s) différents : profil existant conservé':'')+'\n'+m.counts.map(r=>r.class+' : '+r.total+' dans le fichier, '+r.added+' à ajouter').join('\n');q('rosterCommit').disabled=!m.added}
+ function resetImport(){importToken++;pending=[];q('rosterFile').value='';q('rosterImportStatus').textContent='';q('rosterCommit').disabled=true}
  function showStudent(x){
   selection=x;q('rosterStudentName').textContent=x.name;q('rosterStudentMeta').textContent=x.class+' · '+profiles[x.level].label;
   const rec=sorted(x);q('rosterHistory').innerHTML=rec.length?rec.map(r=>`<button class="recentrow roster-row" data-history-id="${esc(r.id)}"><span><strong>${esc(r.data.period||'Période non renseignée')}</strong><small>${esc(r.data.visit||'Date non renseignée')} · ${esc(r.data.company||'Entreprise non renseignée')} · ${esc(status(r))}</small></span><span aria-hidden="true">›</span></button>`).join(''):'<p class="note">Aucune visite enregistrée pour cet élève.</p>';
@@ -85,7 +86,7 @@ const rosterCore = function rosterCore(){
  q('openRosterImport').onclick=()=>{resetImport();q('rosterDefaultClass').value=q('rosterClassFilter').value||db.settings.class||'';q('rosterDefaultLevel').value=q('rosterLevelFilter').value||classGroup(q('rosterDefaultClass').value)||profileOf(db.settings);q('rosterDialog').close();syncClassPicker('rosterDefaultLevel','rosterDefaultClass','rosterDefaultClassPicker');q('rosterImport').showModal()};
  q('closeRosterImport').onclick=()=>{q('rosterImport').close();show()};
  q('rosterTemplate').onclick=()=>download(new Blob([C.csv([['nom','prénom','classe','profil'],['EXEMPLE','Élève','3PM','3e']])],{type:'text/csv;charset=utf-8'}),'modele-classe.csv');
- q('rosterFile').onchange=async e=>{pending=[];q('rosterCommit').disabled=true;try{let f=e.target.files[0];if(!f)return;if(f.size>1024*1024)throw Error('Fichier supérieur à 1 Mo.');let raw=await f.text();preview(C.readCSV(raw,q('rosterDefaultClass').value,q('rosterDefaultLevel').value))}catch(err){q('rosterImportStatus').textContent=err.message} };
+ q('rosterFile').onchange=async e=>{const token=++importToken;pending=[];q('rosterCommit').disabled=true;q('rosterImportStatus').textContent='';try{let f=e.target.files[0];if(!f)return;if(f.size>1024*1024)throw Error('Fichier supérieur à 1 Mo.');q('rosterImportStatus').textContent='Lecture du fichier…';let raw=await f.text();if(token!==importToken)return;preview(C.readCSV(raw,q('rosterDefaultClass').value,q('rosterDefaultLevel').value))}catch(err){if(token===importToken)q('rosterImportStatus').textContent=err.message} };
  q('rosterDefaultClass').oninput=q('rosterDefaultLevel').onchange=resetImport;
  q('rosterCommit').onclick=()=>{if(!pending.length)return;const m=C.mergeRoster(list,pending);if(list.length+m.added>5000){q('rosterImportStatus').textContent='Maximum 5 000 élèves.';return}const ok=save(m.items);resetImport();q('rosterImport').close();show();toast(ok?m.added+' élève(s) ajouté(s).':'Liste modifiée en mémoire : exportez-la immédiatement.')};
  q('rosterManual').onsubmit=e=>{e.preventDefault();try{const x=C.sanitize({name:q('manualName').value,class:q('rosterDefaultClass').value,level:q('rosterDefaultLevel').value}),m=C.mergeRoster(list,[x]);if(!m.added)throw Error('Élève déjà présent dans cette classe.');if(list.length>=5000)throw Error('Maximum 5 000 élèves.');const ok=save(m.items);q('manualName').value='';q('rosterImport').close();show();toast(ok?'Élève ajouté.':'Élève ajouté en mémoire seulement. Exportez la liste.')}catch(err){q('rosterImportStatus').textContent=err.message}};
