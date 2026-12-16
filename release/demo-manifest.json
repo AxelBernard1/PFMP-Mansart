@@ -1,12 +1,12 @@
 {
   "format": 1,
-  "scope": "Public demo V0.26 and synthetic vault V0.16 only",
+  "scope": "Public demo V0.27 and synthetic vault V0.16 only",
   "files": [
     {
       "source": "index.html",
       "public": "preview/index.html",
-      "sourceBlob": "6cd9d6640bbde6284a644b6654c9b1189306c51c",
-      "publicBlob": "c68108d9b4e562e26cec243cbe3232788d416e25",
+      "sourceBlob": "ee2233121614a7b001eef2a9db522e1696d23d4d",
+      "publicBlob": "5fc402048730a4337b19cd448dc198bf97754eb7",
       "transform": true
     },
     {
