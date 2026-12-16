@@ -7,7 +7,7 @@ const gitBlob=bytes=>createHash('sha1').update('blob '+bytes.length+'\0').update
 const sha256=bytes=>createHash('sha256').update(bytes).digest('hex');
 const safePath=p=>typeof p==='string'&&/^[a-zA-Z0-9._/-]+$/.test(p)&&!p.split('/').includes('..')&&!p.startsWith('/');
 assert.equal(manifest.format,1);
-assert.equal(manifest.files.length,11);
+const expected=['index.html','mansart.js','pdf.js','app.js','classes.js','organisation.js','journey.js','interface.js','vault/index.html','vault/vault-core.js','vault/vault-ui.js','vault/vault.css'];assert.deepEqual(manifest.files.map(f=>f.source).sort(),expected.sort());assert.equal(new Set(manifest.files.map(f=>f.public)).size,expected.length);
 const published=process.argv.includes('--published');
 for(const f of manifest.files){
  assert.ok(safePath(f.source)&&safePath(f.public)&&f.public.startsWith('preview/'));
