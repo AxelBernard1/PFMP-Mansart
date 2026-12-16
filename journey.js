@@ -60,7 +60,7 @@ const journeyCore=function journeyCore(){
    const r=fresh();delete r.data.customGrid;Object.assign(r.data,identity);adoptDefaultGrid(r.data);
    // Replace only a never-started placeholder. No existing evaluated visit is changed.
    if(!metrics(d).started){r.id=db.active;db.records[r.id]=r}else db.records[r.id]=r;
-   lastClass={level:identity.level,class:identity.class};modal.close();switchRecord(r.id);
+   lastClass={level:identity.level,class:identity.class};modal.close();switchRecord(r.id,'overview');
   }catch(err){error.textContent=err.message}
  };
  globalThis.openQuickStart=open;
