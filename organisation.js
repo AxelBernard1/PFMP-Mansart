@@ -63,19 +63,18 @@ function backupCrypto(){
  function requireCrypto(){if(!globalThis.crypto?.subtle)throw Error('Chiffrement indisponible : ouvrez le site HTTPS dans Safari ou Chrome.')}
  function encode64(a){let out='';for(let i=0;i<a.length;i+=32768)out+=String.fromCharCode(...a.subarray(i,i+32768));return btoa(out)}
  function decode64(s,limit){if(typeof s!=='string'||s.length>limit||s.length%4!==0||!/^[A-Za-z0-9+/]+={0,2}$/.test(s))throw Error('Sauvegarde chiffrée invalide.');return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
- async function derive(password,salt){const material=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+ async function derive(password,salt,usage){const bytes=enc.encode(password);try{const material=await crypto.subtle.importKey('raw',bytes,'PBKDF2',false,['deriveKey']);return await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations},material,{name:'AES-GCM',length:256},false,[usage])}finally{bytes.fill(0)}}
  async function encrypt(payload,password){
-  requireCrypto();if(typeof password!=='string'||password.length<12)throw Error('Choisissez un mot de passe d’au moins 12 caractères.');
-  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),k=await derive(password,salt);
-  const bytes=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,tagLength:128},k,enc.encode(JSON.stringify(payload))));
+  requireCrypto();if(typeof password!=='string'||password.length<12||password.length>256)throw Error('Choisissez un mot de passe de 12 à 256 caractères.');
+  const plain=enc.encode(JSON.stringify(payload));let bytes;try{if(plain.length>16*1024*1024)throw Error('Sauvegarde trop volumineuse.');var salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const k=await derive(password,salt,'encrypt');bytes=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,tagLength:128},k,plain))}finally{plain.fill(0)}
   return {format:'mansart-encrypted-1',kdf:'PBKDF2-SHA256',iterations,cipher:'AES-256-GCM',salt:encode64(salt),iv:encode64(iv),ciphertext:encode64(bytes)}
  }
  async function decrypt(envelope,password){
-  requireCrypto();if(!password)throw Error('Saisissez le mot de passe de la sauvegarde.');
+  requireCrypto();if(typeof password!=='string'||!password||password.length>256)throw Error('Mot de passe invalide.');
   if(envelope.format!=='mansart-encrypted-1'||envelope.iterations!==iterations||envelope.kdf!=='PBKDF2-SHA256'||envelope.cipher!=='AES-256-GCM')throw Error('Format chiffré non reconnu.');
   const salt=decode64(envelope.salt,24),iv=decode64(envelope.iv,16),bytes=decode64(envelope.ciphertext,30*1024*1024);
   if(salt.length!==16||iv.length!==12||bytes.length<16)throw Error('Sauvegarde chiffrée invalide.');
-  try{const k=await derive(password,salt);const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv,tagLength:128},k,bytes);return JSON.parse(dec.decode(plain))}catch(e){throw Error('Mot de passe incorrect ou fichier altéré.')}
+  try{const k=await derive(password,salt,'decrypt');const plain=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv,tagLength:128},k,bytes));try{return JSON.parse(dec.decode(plain))}finally{plain.fill(0)}}catch(e){throw Error('Mot de passe incorrect ou fichier altéré.')}
  }
  return {encrypt,decrypt}
 }
