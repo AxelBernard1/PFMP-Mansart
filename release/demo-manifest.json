@@ -1,12 +1,12 @@
 {
   "format": 1,
-  "scope": "Public demo V0.28 and synthetic vault V0.16 only",
+  "scope": "Public demo V0.29 and synthetic vault V0.16 only",
   "files": [
     {
       "source": "index.html",
       "public": "preview/index.html",
-      "sourceBlob": "4f99dd6e473d46c8502627ea7eb678722452acfe",
-      "publicBlob": "e5cfe3c644d6f3bad127cf726bd6b3a5b16c6ab5",
+      "sourceBlob": "aa7ea4d0e9356bdf9e8a31a3944c981d800e8b76",
+      "publicBlob": "67467c39fd70ebdaea83d6a93c1eb3485fb27a16",
       "transform": true
     },
     {
@@ -17,10 +17,17 @@
       "transform": false
     },
     {
+      "source": "pdf.js",
+      "public": "preview/v029-pdf.js",
+      "sourceBlob": "7899dc665590f65e1fd619a134953c5137c017ff",
+      "publicBlob": "7899dc665590f65e1fd619a134953c5137c017ff",
+      "transform": false
+    },
+    {
       "source": "app.js",
-      "public": "preview/v028-app.js",
-      "sourceBlob": "bbfa4c314092d1e2f989c05cb61dd55b106842b0",
-      "publicBlob": "bbfa4c314092d1e2f989c05cb61dd55b106842b0",
+      "public": "preview/v029-app.js",
+      "sourceBlob": "4ecafd5468699bf8a5124d636a46981d3a8d6ad2",
+      "publicBlob": "4ecafd5468699bf8a5124d636a46981d3a8d6ad2",
       "transform": false
     },
     {
@@ -39,9 +46,9 @@
     },
     {
       "source": "journey.js",
-      "public": "preview/v028-journey.js",
-      "sourceBlob": "7b61318fa9fa8785de8b61a98a6bfbdddaef0e9b",
-      "publicBlob": "7b61318fa9fa8785de8b61a98a6bfbdddaef0e9b",
+      "public": "preview/v029-journey.js",
+      "sourceBlob": "f21ea1ea3773282eec801739920999b4d3205299",
+      "publicBlob": "f21ea1ea3773282eec801739920999b4d3205299",
       "transform": false
     },
     {
