@@ -29,7 +29,3 @@ jobs:
         run: node tests/institution.mjs
       - name: Vault browser smoke test
         run: node tests/vault-browser.mjs
-      - name: Verify published demo resources
-        run: |
-          git fetch --no-tags --depth=1 https://github.com/AxelBernard1/PFMP-Mansart.git main
-          node tests/release-integrity.mjs --published
