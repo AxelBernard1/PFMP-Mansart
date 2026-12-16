@@ -30,11 +30,12 @@ const journeyCore=function journeyCore(){
   picker.innerHTML='<option value="">Choisir un élève…</option>'+names.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('')+'<option value="__manual__">Saisir un autre élève</option>';
   if(names.length&&ready){if(names.includes(student.value)){picker.value=student.value;student.hidden=true;student.required=false}else if(student.value){picker.value='__manual__';student.hidden=false;student.required=true}else{student.hidden=true;student.required=false}}
   else {student.hidden=false;student.required=true}
-  hint.textContent=!ready?'':names.length?'Choisissez un élève ou saisissez un autre nom.':'Saisissez le nom de l’élève.';
+  hint.textContent=!ready?'':names.length?names.length+' élève'+(names.length===1?'':'s')+' dans la liste de cette classe.':'Liste non importée ou vide : saisissez le nom de l’élève.';
   error.textContent='';check();
  }
  function updateClasses(preferred=''){
   cls.disabled=!level.value;cls.innerHTML=level.value?classOptions(level.value,preferred):'<option value="">Choisir d’abord une formation</option>';
+  for(const option of cls.options){if(!option.value||option.value==='__custom__')continue;const n=C.candidates(db.roster,level.value,option.value).length;if(n)option.textContent+=' · '+n+' élève'+(n===1?'':'s')}
   if(preferred&&level.value&&!(MANSART_CLASSES[level.value]||[]).includes(preferred)){cls.value='__custom__';other.value=preferred}else{cls.value=preferred||'';other.value=''}
   q('quickOtherWrap').hidden=cls.value!=='__custom__';other.required=cls.value==='__custom__';other.disabled=!other.required;
   updateStudents();
