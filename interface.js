@@ -5,3 +5,5 @@
 
 /* Fermer le menu secondaire avant d’ouvrir un autre panneau. */
 (function(){let dialog=$('#homeMoreDialog');$('#openHomeMore').onclick=()=>dialog.showModal();$('#closeHomeMore').onclick=()=>dialog.close();$('#moreSettings').onclick=()=>{dialog.close();$('#settingsBtn').click()};for(let id of ['openPlanning','openGrid','openFullBackup']){let el=document.getElementById(id),old=el.onclick;el.onclick=()=>{dialog.close();old()}}})();
+
+$('#resetDemo').onclick=()=>{if(confirm('Effacer toutes les saisies de cette session de démonstration ? Les fichiers déjà téléchargés ne seront pas supprimés.'))location.reload()};
