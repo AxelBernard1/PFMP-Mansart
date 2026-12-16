@@ -1,13 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { webcrypto } from 'node:crypto';
 import assert from 'node:assert/strict';
-const names=['index.html','mansart.js','app.js','classes.js','organisation.js','journey.js','interface.js'];
+const names=['index.html','mansart.js','pdf.js','app.js','classes.js','organisation.js','journey.js','interface.js'];
 const files=Object.fromEntries(names.map(n=>[n,readFileSync(new URL('../'+n,import.meta.url),'utf8')]));
 async function auditDemo(files){
  const checks=[];function check(name,condition){if(!condition)throw Error(name);checks.push(name)}
- const h=files["index.html"],names=["mansart.js","app.js","classes.js","organisation.js","journey.js","interface.js"],source=names.map(n=>files[n]).join("\n");
+ const h=files["index.html"],names=["mansart.js","pdf.js","app.js","classes.js","organisation.js","journey.js","interface.js"],source=names.map(n=>files[n]).join("\n");
  new Function(source);check("Syntaxe combinée",true);
- const scripts=[...h.matchAll(/<script\b([^>]*)>/g)].map(x=>x[1]);check("Six scripts locaux uniquement",scripts.length===names.length&&scripts.every((s,i)=>s.trim()==='src="./'+names[i]+'"'));
+ const scripts=[...h.matchAll(/<script\b([^>]*)>/g)].map(x=>x[1]);check("Sept scripts locaux uniquement",scripts.length===names.length&&scripts.every((s,i)=>s.trim()==='src="./'+names[i]+'"'));
  const csp=h.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)?.[1]||"";
  for(const rule of ["script-src 'self'","script-src-attr 'none'","connect-src 'none'","worker-src 'none'","object-src 'none'","base-uri 'none'","form-action 'none'"])check("CSP : "+rule,csp.split(";").map(x=>x.trim()).includes(rule));
  check("Pas de script inline ni d’événement inline",!/<script\s*>|<[^>]+\son[a-z]+\s*=/i.test(h));
@@ -58,7 +58,7 @@ function auditPrivacy(files){
  return checks
 }
 async function auditPDF(files){
- const m=files["app.js"],src=m.slice(m.indexOf("async function makePDF()"),m.indexOf("\n$('#pdf').onclick"));
+ const m=files["app.js"],src=files["pdf.js"]+"\n"+m.slice(m.indexOf("async function makePDF()"),m.indexOf("\n$('#pdf').onclick"));
  const d={student:"ELEVE FICTIF AVANT",school:"ECOLE TEST",level:"cap",logo:"data:image/jpeg;base64,AA=="};
  const cfg=[{}],profiles={cap:{label:"CAP",subtitle:"TEST"}};
  const reportSections=()=>[{title:"Identité",rows:[["Élève",d.student],["Observations",("texte de démonstration ").repeat(450)]]}];
