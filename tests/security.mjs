@@ -70,7 +70,8 @@ async function auditPDF(files){
  const marker=hex("DÉMONSTRATION");const pageCount=Number(raw.match(/\/Type \/Pages \/Count (\d+)/)?.[1]);if(!(pageCount>1))throw Error("PDF multipage attendu");
  if(raw.split(marker).length-1<pageCount*2)throw Error("Marquage PDF incomplet");
  if(!raw.includes(hex("ELEVE FICTIF AVANT"))||raw.includes(hex("ELEVE FICTIF APRES")))throw Error("Instantané PDF incohérent");
- return ["PDF multipage avec marquage haut et bas","Instantané figé avant traitement asynchrone"];
+ if(!raw.includes(hex("Observations"))||!raw.includes(hex("suite")))throw Error("Paragraphes et repères de continuation PDF manquants");
+ return ["PDF multipage avec marquage haut et bas","Instantané figé avant traitement asynchrone","Paragraphes longs et repères de continuation"];
 }
 for(const c of [...auditPrivacy(files),...await auditPDF(files)])console.log('PASS '+c);
 await assert.rejects(C.encrypt(payload,'x'.repeat(257)));console.log('PASS Longueur maximale du mot de passe');
