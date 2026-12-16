@@ -44,7 +44,7 @@ function validateBackupCore(){
   if(!object(d.records)||Object.keys(d.records).length>1000)throw Error('Liste de fiches invalide.');
   const records=Object.fromEntries(Object.entries(d.records).map(([id,r])=>[id,record(r,id)]));
   if(!safeKey(d.active)||!Object.hasOwn(records,d.active))throw Error('Fiche active absente.');
-  if(!object(d.settings)||!['light','dark'].includes(d.theme))throw Error('Préférences invalides.');
+  if(!object(d.settings)||!['light','dark','system'].includes(d.theme))throw Error('Préférences invalides.');
   let settings={};for(let k of ['school','teacher','class']){if(d.settings[k]!==undefined){if(!textValue(d.settings[k],160))throw Error('Préférence invalide.');settings[k]=d.settings[k]}}
   if(d.settings.logo!==undefined){if(d.settings.logo!==''&&!img(d.settings.logo,'jpeg',500000))throw Error('Logo des réglages invalide.');settings.logo=d.settings.logo}
   if(d.settings.level!==undefined){if(!Object.hasOwn(profiles,d.settings.level))throw Error('Profil des réglages invalide.');settings.level=d.settings.level}
