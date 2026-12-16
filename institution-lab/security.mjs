@@ -40,7 +40,7 @@ export function createLab({verifyAssertion,now=()=>Date.now(),auditKey=randomByt
   const actor=s.actor,role=identities[actor],r=typeof id==='string'?records.get(id):undefined;
   const resource=r?r.id:'-';
   if(!safeToken(csrf)||!equal(hash(csrf),s.csrf))return reject(actor,knownAction,resource);
-  if(action==='logout'){audit(actor,action,'-','allowed');sessions.delete(hash(session));return {ok:true}}
+  if(action==='logout'){sessions.delete(hash(session));audit(actor,action,'-','allowed');return {ok:true}}
   const inScope=record=>role.classes.includes(record.class);
   if(action==='list'&&['teacher','coordinator'].includes(role.role)){const items=[...records.values()].filter(inScope).map(x=>({...x}));audit(actor,action,'-','allowed');s.idle=now()+sessionIdle;return {ok:true,items}}
   if(action==='read'&&r&&inScope(r)){audit(actor,action,resource,'allowed');s.idle=now()+sessionIdle;return {ok:true,record:{...r}}}
@@ -53,7 +53,7 @@ export function createLab({verifyAssertion,now=()=>Date.now(),auditKey=randomByt
   return reject(actor,knownAction,resource)
  }
  // Trusted administrative operation, not a user-facing endpoint.
- function revoke(actor){if(!Object.hasOwn(identities,actor))throw Error('Unknown synthetic identity');audit(actor,'revoke','-','allowed');disabled.add(actor);for(const [k,v] of sessions)if(v.actor===actor)sessions.delete(k)}
+ function revoke(actor){if(!Object.hasOwn(identities,actor))throw Error('Unknown synthetic identity');disabled.add(actor);for(const [k,v] of sessions)if(v.actor===actor)sessions.delete(k);audit(actor,'revoke','-','allowed')}
  return {begin,authenticate,access,revoke}
 }
 export function verifyAudit(entries,head,key){
