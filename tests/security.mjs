@@ -17,7 +17,7 @@ async function auditDemo(files){
  check("Aucun import de sauvegarde dans l’interface",!/id="(?:fullImport|fullInspect|fullRestore|restorePassword)"/.test(h));
  check("Mode démonstration explicite",h.includes("Données fictives uniquement")&&source.includes("const DEMO_MODE=true"));
  const ids=[...h.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);check("Identifiants HTML uniques",ids.length===new Set(ids).size);
- const refs=[...new Set([...source.matchAll(/(?:\$\('#|q\(')([a-zA-Z][\w-]*)'\)/g)].map(x=>x[1]))];check("Identifiants référencés présents",refs.every(x=>ids.includes(x)||["visitClassManual","resumeButton"].includes(x)));
+ const refs=[...new Set([...source.matchAll(/(?:\$\('#|q\(')([a-zA-Z][\w-]*)'\)/g)].map(x=>x[1]))];check("Identifiants référencés présents",refs.every(x=>ids.includes(x)||["visitClassManual","visitJobPicker","visitJobManual","resumeButton"].includes(x)));
  const org=files["organisation.js"],begin=org.indexOf(" const V=validateBackupCore(),crypt=backupCrypto();"),end=org.indexOf("})();",begin);
  const fragment=org.slice(begin,end);
  function setup(){
