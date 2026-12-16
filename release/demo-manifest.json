@@ -1,0 +1,83 @@
+{
+  "format": 1,
+  "scope": "Public demo V0.15 and synthetic vault V0.16 only",
+  "files": [
+    {
+      "source": "index.html",
+      "public": "preview/index.html",
+      "sourceBlob": "57a3ff7ca51c296690e8c48cebd1eb9c431b4a4a",
+      "publicBlob": "0d61c1e0c4814c6877f7a2dc03d92b03d4653ae8",
+      "transform": true
+    },
+    {
+      "source": "mansart.js",
+      "public": "preview/v013-mansart.js",
+      "sourceBlob": "9c1ae824fbe8115f53964e8dee0f3a7595ebab74",
+      "publicBlob": "9c1ae824fbe8115f53964e8dee0f3a7595ebab74",
+      "transform": false
+    },
+    {
+      "source": "app.js",
+      "public": "preview/v015-app.js",
+      "sourceBlob": "f1bf48b3a3af43493283c91f40bece456b8c4915",
+      "publicBlob": "f1bf48b3a3af43493283c91f40bece456b8c4915",
+      "transform": false
+    },
+    {
+      "source": "classes.js",
+      "public": "preview/v014-classes.js",
+      "sourceBlob": "1c6d8a4b97cdb0aa17f229cf6ff21c5b96b02e37",
+      "publicBlob": "1c6d8a4b97cdb0aa17f229cf6ff21c5b96b02e37",
+      "transform": false
+    },
+    {
+      "source": "organisation.js",
+      "public": "preview/v015-organisation.js",
+      "sourceBlob": "b35a63231547e6339b5ac0ec92454264ef823c47",
+      "publicBlob": "b35a63231547e6339b5ac0ec92454264ef823c47",
+      "transform": false
+    },
+    {
+      "source": "journey.js",
+      "public": "preview/v013-journey.js",
+      "sourceBlob": "a37961b08e73e15def7f16e4d7a5da06d4812192",
+      "publicBlob": "a37961b08e73e15def7f16e4d7a5da06d4812192",
+      "transform": false
+    },
+    {
+      "source": "interface.js",
+      "public": "preview/v015-interface.js",
+      "sourceBlob": "f44c01263be4405bba53261110ffdf213c477a25",
+      "publicBlob": "f44c01263be4405bba53261110ffdf213c477a25",
+      "transform": false
+    },
+    {
+      "source": "vault/index.html",
+      "public": "preview/vault/index.html",
+      "sourceBlob": "fac8e65654527a96e47409c633aeb4fd826baaec",
+      "publicBlob": "fac8e65654527a96e47409c633aeb4fd826baaec",
+      "transform": false
+    },
+    {
+      "source": "vault/vault-core.js",
+      "public": "preview/vault/vault-core.js",
+      "sourceBlob": "53d71ea5a583176bae786a933865f586aed8ed8e",
+      "publicBlob": "53d71ea5a583176bae786a933865f586aed8ed8e",
+      "transform": false
+    },
+    {
+      "source": "vault/vault-ui.js",
+      "public": "preview/vault/vault-ui.js",
+      "sourceBlob": "b4c46e2b97377e24e0a6d03c6173c97222aa549a",
+      "publicBlob": "b4c46e2b97377e24e0a6d03c6173c97222aa549a",
+      "transform": false
+    },
+    {
+      "source": "vault/vault.css",
+      "public": "preview/vault/vault.css",
+      "sourceBlob": "3174beaa1e0def525a66d0f5bf520b81ddfd9315",
+      "publicBlob": "3174beaa1e0def525a66d0f5bf520b81ddfd9315",
+      "transform": false
+    }
+  ]
+}
