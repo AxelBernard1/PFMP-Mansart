@@ -1,12 +1,12 @@
 {
   "format": 1,
-  "scope": "Public demo V0.21 and synthetic vault V0.16 only",
+  "scope": "Public demo V0.22 and synthetic vault V0.16 only",
   "files": [
     {
       "source": "index.html",
       "public": "preview/index.html",
-      "sourceBlob": "11e4eb07b6e7c4a8426cda9d255552274569fd5e",
-      "publicBlob": "5f88d1200d150a266f5d20f68ee4ac337f8afe51",
+      "sourceBlob": "60f1122d5117db5434e177171fcecfcb997b20ba",
+      "publicBlob": "6d9391c0e4fd89f47baf62dcd0631a26e3947d56",
       "transform": true
     },
     {
@@ -18,9 +18,9 @@
     },
     {
       "source": "app.js",
-      "public": "preview/v021-app.js",
-      "sourceBlob": "8cebe3a54e5149e2b8f2a9bf1bafc9299fd309da",
-      "publicBlob": "8cebe3a54e5149e2b8f2a9bf1bafc9299fd309da",
+      "public": "preview/v022-app.js",
+      "sourceBlob": "44c5e5e8bd7db112af73a5e9f25922723fadb05a",
+      "publicBlob": "44c5e5e8bd7db112af73a5e9f25922723fadb05a",
       "transform": false
     },
     {
@@ -32,9 +32,9 @@
     },
     {
       "source": "organisation.js",
-      "public": "preview/v015-organisation.js",
-      "sourceBlob": "b35a63231547e6339b5ac0ec92454264ef823c47",
-      "publicBlob": "b35a63231547e6339b5ac0ec92454264ef823c47",
+      "public": "preview/v022-organisation.js",
+      "sourceBlob": "c924090a1ba8c999f0cc4247f3178d22f767d365",
+      "publicBlob": "c924090a1ba8c999f0cc4247f3178d22f767d365",
       "transform": false
     },
     {
