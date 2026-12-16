@@ -23,3 +23,7 @@ jobs:
         run: node tests/browser-smoke.mjs
       - name: Encrypted synthetic vault regression
         run: node tests/vault.mjs
+      - name: Institutional authorization and audit laboratory
+        run: node tests/institution.mjs
+      - name: Vault browser smoke test
+        run: node tests/vault-browser.mjs
