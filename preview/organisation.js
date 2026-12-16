@@ -36,7 +36,7 @@ function validateBackupCore(){
  }
  function record(r,id){
   if(!object(r)||!safeKey(id)||!textValue(r.updated,100)||Number.isNaN(Date.parse(r.updated)))throw Error('Identifiant ou date de fiche invalide.');
-  return {id,updated:r.updated,data:data(r.data)}
+  const out={id,updated:r.updated,data:data(r.data)};const m=r.lastStep;if(m&&Number.isInteger(m.section)&&m.section>=0&&m.section<8&&typeof m.criterion==='string'&&m.criterion.length<=100)out.lastStep={section:m.section,criterion:m.criterion};return out
  }
  function state(p){
   if(!object(p)||p.format!=='mansart-2'||!object(p.state))throw Error('Format de sauvegarde complète inconnu.');
