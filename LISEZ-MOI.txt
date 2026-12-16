@@ -1,0 +1,5 @@
+CAP STAGE — Version 0.5.1 (test)
+
+GitHub Pages : Settings > Pages > Deploy from a branch > main > / (root).
+Ouvrir en HTTPS dans Safari. Après le premier chargement, tester le mode avion et l’installation sur l’écran d’accueil.
+Les données restent dans le navigateur, sans synchronisation ni chiffrement. Ne jamais déposer de fiches réelles, PDF ou JSON dans ce dépôt public. Valider l’usage avec l’établissement. Exporter une sauvegarde JSON avant les mises à jour. Signatures manuscrites non certifiées. Tester avec des données fictives.
