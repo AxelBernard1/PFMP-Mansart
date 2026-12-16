@@ -30,6 +30,8 @@ const altered=snapshot.entries.map(x=>({...x}));altered[0].actor='teacher-b';ass
 assert.equal(verifyAudit(snapshot.entries.slice(0,-1),snapshot.head,key),false);
 const serialized=JSON.stringify(snapshot.entries);for(const secret of [a.session,a.csrf,assertion.proof])assert.ok(!serialized.includes(secret));
 time+=300000;assert.equal(req(co,'list').ok,false);
-let fresh=await login('teacher-b');for(let i=0;i<11;i++){time+=299000;assert.equal(req(fresh,'list').ok,true)}time+=311000;assert.equal(req(fresh,'list').ok,false);
+let fresh=await login('teacher-b');for(let i=0;i<11;i++){time+=299000;assert.equal(req(fresh,'list').ok,true)}time+=299000;assert.equal(req(fresh,'list').ok,true);time+=12000;assert.equal(req(fresh,'list').ok,false);
 const saturated=createLab({maxAudit:1,verifyAssertion:async({challenge})=>({verified:true,userVerified:true,challenge,subject:'teacher-b'})});const sc=saturated.begin(),ss=await saturated.authenticate({...sc,assertion:{}});assert.throws(()=>saturated.access({...ss,action:'list'}));
 console.log('PASS institutional lab: scoped access, deny by default, forged roles, CSRF, challenge expiry and replay, UV, revocation, session expiry, concurrent version checks, audit integrity and fail closed');
+
+let finish;const concurrent=createLab({verifyAssertion:({challenge})=>new Promise(r=>finish=()=>r({verified:true,userVerified:true,challenge,subject:'teacher-a'}))});const challenge=concurrent.begin();const pending=concurrent.authenticate({...challenge,assertion:{}});assert.equal((await concurrent.authenticate({...challenge,assertion:{}})).ok,false);finish();assert.ok((await pending).ok);console.log('PASS challenge concurrent à usage unique et expiration absolue indépendante de l’inactivité');
