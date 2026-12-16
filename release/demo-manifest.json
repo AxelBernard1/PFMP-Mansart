@@ -1,12 +1,12 @@
 {
   "format": 1,
-  "scope": "Public demo V0.20 and synthetic vault V0.16 only",
+  "scope": "Public demo V0.21 and synthetic vault V0.16 only",
   "files": [
     {
       "source": "index.html",
       "public": "preview/index.html",
-      "sourceBlob": "c3e5bf676b54f1bc7bf9d8793e74ee96ca2852ac",
-      "publicBlob": "071a9887e7e3ec32e8257d319b5127e025056f22",
+      "sourceBlob": "11e4eb07b6e7c4a8426cda9d255552274569fd5e",
+      "publicBlob": "5f88d1200d150a266f5d20f68ee4ac337f8afe51",
       "transform": true
     },
     {
@@ -18,9 +18,9 @@
     },
     {
       "source": "app.js",
-      "public": "preview/v020-app.js",
-      "sourceBlob": "47d4a32841061d9758f7d8c3599a546aeef4c771",
-      "publicBlob": "47d4a32841061d9758f7d8c3599a546aeef4c771",
+      "public": "preview/v021-app.js",
+      "sourceBlob": "8cebe3a54e5149e2b8f2a9bf1bafc9299fd309da",
+      "publicBlob": "8cebe3a54e5149e2b8f2a9bf1bafc9299fd309da",
       "transform": false
     },
     {
