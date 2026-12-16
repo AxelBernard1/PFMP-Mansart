@@ -19,3 +19,5 @@ jobs:
           persist-credentials: false
       - name: Static safeguards and cryptographic regression tests
         run: node tests/security.mjs
+      - name: Real browser smoke test (synthetic data)
+        run: node tests/browser-smoke.mjs
