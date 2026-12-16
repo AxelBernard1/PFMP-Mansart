@@ -2,7 +2,7 @@
 const rosterCore = function rosterCore(){
  const norm=s=>String(s??'').trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr').replace(/\s+/g,' ');
  const identity=(name,cls)=>JSON.stringify([norm(cls),norm(name)]);
- const levels=['3e','cap','bac'];
+ const levels=['3e','cap','bac','cs','tp','dec'];
  function parse(raw){
   raw=String(raw).replace(/^\uFEFF/,''); if(!raw.trim())throw Error('Le fichier est vide.');
   let first=raw.split(/\r?\n/)[0],sep=first.includes(';')?';':first.includes('\t')?'\t':',';
@@ -23,7 +23,7 @@ const rosterCore = function rosterCore(){
  function sanitize(item){
   const name=String(item.name??'').trim().replace(/\s+/g,' '),cls=String(item.class??'').trim().replace(/\s+/g,' '),level=String(item.level??'').trim();
   if(!name||!cls||name.length>160||cls.length>80||!levels.includes(level))throw Error('Nom, classe ou profil invalide.');
-  return {name,class:cls,level};
+  const known=classGroup(cls);if(known&&known!==level)throw Error('La classe '+cls+' ne correspond pas au profil '+level+'.');return {name,class:known?cls.toUpperCase():cls,level};
  }
  function readCSV(raw,defaultClass,defaultLevel){
   let rows=parse(raw),h=rows.shift().map(norm),ni=h.indexOf('nom'),pi=h.indexOf('prenom'),fi=h.indexOf('eleve'),ci=h.indexOf('classe'),li=h.indexOf('profil');
@@ -31,7 +31,7 @@ const rosterCore = function rosterCore(){
   if(new Set(h).size!==h.length)throw Error('Les en-têtes doivent être uniques.');
   return rows.map((r,i)=>{
    if(r.length!==h.length)throw Error('Ligne '+(i+2)+' : nombre de colonnes incorrect.');
-   try{return sanitize({name:fi>=0?r[fi]:[r[ni],pi>=0?r[pi]:''].filter(Boolean).join(' '),class:(ci>=0?r[ci]:'')||defaultClass,level:norm((li>=0?r[li]:'')||defaultLevel)})}
+   try{return sanitize({name:fi>=0?r[fi]:[r[ni],pi>=0?r[pi]:''].filter(Boolean).join(' '),class:(ci>=0?r[ci]:'')||defaultClass,level:norm((li>=0?r[li]:'')||classGroup((ci>=0?r[ci]:'')||defaultClass)||defaultLevel)})}
    catch(e){throw Error('Ligne '+(i+2)+' : '+e.message)}
   })
  }
@@ -58,9 +58,9 @@ const rosterCore = function rosterCore(){
  const sorted=x=>visits(x).sort((a,b)=>String(b.data.visit||'').localeCompare(String(a.data.visit||''))||String(b.updated).localeCompare(String(a.updated)));
  const status=r=>metrics(r.data).complete?'Complète':'À terminer';
  function save(items){db.roster=items;list=items;persist(false);paint();return storageOK}
- function current(){const cl=q('rosterClassFilter').value,search=C.norm(q('rosterSearch').value);return list.filter(x=>(!cl||x.class===cl)&&C.norm(x.name).includes(search))}
+ function current(){const cl=q('rosterClassFilter').value,level=q('rosterLevelFilter').value,search=C.norm(q('rosterSearch').value);return list.filter(x=>(!level||x.level===level)&&(!cl||x.class===cl)&&C.norm(x.name).includes(search))}
  function paint(){
-  const sel=q('rosterClassFilter'),cl=sel.value,classes=[...new Set(list.map(x=>x.class))].sort((a,b)=>a.localeCompare(b,'fr'));sel.innerHTML='<option value="">Toutes les classes</option>'+classes.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');if(classes.includes(cl))sel.value=cl;
+  const sel=q('rosterClassFilter'),cl=sel.value,level=q('rosterLevelFilter').value,classes=[...new Set([...(level?MANSART_CLASSES[level]:Object.values(MANSART_CLASSES).flat()),...list.filter(x=>!level||x.level===level).map(x=>x.class)])].sort((a,b)=>a.localeCompare(b,'fr'));sel.innerHTML='<option value="">Toutes les classes</option>'+classes.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');if(classes.includes(cl))sel.value=cl;
   const rows=current().sort((a,b)=>a.class.localeCompare(b.class,'fr')||a.name.localeCompare(b.name,'fr'));
   const visited=rows.filter(x=>visits(x).length>0).length,complete=rows.filter(x=>visits(x).some(r=>metrics(r.data).complete)).length;
   q('rosterStats').innerHTML=[[rows.length,'Élèves'],[visited,'Avec fiche'],[complete,'Avec fiche complète']].map(([n,t])=>`<div class="stat"><strong>${n}</strong><span>${t}</span></div>`).join('');
@@ -75,14 +75,14 @@ const rosterCore = function rosterCore(){
   const rec=sorted(x);q('rosterHistory').innerHTML=rec.length?rec.map(r=>`<button class="recentrow roster-row" data-history-id="${esc(r.id)}"><span><strong>${esc(r.data.period||'Période non renseignée')}</strong><small>${esc(r.data.visit||'Date non renseignée')} · ${esc(r.data.company||'Entreprise non renseignée')} · ${esc(status(r))}</small></span><span aria-hidden="true">›</span></button>`).join(''):'<p class="note">Aucune visite enregistrée pour cet élève.</p>';
   const dated=rec.filter(r=>/^\d{4}-\d{2}-\d{2}$/.test(r.data.visit||'')&&profileOf(r.data)===x.level&&metrics(r.data).complete);
   const recent=dated[0],previous=recent&&dated.find(r=>r.data.visit<recent.data.visit);
-  if(previous){const keys=configFor(recent.data).flatMap(s=>(s.ratings||[]).map(r=>r[0])),v=C.compare(previous.data,recent.data,keys),n=v.up+v.same+v.down;q('rosterCompare').textContent=n?`Entre ${previous.data.visit} et ${recent.data.visit} : ${v.up} critère(s) en progression, ${v.same} stable(s), ${v.down} en recul, sur ${n} critères comparables. Les réponses « Non observé » sont exclues.`:'Aucun critère comparable dans les deux fiches.'}
+  if(previous){const prior=new Map(configFor(previous.data).flatMap(s=>s.ratings||[])),keys=configFor(recent.data).flatMap(s=>s.ratings||[]).filter(([k,label])=>prior.get(k)===label).map(([k])=>k),v=C.compare(previous.data,recent.data,keys),n=v.up+v.same+v.down;q('rosterCompare').textContent=n?`Entre ${previous.data.visit} et ${recent.data.visit} : ${v.up} critère(s) en progression, ${v.same} stable(s), ${v.down} en recul, sur ${n} critères comparables. Les réponses « Non observé » sont exclues.`:'Aucun critère comparable dans les deux fiches.'}
   else q('rosterCompare').textContent='La comparaison requiert deux fiches complètes, datées de jours différents, du même profil.';
   q('prepCompany').value='';q('prepJob').value='';q('prepPeriod').value='';q('prepDate').value='';q('rosterDialog').close();q('rosterStudent').showModal();
  }
  q('homeClasses').onclick=show;q('recordsClasses').onclick=show;
  q('closeRoster').onclick=()=>q('rosterDialog').close();
- q('rosterClassFilter').onchange=paint;q('rosterSearch').oninput=paint;
- q('openRosterImport').onclick=()=>{resetImport();q('rosterDefaultClass').value=q('rosterClassFilter').value||db.settings.class||'';q('rosterDefaultLevel').value=profileOf(db.settings);q('rosterDialog').close();q('rosterImport').showModal()};
+ q('rosterClassFilter').onchange=paint;q('rosterLevelFilter').onchange=()=>{q('rosterClassFilter').value='';paint()};q('rosterSearch').oninput=paint;
+ q('openRosterImport').onclick=()=>{resetImport();q('rosterDefaultClass').value=q('rosterClassFilter').value||db.settings.class||'';q('rosterDefaultLevel').value=q('rosterLevelFilter').value||classGroup(q('rosterDefaultClass').value)||profileOf(db.settings);q('rosterDialog').close();syncClassPicker('rosterDefaultLevel','rosterDefaultClass','rosterDefaultClassPicker');q('rosterImport').showModal()};
  q('closeRosterImport').onclick=()=>{q('rosterImport').close();show()};
  q('rosterTemplate').onclick=()=>download(new Blob([C.csv([['nom','prénom','classe','profil'],['EXEMPLE','Élève','3PM','3e']])],{type:'text/csv;charset=utf-8'}),'modele-classe.csv');
  q('rosterFile').onchange=async e=>{pending=[];q('rosterCommit').disabled=true;try{let f=e.target.files[0];if(!f)return;if(f.size>1024*1024)throw Error('Fichier supérieur à 1 Mo.');let raw=await f.text();preview(C.readCSV(raw,q('rosterDefaultClass').value,q('rosterDefaultLevel').value))}catch(err){q('rosterImportStatus').textContent=err.message} };
@@ -95,7 +95,7 @@ const rosterCore = function rosterCore(){
  q('rosterRemove').onclick=()=>{if(selection&&confirm('Retirer cet élève de la liste ? Ses fiches de visite seront conservées.')){const ok=save(list.filter(x=>keyOf(x)!==keyOf(selection)));q('rosterStudent').close();show();toast(ok?'Élève retiré de la liste.':'Modification en mémoire seulement.')}};
  q('prepareVisit').onsubmit=e=>{e.preventDefault();if(!selection)return;const period=q('prepPeriod').value.trim(),date=q('prepDate').value,company=q('prepCompany').value.trim(),job=q('prepJob').value.trim();
   if(visits(selection).some(r=>C.norm(r.data.period)===C.norm(period)&&r.data.visit===date)&&!confirm('Une fiche existe déjà pour cette période et cette date. Créer une nouvelle visite distincte ?'))return;
-  const r=fresh();Object.assign(r.data,{student:selection.name,class:selection.class,level:selection.level,period,visit:date,company,job});db.records[r.id]=r;q('rosterStudent').close();switchRecord(r.id);setMode('guide',0);toast(storageOK?'Visite préparée.':'Visite créée en mémoire seulement. Exportez une sauvegarde.')};
+  const r=fresh();Object.assign(r.data,{student:selection.name,class:selection.class,level:selection.level,period,visit:date,company,job});delete r.data.customGrid;adoptDefaultGrid(r.data);db.records[r.id]=r;q('rosterStudent').close();switchRecord(r.id);setMode('guide',0);toast(storageOK?'Visite préparée.':'Visite créée en mémoire seulement. Exportez une sauvegarde.')};
  q('rosterExport').onclick=()=>{download(new Blob([C.csv([['élève','classe','profil'],...list.map(x=>[x.name,x.class,x.level])])],{type:'text/csv;charset=utf-8'}),'listes-classes.csv')};
  q('rosterSummary').onclick=()=>{const rows=current();download(new Blob([C.csv([['Élève','Classe','Profil','Nombre de visites','Fiches complètes','Dernière date de visite','Dernière période'],...rows.map(x=>{let r=sorted(x);return [x.name,x.class,x.level,r.length,r.filter(z=>metrics(z.data).complete).length,r[0]?.data.visit||'',r[0]?.data.period||'']})])],{type:'text/csv;charset=utf-8'}),'bilan-classe.csv')};
  // Refresh home count when reopening the home page.
