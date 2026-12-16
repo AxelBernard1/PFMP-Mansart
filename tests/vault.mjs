@@ -1,0 +1,46 @@
+import assert from 'node:assert/strict';
+import {webcrypto} from 'node:crypto';
+import {readFileSync} from 'node:fs';
+const read=n=>readFileSync(new URL('../vault/'+n,import.meta.url),'utf8');
+const core=read('vault-core.js'),ui=read('vault-ui.js'),html=read('index.html');
+const C=new Function(core+'\nreturn vaultCore')( )(webcrypto);
+const password='phrase-fictive-pour-les-tests';
+const first=await C.create(password);
+assert.equal(first.key.extractable,false);
+await assert.rejects(webcrypto.subtle.exportKey('raw',first.key));
+assert.equal(C.parse(first.raw).iterations,600000);
+assert.equal(C.parse(first.raw).cipher,'AES-256-GCM');
+assert.ok(!first.raw.includes('À préparer')&&!first.raw.includes('visits')&&!first.raw.includes(password));
+assert.deepEqual((await C.unlock(first.raw,password)).value,{status:'À préparer',visits:0});
+await assert.rejects(C.unlock(first.raw,'phrase-erronee-test'));
+const e=C.parse(first.raw);
+for(const altered of [{...e,revision:2},{...e,iv:'AAAAAAAAAAAAAAAA'},{...e,ciphertext:(e.ciphertext[0]==='A'?'B':'A')+e.ciphertext.slice(1)},{...e,salt:'AAAAAAAAAAAAAAAAAAAAAA=='}])await assert.rejects(C.unlock(JSON.stringify(altered),password));
+for(const invalid of ['{}','not-json','a'.repeat(8193),JSON.stringify({...e,iterations:1}),JSON.stringify({...e,extra:true})])assert.throws(()=>C.parse(invalid));
+for(const invalid of [{status:'Nom réel',visits:1},{status:'Terminée',visits:100},{status:'Terminée',visits:1,name:'Interdit'}])await assert.rejects(C.update(first,invalid));
+const second=await C.update(first,{status:'Terminée',visits:1});
+assert.equal(C.parse(second).revision,2);assert.notEqual(C.parse(second).iv,e.iv);
+assert.deepEqual((await C.unlock(second,password)).value,{status:'Terminée',visits:1});
+const another=await C.create(password);assert.notEqual(C.parse(another.raw).salt,e.salt);
+await assert.rejects(C.create('short'));await assert.rejects(C.create('x'.repeat(257)));
+assert.ok(html.includes("default-src 'none'")&&html.includes("connect-src 'none'")&&!html.includes('type="file"'));
+assert.ok(!/fetch\s*\(|XMLHttpRequest|sendBeacon|serviceWorker/.test(core+ui));
+console.log('PASS coffre : Web Crypto réel, clé non exportable, absence de clair, mot de passe, intégrité des métadonnées et du contenu, schema synthétique, révisions et IV');
+function simulate(initial=null){
+ let raw=initial,nodes=new Map(),events={},wevents={},pending,resolve,writeCount=0,clock=0;
+ const q=id=>{if(!nodes.has(id))nodes.set(id,{value:'',textContent:'',hidden:false,disabled:false});return nodes.get(id)};
+ const doc={hidden:false,getElementById:q,addEventListener:(k,f)=>events[k]=f};
+ const win={addEventListener:(k,f)=>wevents[k]=f};
+ const mock={create:()=>new Promise(r=>resolve=r),unlock:()=>new Promise(r=>resolve=r),update:()=>new Promise(r=>resolve=r)};
+ const storage={getItem:()=>raw,setItem:(k,v)=>{raw=v;writeCount++},removeItem:()=>{raw=null;writeCount++}};
+ const global={isSecureContext:true,crypto:{subtle:{}}};
+ const nav={locks:{request:(name,opts,fn)=>fn()}};
+ new Function('document','window','localStorage','navigator','globalThis','vaultCore','setTimeout','clearTimeout','confirm',ui)(doc,win,storage,nav,global,()=>mock,()=>1,()=>{},()=>true);
+ function access(){q('secret').value=q('confirmSecret').value=password;return q('access').onsubmit({preventDefault(){}})}
+ return {q,doc,events,wevents,access,finish:r=>resolve(r),writes:()=>writeCount,read:()=>raw,changeExternal:v=>{raw=v;wevents.storage({key:'pfmp.synthetic.vault.1'})}};
+}
+const fake={key:{},value:{status:'À préparer',visits:0},raw:'encrypted-fixture'};
+let s=simulate();let task=s.access();assert.equal(s.q('secret').value,'');s.doc.hidden=true;s.events.visibilitychange();s.finish(fake);await task;assert.equal(s.writes(),0);assert.equal(s.q('unlocked').hidden,true);
+s=simulate();task=s.access();s.finish(fake);await task;assert.equal(s.writes(),1);assert.equal(s.q('unlocked').hidden,false);s.q('lock').onclick();assert.equal(s.q('sampleStatus').textContent,'');assert.equal(s.q('unlocked').hidden,true);
+task=s.access();s.finish(fake);await task;let change=s.q('change').onclick();s.changeExternal('different-envelope');s.finish('new-envelope');await change;assert.equal(s.read(),'different-envelope');assert.equal(s.q('unlocked').hidden,true);
+s=simulate('existing');task=s.access();s.wevents.pageshow({persisted:true});s.finish(fake);await task;assert.equal(s.q('unlocked').hidden,true);
+console.log('PASS session : annulation création arrière-plan, verrouillage, effacement des champs, conflit inter-onglets, retour historique');
