@@ -8,3 +8,17 @@ function gridLabels(value){if(value===undefined)return [];if(!Array.isArray(valu
 function gridFor(data){try{return gridLabels(data.customGrid).map((label,i)=>['customRating'+i,label])}catch(e){return []}}
 function defaultGrid(data){let k=String(data.class||'').trim();let p=profileOf(data);let all=db.grids||{};return gridLabels(Object.hasOwn(all,k)&&k?all[k]:all['profil:'+p])}
 function adoptDefaultGrid(data){let labels=defaultGrid(data);if(labels.length)data.customGrid=labels.slice();return data}
+
+/* Suggestions locales, non exhaustives, d’après les formations Onisep de Mansart (Marly).
+   https://www.onisep.fr/ressources/structures-enseignement/hauts-de-france/nord/lycee-professionnel-francois-mansart */
+const JOB_FAMILIES={
+ CO:['Couvreur','Zingueur','Couvreur-zingueur'],MAC:['Maçon','Coffreur-bancheur','Constructeur en béton armé'],MEN:['Menuisier installateur','Poseur de menuiseries','Menuisier agenceur'],MIS:['Plombier','Monteur en installations sanitaires','Plombier chauffagiste'],PAR:['Peintre en bâtiment','Applicateur de revêtements','Solier'],AFB:['Peintre en bâtiment','Plaquiste','Carreleur','Solier'],ICCER:['Installateur thermique','Chauffagiste','Installateur en climatisation','Frigoriste'],M2E:['Technicien de maintenance énergétique','Technicien de maintenance chauffage et climatisation','Technicien de maintenance CVC'],TMA:['Menuisier agenceur','Menuisier fabricant','Menuisier installateur'],TOR:['Maçon','Chef d’équipe gros œuvre','Coffreur-bancheur'],METI:['Technicien de maintenance des équipements thermiques','Chauffagiste'],SO:['Solier','Solier-moquettiste'],PLAQUISTE:['Plaquiste','Plâtrier'],ENERGIE:['Plombier chauffagiste','Installateur thermique','Chauffagiste','Installateur en climatisation']};
+function suggestedJobs(level,cls){
+ const c=String(cls||'').trim().toUpperCase(), all=keys=>[...new Set(keys.flatMap(k=>JOB_FAMILIES[k]||[]))];
+ let group=c.match(/^(?:1C-|TC-)(CO|MAC|MEN|MIS|PAR)$/)?.[1]||c.match(/^(?:1|T-)(AFB|ICCER|M2E|TMA|TOR)$/)?.[1]||c.match(/^CS-(METI|SO)$/)?.[1];
+ if(c==='TP PLAQUISTE')group='PLAQUISTE';if(c==='TP PLOMBIER CHAUFFAGISTE'||/^TP TICCSER[12]$/.test(c))group='ENERGIE';
+ if(group)return [...JOB_FAMILIES[group]];
+ if(c==='2BTP')return all(['CO','MAC','AFB','TOR']);if(c==='2TMA')return all(['MEN','TMA']);if(c==='2TNE')return all(['MIS','ICCER','M2E']);
+ return all(({cap:['CO','MAC','MEN','MIS','PAR'],bac:['AFB','ICCER','M2E','TMA','TOR'],cs:['METI','SO'],tp:['PLAQUISTE','ENERGIE'],'3e':['CO','MAC','MEN','MIS','PAR','ICCER','M2E','TMA','TOR']})[level]||[]);
+}
+function jobOptions(level,cls,current=''){const jobs=suggestedJobs(level,cls),custom=!!current&&!jobs.includes(current);return '<option value="">Choisir un métier…</option>'+jobs.map(v=>'<option value="'+esc(v)+'"'+(v===current?' selected':'')+'>'+esc(v)+'</option>').join('')+'<option value="__custom_job__"'+(custom?' selected':'')+'>Autre métier — saisie libre</option>'}
