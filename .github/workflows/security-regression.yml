@@ -23,6 +23,10 @@ jobs:
         run: node tests/browser-smoke.mjs
       - name: Adaptive tablet browser test (synthetic data)
         run: PFMP_TABLET=1 node tests/browser-smoke.mjs
+      - name: Real-time render measurement (synthetic data)
+        run: |
+          node tests/performance-browser.mjs
+          PFMP_TABLET=1 node tests/performance-browser.mjs
       - name: Encrypted synthetic vault regression
         run: node tests/vault.mjs
       - name: Institutional authorization and audit laboratory
