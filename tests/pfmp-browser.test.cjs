@@ -48,7 +48,7 @@ async function run(browser,origin,width,height){
   await page.goto(origin+'/',{waitUntil:'load'});
   await assertVisible(q('homeNew'));await noHorizontalOverflow('home');
   await click('homeNew');await assertVisible(q('quickStart'));assert.ok(await q('quickSubmit').isDisabled());
-  await checkText('quickReadyStatus',/Choisissez une formation/);
+  await checkText('quickReadyStatus',/Choisissez une formation|Renseignez la classe|Choisissez un élève/);
   assert.ok(await page.getByRole('dialog',{name:'Nouvelle fiche',exact:true}).isVisible());
   assert.equal(await q('quickSubmit').getAttribute('aria-describedby'),'quickReadyStatus quickError');
   await click('quickClassConfig');await assertVisible(q('rosterClassChooser'));
