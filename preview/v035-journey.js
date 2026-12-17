@@ -64,6 +64,7 @@ const journeyCore=function journeyCore(){
  function paintSearch(){searchResults.replaceChildren();const query=search.value.trim();if(!query){q('quickSearchStatus').textContent='';return}const rows=C.searchStudents(db.roster,selections(),scope,query);q('quickSearchStatus').textContent=rows.length?rows.length+' résultat'+(rows.length===1?'':'s')+(rows.length>20?' · 20 affichés':''):(scope==='mine'?'Aucun résultat dans mes classes. Essayez Toutes les classes.':'Aucun élève trouvé.');
  for(const item of rows.slice(0,20)){const button=document.createElement('button'),name=document.createElement('strong'),meta=document.createElement('small');button.type='button';button.className='quick-search-result';name.textContent=item.name;meta.textContent=item.class+' · '+profiles[item.level].label;button.append(name,meta);button.onclick=()=>{if(scope==='mine'){const key=rosterCore().classKey(item.level,item.class);ownPicker.value=key;useOwn(key)}else{level.value=item.level;updateClasses(item.class)}student.value=item.name;updateStudents(false);clearSearch();picker.focus({preventScroll:true})};searchResults.append(button)}}
  search.oninput=paintSearch;
+ search.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();paintSearch()}});
  q('quickSearchClear').onclick=()=>{search.value='';paintSearch();search.focus()};
  searchPanel.addEventListener('toggle',()=>{if(searchPanel.open)paintSearch()});
 
