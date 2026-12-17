@@ -83,6 +83,21 @@ Refus : appréciation, signatures et proposition à l'écran restent intactes.
 
 **CI.** [50173791626](https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/50173791626) : 422 contrôles de qualité, 3 parcours WebKit et 12 contrôles racine réussis (archive 17169929145).
 
+## 0.60.3-claude.6 — accessibilité : audit automatique bloquant (P1)
+
+**Branche** `claude/lot6-accessibilite`, commit `db2a4d9`. À partir de ce lot, la version ChatGPT est mise de côté.
+
+**Méthode.** axe-core 4.14.1 (règles WCAG 2.0, 2.1 et 2.2, niveaux A et AA, plus titre de niveau 1, ordre des titres et zone principale) est intégré au parcours navigateur. Il couvre 14 états : les 9 écrans capturés, plus les boîtes Apparence, Mes fiches, Choisir mes classes, Réglages et le parcours guidé. Chaque état est audité en clair, en sombre et en sombre avec lecture agrandie, aux tailles 320, 390 et 430, soit 126 audits par exécution. axe-core n'est qu'une dépendance de test, installée par la CI. J'ai d'abord vérifié qu'il détecte bien une image sans texte alternatif ajoutée exprès.
+
+**Constats.**
+- Corrigé : l'accueil n'avait aucun titre de niveau 1. Le h1 de l'en-tête est masqué sur cet écran, donc avec VoiceOver la navigation par titres commençait au niveau 2. Le titre « PFMP Lycée François Mansart » passe au niveau 1, et « Cette session », « Activité récente » et « Organisation » au niveau 2. Tout passe par des attributs ARIA : aucun changement visuel, aucune règle CSS modifiée.
+- Écarté après vérification : un contraste de 4,39:1 dans la boîte Apparence n'apparaissait qu'au milieu d'une transition, quand les animations sont actives. Les états stables et le survol sont conformes.
+- Clavier : les boîtes Apparence, Réglages, Mes fiches, Mes classes et Nouvelle fiche reçoivent le focus à l'ouverture, Échap les ferme et le focus revient au bouton d'origine. Quand le focus sort d'une boîte, il passe à l'interface du navigateur, jamais au contenu masqué derrière. Quatre de ces boîtes sont contrôlées en CI.
+
+**CI.** [50176161375](https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/50176161375) : 426 contrôles de qualité, 3 parcours WebKit, 0 violation axe et 12 contrôles racine. Le rapport `audit-accessibilite.json` est dans l'archive 17172322367.
+
+**Limites.** Un audit automatique couvre une partie seulement des critères. Ce n'est ni un audit RGAA ni un essai VoiceOver : l'essai M12 sur iPhone reste à faire. Les autres écrans (signature, document, sauvegarde, planning, grilles) ne sont audités que dans les états atteints par le parcours.
+
 ## Méthode de reprise
 
 - Chaque lot part du dernier lot validé (lots empilés) sur une branche `claude/lotN-…`, avec la numérotation `0.60.3-claude.N`. La version affichée dans l'application reste 0.60.3.
@@ -109,4 +124,6 @@ done
 | 7 | P2 | `actions/checkout` sur Node.js 20 | Corrigé, 0.60.3-claude.4 |
 | 8 | P1 | Audit UX sur captures réelles | Premier passage, 0.60.3-claude.5 (captures Chromium) ; à refaire sur captures WebKit puis sur iPhone physique |
 | 9 | P1 | Essais physiques M01 à M16 de `RECETTE-IPHONE.md` | À faire par le propriétaire sur iPhone |
-| 10 | P3 | Fusion des lots 2 à 5 et publication | Décision du propriétaire |
+| 10 | P3 | Fusion des lots 2 à 6 et publication | Décision du propriétaire |
+| 11 | P1 | Audit axe des écrans hors parcours (planning, grilles, sauvegarde, import) | À faire |
+| 12 | P2 | HTML à 207 octets du budget de 40 Kio | À traiter avant toute évolution de l'interface |
