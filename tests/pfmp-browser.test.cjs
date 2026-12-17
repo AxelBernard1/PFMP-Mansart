@@ -28,6 +28,9 @@ async function run(browser,origin,width,height){
   const page=await context.newPage();page.setDefaultTimeout(12000);
   page.on('pageerror',error=>errors.push(String(error)));
   const q=id=>page.locator('#'+id),click=id=>q(id).click();
+  const evidenceDir=process.env.PFMP_EVIDENCE_DIR?path.join(process.env.PFMP_EVIDENCE_DIR,width+'x'+height):null;
+  if(evidenceDir)await fs.mkdir(evidenceDir,{recursive:true});
+  async function capture(name){if(evidenceDir)await page.screenshot({path:path.join(evidenceDir,name+'.png'),animations:'disabled'})}
   async function noHorizontalOverflow(stage){
    const sizes=await page.evaluate(()=>({view:document.documentElement.clientWidth,content:document.documentElement.scrollWidth}));
    assert.ok(sizes.content<=sizes.view+2,stage+' horizontal overflow '+JSON.stringify(sizes));
@@ -112,7 +115,19 @@ async function run(browser,origin,width,height){
    return {sheets,assets:assets.length,domReady:Math.round(nav.domContentLoadedEventEnd),load:Math.round(nav.loadEventEnd),rawResources:assets.reduce((sum,e)=>sum+e.decodedBodySize,0)};
   });
   assert.equal(startup.sheets.length,2,'two loaded stylesheets');
-  assert.match(startup.sheets[0].url,/v049-base\.css$/);assert.match(startup.sheets[1].url,/v059-design\.css$/);
+  assert.match(startup.sheets[0].url,/v060-base\.css$/);assert.match(startup.sheets[1].url,/v060-design\.css$/);
+  for(const [index,filename] of ['v049-base.css','v059-design.css'].entries()){
+   const original=await fs.readFile(path.join(root,filename),'utf8');
+   const comparison=await page.evaluate(({index,original})=>{
+    const current=[...document.styleSheets[index].cssRules].map(r=>r.cssText);
+    const style=document.createElement('style');style.textContent=original;document.head.append(style);
+    try{const before=[...style.sheet.cssRules].map(r=>r.cssText);return {same:JSON.stringify(before)===JSON.stringify(current),before:before.length,after:current.length}}
+    finally{style.remove()}
+   },{index,original});
+   assert.ok(comparison.same,'CSSOM equivalence '+filename+' '+JSON.stringify(comparison));
+   console.log('PASS '+width+'×'+height+' : CSSOM '+filename+' '+comparison.before+' rules unchanged');
+  }
+  await capture('01-accueil');
   assert.ok(startup.sheets.every(s=>s.rules>0),'styles parsed');
   console.log('MEASURE WebKit '+width+'×'+height+' local cold load '+JSON.stringify(startup));
   await checkText('homeAllNumber',/^0$/);await checkText('homePendingNumber',/^0$/);await checkText('homeDoneNumber',/^0$/);
@@ -121,14 +136,14 @@ async function run(browser,origin,width,height){
   }
   await click('theme');await checkDialogHeader('appearanceDialog');await page.locator('[data-appearance="dark"]').click();await page.locator('[data-reading="large"]').click();await checkDialogHeader('appearanceDialog');await click('closeAppearance');
   assert.ok(await page.locator('body').evaluate(e=>e.classList.contains('dark')&&e.classList.contains('reading-large')));
-  await noHorizontalOverflow('home dark and large text');await checkHomeTitle('home dark and large text');
+  await noHorizontalOverflow('home dark and large text');await checkHomeTitle('home dark and large text');await capture('02-accueil-sombre-lecture-agrandie');
   await click('theme');await page.locator('[data-appearance="light"]').click();await page.locator('[data-reading="normal"]').click();await click('closeAppearance');
   await page.setViewportSize({width:1024,height:768});await checkHomeTitle('wide screen');await noHorizontalOverflow('wide screen');
   await page.setViewportSize({width,height});await checkHomeTitle('restored mobile');
   await click('homeAllVisits');await assertVisible(q('records'));await checkText('recordResultCount',/^0 fiches$/);await checkDialogHeader('records');
   await assertVisible(q('recordCreate'));await click('recordCreate');await assertVisible(q('quickStart'));assert.ok(await q('quickForm').getByText('Données fictives uniquement. N’utilisez aucun dossier réel.',{exact:true}).isVisible());await click('quickClose');
   await click('homeNew');await assertVisible(q('quickStart'));assert.ok(await q('quickSubmit').isDisabled());
-  await checkQuickGroups();
+  await checkQuickGroups();await capture('03-nouvelle-fiche');
   await checkText('quickReadyStatus',/Choisissez une formation|Renseignez la classe|Choisissez un élève/);
   assert.ok(await page.getByRole('dialog',{name:'Nouvelle fiche',exact:true}).isVisible());
   assert.equal(await q('quickSubmit').getAttribute('aria-describedby'),'quickReadyStatus quickError');
@@ -157,7 +172,7 @@ async function run(browser,origin,width,height){
   const introLayout=await q('visitView').locator('.intro').evaluate(el=>{const title=el.firstElementChild.getBoundingClientRect(),status=el.querySelector('.status').getBoundingClientRect();return {display:getComputedStyle(el).display,titleBottom:title.bottom,statusTop:status.top,titleLeft:title.left,statusLeft:status.left}});
   assert.equal(introLayout.display,'block');assert.ok(introLayout.titleBottom<=introLayout.statusTop+1&&Math.abs(introLayout.titleLeft-introLayout.statusLeft)<=1,'visit identity and status vertically aligned');
   const identity=page.locator('#sections > .section[data-index="0"]');
-  await assertVisible(q('visitDashboard'));await checkText('visitDashboardTitle',/^À compléter$/);await checkText('visitNextTitle',/^Identification$/);
+  await assertVisible(q('visitDashboard'));await checkText('visitDashboardTitle',/^À compléter$/);await checkText('visitNextTitle',/^Identification$/);await capture('04-vue-ensemble');
   assert.equal(await q('visitDashboardPercent').textContent(),await q('progressText').textContent());
   await click('visitDashboardNext');assert.ok(await identity.evaluate(e=>e.open),'next rubric opens without switching mode');
   await identity.locator('[data-field="company"]').fill('Entreprise fictive Alpha');
@@ -209,7 +224,7 @@ async function run(browser,origin,width,height){
   await page.evaluate(pos=>setMode('guide',pos),ratingInfo.pos);
   await checkText('guideAnswerStatus',/^Renseigné$/);
   assert.equal(await q('guideDetail').textContent(),initialPosition,'return to answered criterion');
-  await checkRatingLayout(true);
+  await checkRatingLayout(true);await capture('05-evaluation');
   await choices.nth(4).click();assert.ok(await choices.nth(4).locator('input').isChecked());
   await click('theme');await page.locator('[data-reading="large"]').click();await click('closeAppearance');
   const large=await checkRatingLayout(true);assert.ok(large.every(r=>parseFloat(r.font)>=18),'large reading mode maintained when selected');
@@ -218,7 +233,7 @@ async function run(browser,origin,width,height){
   assert.equal(await page.evaluate(k=>d[k],ratingInfo.k),'Non observé','choice retained when changing modes');
   console.log('PASS '+width+'×'+height+' : réponses, indicateurs, progression et lecture agrandie');
   await click('reviewVisit');await assertVisible(q('reviewDialog'));
-  await checkReviewPhase('Contenu à compléter','reviewMissing');
+  await checkReviewPhase('Contenu à compléter','reviewMissing');await capture('06-relecture');
   await reviewSecondaryAction('reviewSign');await assertVisible(page.locator('[data-sign="sigTutor"]'));
   assert.equal(await page.locator('#sections .sig-pad:visible').count(),0,'unsigned signature previews hidden');
   assert.equal(await page.locator('#sections [data-clear]:visible').count(),0,'no clear action for unsigned cards');
@@ -275,6 +290,7 @@ async function run(browser,origin,width,height){
   const file=await download.path();const bytes=await fs.readFile(file);
   assert.equal(bytes.subarray(0,8).toString(),'%PDF-1.4');
   assert.ok(bytes.includes(Buffer.from('DÉMONSTRATION','latin1').toString('hex')),'demo warning');
+  if(evidenceDir)await download.saveAs(path.join(evidenceDir,'07-fiche-provisoire-fictive.pdf'));
   await interruptAndResume('finishDialog');
   assert.equal(await q('finishDownload').getAttribute('href'),null,'PDF download link removed');
   assert.equal(await q('finishOpen').getAttribute('href'),null,'PDF opening link removed');
@@ -406,7 +422,9 @@ async function run(browser,origin,width,height){
   await page.evaluate(image=>{for(const [k] of sigs)d[k]=image;render();persist()},signatureBefore);
   await checkText('visitDashboardTitle',/^Prête à relire$/);await checkText('visitDashboardPercent',/^100 %$/);
   await click('visitDashboardNext');await checkReviewPhase('Fiche prête à finaliser','reviewPDF');
-  await click('reviewPDF');await assertVisible(q('finishDownload'));await click('finishClose');
+  await click('reviewPDF');await assertVisible(q('finishDownload'));await capture('08-document-final');
+  if(evidenceDir){const event=page.waitForEvent('download');await click('finishDownload');const final=await event;const data=await fs.readFile(await final.path());assert.equal(data.subarray(0,8).toString(),'%PDF-1.4');assert.ok(data.includes(Buffer.from('DÉMONSTRATION','latin1').toString('hex')));await final.saveAs(path.join(evidenceDir,'09-fiche-complete-fictive.pdf'))}
+  await click('finishClose');
   await click('backHome');await checkText('homeDoneNumber',/^1$/);await checkText('homePendingNumber',/^0$/);
   await click('homeDoneVisits');await checkText('recordResultCount',/^1 fiche$/);await click('closeRecords');
   console.log('PASS '+width+'×'+height+' : nouvel accueil, filtres directs, étapes de finalisation et thèmes');
