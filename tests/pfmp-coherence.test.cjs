@@ -35,4 +35,10 @@ ok(/actions\/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6\.1\.0/.test(
 // 5. Les documents de recette ne présentent plus de version candidate obsolète.
 ok(!/Version candidate 0\.60\.2/.test(read('docs/RECETTE-IPHONE.md')),'RECETTE-IPHONE : version à jour');
 ok(!/da98409b408b743fba7b65da637a037ef69e3959 reste à confirmer/.test(read('docs/V060-CONSOLIDATION.md')),'V060-CONSOLIDATION : CI 0.60.3 consignée');
+// 6. Lot 0.60.3-claude.5 : en mode sombre, l'icône des réglages ne doit pas ressembler au soleil du thème.
+const sunRays='M12 2v3m0 14v3M2 12h3m14 0h3';
+for(const id of ['settingsBtn','openHomeMore']){
+ const b=html.match(new RegExp('<button id="'+id+'"[^>]*>(<svg[\\s\\S]*?</svg>)'));
+ ok(b&&!b[1].includes(sunRays)&&/M4 7h9m4 0h3M4 17h3m4 0h9/.test(b[1]),id+' : icône « curseurs de réglage », distincte du soleil');
+}
 console.log(n+' project coherence checks passed (sources, workflow and docs; no browser run).');

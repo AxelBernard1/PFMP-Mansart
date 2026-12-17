@@ -17,7 +17,7 @@ const server=http.createServer(async(req,res)=>{
 });
 const assertVisible=async locator=>{await locator.waitFor({state:'visible'});assert.ok(await locator.isVisible())};
 async function run(browser,origin,width,height){
- const context=await browser.newContext({...devices['iPhone 13'],viewport:{width,height},screen:{width,height},acceptDownloads:true,reducedMotion:'reduce'});
+ const context=await browser.newContext({...devices['iPhone 13'],locale:'fr-FR',timezoneId:'Europe/Paris',viewport:{width,height},screen:{width,height},acceptDownloads:true,reducedMotion:'reduce'});
  try{
   const external=[],errors=[];
   await context.route('**/*',route=>{
