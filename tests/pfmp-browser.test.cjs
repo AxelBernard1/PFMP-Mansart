@@ -85,6 +85,8 @@ async function run(browser,origin,width,height){
    assert.equal(await q('reviewOther').evaluate(e=>e.open),false,'secondary actions collapsed');
    assert.equal(await q('reviewDialog').locator('button.primary:visible').count(),1,'one prominent action');
    await checkPanelWidth('reviewDialog');await checkDialogHeader('reviewDialog');
+   const actionOrder=await q('reviewDialog').evaluate(el=>{const list=el.querySelector('#reviewList'),action=el.querySelector('#reviewPrimary'),warning=el.querySelector('.review-alert');return !!(warning.compareDocumentPosition(action)&Node.DOCUMENT_POSITION_FOLLOWING)&&!!(action.compareDocumentPosition(list)&Node.DOCUMENT_POSITION_FOLLOWING)});
+   assert.ok(actionOrder,'warning then primary action then review list');
   }
   async function reviewSecondaryAction(id){
    if(!(await q(id).isVisible()))await q('reviewOther').locator('summary').click();
@@ -115,16 +117,17 @@ async function run(browser,origin,width,height){
    return {sheets,assets:assets.length,domReady:Math.round(nav.domContentLoadedEventEnd),load:Math.round(nav.loadEventEnd),rawResources:assets.reduce((sum,e)=>sum+e.decodedBodySize,0)};
   });
   assert.equal(startup.sheets.length,2,'two loaded stylesheets');
-  assert.match(startup.sheets[0].url,/v060-base\.css$/);assert.match(startup.sheets[1].url,/v060-design\.css$/);
+  assert.match(startup.sheets[0].url,/v060-base\.css$/);assert.match(startup.sheets[1].url,/v0601-design\.css$/);
   for(const [index,filename] of ['v049-base.css','v059-design.css'].entries()){
    const original=await fs.readFile(path.join(root,filename),'utf8');
    const comparison=await page.evaluate(({index,original})=>{
     const current=[...document.styleSheets[index].cssRules].map(r=>r.cssText);
     const style=document.createElement('style');style.textContent=original;document.head.append(style);
-    try{const before=[...style.sheet.cssRules].map(r=>r.cssText);return {same:JSON.stringify(before)===JSON.stringify(current),before:before.length,after:current.length}}
+    try{const before=[...style.sheet.cssRules].map(r=>r.cssText);return {same:JSON.stringify(before)===JSON.stringify(current.slice(0,before.length)),before:before.length,after:current.length}}
     finally{style.remove()}
    },{index,original});
    assert.ok(comparison.same,'CSSOM equivalence '+filename+' '+JSON.stringify(comparison));
+   assert.equal(comparison.after-comparison.before,index===0?0:2,'only intentional new top-level rules');
    console.log('PASS '+width+'×'+height+' : CSSOM '+filename+' '+comparison.before+' rules unchanged');
   }
   await capture('01-accueil');
@@ -136,7 +139,10 @@ async function run(browser,origin,width,height){
   }
   await click('theme');await checkDialogHeader('appearanceDialog');await page.locator('[data-appearance="dark"]').click();await page.locator('[data-reading="large"]').click();await checkDialogHeader('appearanceDialog');await click('closeAppearance');
   assert.ok(await page.locator('body').evaluate(e=>e.classList.contains('dark')&&e.classList.contains('reading-large')));
-  await noHorizontalOverflow('home dark and large text');await checkHomeTitle('home dark and large text');await capture('02-accueil-sombre-lecture-agrandie');
+  await noHorizontalOverflow('home dark and large text');await checkHomeTitle('home dark and large text');
+  const largeStats=await page.locator('.home-session-stat').evaluateAll(nodes=>nodes.map(el=>{const b=el.getBoundingClientRect(),label=el.querySelector('span'),range=document.createRange();range.selectNodeContents(label);return {x:b.x,y:b.y,h:b.height,lines:range.getClientRects().length,scroll:label.scrollWidth,client:label.clientWidth}}));
+  assert.ok(largeStats.every((r,i)=>r.lines===1&&r.scroll<=r.client+1&&(!i||r.y>=largeStats[i-1].y+largeStats[i-1].h-1)),'large-text session counters are stacked without split labels');
+  await capture('02-accueil-sombre-lecture-agrandie');
   await click('theme');await page.locator('[data-appearance="light"]').click();await page.locator('[data-reading="normal"]').click();await click('closeAppearance');
   await page.setViewportSize({width:1024,height:768});await checkHomeTitle('wide screen');await noHorizontalOverflow('wide screen');
   await page.setViewportSize({width,height});await checkHomeTitle('restored mobile');
@@ -414,7 +420,7 @@ async function run(browser,origin,width,height){
   await q('quickDate').fill('2026-12-17');await checkText('quickHistoryCount',/existe déjà/);
   await click('quickPrevious');await assertVisible(q('visitView'));
   // Complete synthetic content via the same rendering path; no real signature created.
-  await page.evaluate(()=>{for(const section of cfg.slice(0,-1)){for(const [k,,type,required] of section.fields||[])if(required&&!done(k))d[k]=type==='date'?'2026-12-17':'Texte fictif';for(const [k] of section.ratings||[])d[k]='Non observé';for(const [k,,opts,multi,required] of section.groups||[])if(required)d[k]=multi?[opts[0]]:opts[0]}for(const [k] of sigs)delete d[k];render();persist();setMode('overview')});
+  await page.evaluate(()=>{for(const section of cfg.slice(0,-1)){for(const [k,,type,required] of section.fields||[])if(required&&!done(k))d[k]=type==='date'?'2026-12-17':'Texte fictif';for(const [k] of section.ratings||[])d[k]='Non observé';for(const [k,,opts,multi,required] of section.groups||[])if(required)d[k]=multi?[opts[0]]:opts[0]}d.company='Entreprise fictive Alpha';d.summary='Exemple fictif : l’élève respecte les consignes et progresse dans les tâches confiées.';for(const [k] of sigs)delete d[k];render();persist();setMode('overview')});
   await checkText('visitDashboardTitle',/^Prête à signer$/);await click('visitDashboardNext');await checkReviewPhase('Signatures à recueillir','reviewSign');
   assert.ok(!(await q('reviewMissing').isVisible()),'completed content requires no correction');
   await click('closeReview');
@@ -422,7 +428,7 @@ async function run(browser,origin,width,height){
   await page.evaluate(image=>{for(const [k] of sigs)d[k]=image;render();persist()},signatureBefore);
   await checkText('visitDashboardTitle',/^Prête à relire$/);await checkText('visitDashboardPercent',/^100 %$/);
   await click('visitDashboardNext');await checkReviewPhase('Fiche prête à finaliser','reviewPDF');
-  await click('reviewPDF');await assertVisible(q('finishDownload'));await capture('08-document-final');
+  await click('reviewPDF');await assertVisible(q('finishDownload'));assert.ok(!(await q('finishContext').textContent()).includes('pfmp-probe'),'clean final sample');await capture('08-document-final');
   if(evidenceDir){const event=page.waitForEvent('download');await click('finishDownload');const final=await event;const data=await fs.readFile(await final.path());assert.equal(data.subarray(0,8).toString(),'%PDF-1.4');assert.ok(data.includes(Buffer.from('DÉMONSTRATION','latin1').toString('hex')));await final.saveAs(path.join(evidenceDir,'09-fiche-complete-fictive.pdf'))}
   await click('finishClose');
   await click('backHome');await checkText('homeDoneNumber',/^1$/);await checkText('homePendingNumber',/^0$/);
