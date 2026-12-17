@@ -566,3 +566,13 @@ body .headtools button{background:transparent;border:0;box-shadow:none;color:var
 @media(hover:hover) and (pointer:fine){body .headtools button:hover{background:var(--fill)}}
 body .home-session-stat span{overflow-wrap:normal;word-break:normal}
 @media(max-width:360px){body .home-session-stat{padding:12px 10px}body .home-session-stat span{font-size:12px}}
+
+/* ===== V0.61 — signature et feuilles ===== */
+#signatureDialog .signature-role{text-align:center;font-size:26px;line-height:32px;font-weight:700}
+#signatureDialog #signaturePosition{text-align:center;color:var(--muted)}
+#signatureDialog .signature-sheet canvas{border-radius:16px}
+#signatureDialog .signature-actions{display:flex;justify-content:center;gap:12px}
+#signatureDialog .signature-actions button{min-height:44px;padding:0 18px;border:0;border-radius:22px;background:var(--fill);color:var(--ink);font-size:15px;font-weight:500}
+#signatureDialog #signatureErase:not(:disabled){color:var(--danger)}
+#signatureDialog #signatureStatus{text-align:center}
+@media(max-width:600px){dialog:not(#signatureDialog):not(#privacyDialog)[open]::before{content:'';display:block;width:36px;height:5px;margin:0 auto 6px;border-radius:3px;background:var(--chevron)}}
