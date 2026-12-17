@@ -56,6 +56,9 @@ jobs:
       - name: Vérifier qu’« Autre classe » ou « Autre métier » n’annonce pas d’effacement sur fiche signée
         run: node tests/pfmp-signature-other.test.cjs
 
+      - name: Vérifier l’avertissement avant de quitter une session contenant des fiches
+        run: node tests/pfmp-leave-guard.test.cjs
+
       - name: Vérifier la navigation et les transitions
         run: node tests/pfmp-navigation.test.cjs
 

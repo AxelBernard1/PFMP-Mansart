@@ -76,3 +76,6 @@ privacyController({doc:document,win:window,closeSensitive:()=>{if($('#fullBackup
  syncCollapse();
  q('reviewMissing').onclick=()=>{if(viewMode==='guide'){originalMissing();return}const index=cfg.findIndex((section,i)=>i<7&&keys(section).some(k=>!done(k)));if(index<0)return;const missing=keys(cfg[index]).find(k=>!done(k));gotoSection(index);const section=sections.querySelector('[data-index="'+index+'"]');const target=[...section.querySelectorAll('[data-field],[data-choice]')].find(el=>(el.dataset.field===missing||el.dataset.choice===missing)&&el.getClientRects().length&&!el.disabled);if(target){const label=target.closest('label');(label||target).scrollIntoView({block:'center',behavior:'instant'});if(target.matches('input[type="radio"],input[type="checkbox"]'))target.focus({preventScroll:true})}};
 })();
+
+/* Avertir avant de quitter une session qui contient des fiches commencées : elles ne vivent qu'en mémoire. Rien n'est enregistré. Safari iOS n'affiche pas cette alerte. */
+(function(){addEventListener('beforeunload',e=>{if(Object.values(db.records).some(r=>metrics(r.data).started)){e.preventDefault();e.returnValue=''}})})();

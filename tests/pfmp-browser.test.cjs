@@ -501,7 +501,10 @@ async function run(browser,origin,width,height){
   await page.locator('#rosterDialog .roster-row').first().click();await assertVisible(q('rosterStudent'));await audit('a15-fiche-eleve');await closeAll();
   await click('homeClasses');await click('openRosterImport');await assertVisible(q('rosterImport'));await audit('a16-ajout-eleve');await closeAll();
   console.log('PASS '+width+'×'+height+' : écrans secondaires ouverts et refermés au clavier');
+  // Fiches commencées en mémoire : le navigateur doit avertir avant de les effacer (alerte non affichée par Safari iOS).
+  let leaveWarning=null;page.once('dialog',async dialog=>{leaveWarning=dialog.type();await dialog.accept()});
   await page.reload({waitUntil:'load'});await assertVisible(q('homeNew'));
+  assert.equal(leaveWarning,'beforeunload','avertissement avant d’effacer les fiches de la session');
   await click('homeRecords');await assertVisible(q('records'));await checkText('recordResultCount',/^0 fiches$/);
   assert.deepEqual(await page.evaluate(()=>[localStorage.length,sessionStorage.length]),[0,0],'no persistent browser storage');
   assert.deepEqual(external,[],'no external page requests');
