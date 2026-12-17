@@ -501,3 +501,6 @@ body.reading-large #sections .rating label{font-size:18px}
 body.reading-large:not(.guide-mode) #sections .rating{grid-template-columns:minmax(0,1fr)}
 @media(max-width:360px){body:not(.guide-mode) #sections .rating label,body:not(.guide-mode) #sections .rating label:has(input:checked){padding:9px 8px;gap:6px}body:not(.guide-mode) #sections .rating label::after{width:16px;height:16px}}
 @media(forced-colors:active){body #sections .rating label:has(input:checked)::after,body #sections .group .choices label:has(input:checked)::before{border-color:Highlight}}
+
+body #sections .rating label{overflow-wrap:anywhere}
+body.reading-large #sections .rating label:has(input:checked),body.reading-large.guide-mode #sections .rating label:has(input:checked){font-size:18px}
