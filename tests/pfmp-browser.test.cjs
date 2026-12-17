@@ -32,7 +32,8 @@ async function run(browser,origin,width,height){
    const sizes=await page.evaluate(()=>({view:document.documentElement.clientWidth,content:document.documentElement.scrollWidth}));
    assert.ok(sizes.content<=sizes.view+2,stage+' horizontal overflow '+JSON.stringify(sizes));
   }
-  async function checkText(id,re){await page.waitForFunction(({id,source})=>new RegExp(source).test(document.getElementById(id).textContent),{id,source:re.source})}
+  async function checkText(id,re){try{await page.waitForFunction(({id,source})=>new RegExp(source).test(document.getElementById(id).textContent),{id,source:re.source})}catch(err){throw Error('État inattendu '+id+' : '+JSON.stringify(await q(id).textContent())+' ; attendu '+re.source+' ; erreurs JS '+JSON.stringify(errors),{cause:err})}}
+  async function confirmAction(action,accept){let observed=null;const handler=async dialog=>{observed={type:dialog.type(),message:dialog.message()};if(accept)await dialog.accept();else await dialog.dismiss()};page.once('dialog',handler);try{await action()}finally{page.off('dialog',handler)}assert.equal(observed?.type,'confirm','confirmation présentée');assert.match(observed.message,/effacera les signatures/,'avertissement explicite')}
   await page.goto(origin+'/',{waitUntil:'load'});
   await assertVisible(q('homeNew'));await noHorizontalOverflow('home');
   await click('homeNew');await assertVisible(q('quickStart'));assert.ok(await q('quickSubmit').isDisabled());
@@ -68,8 +69,14 @@ async function run(browser,origin,width,height){
   assert.ok(await q('signatureSave').isEnabled());await click('signatureSave');
   await checkText('state-sigTutor',/^Signée$/);
   if(!await identity.getAttribute('open')&&!(await identity.evaluate(e=>e.open)))await identity.locator('summary').click();
-  await identity.locator('[data-field="company"]').fill('Entreprise fictive Beta');
+  const company=identity.locator('[data-field="company"]');
+  await confirmAction(()=>company.fill('Entreprise fictive Refus'),false);
+  assert.equal(await company.inputValue(),'Entreprise fictive Alpha','refusal preserves field');
+  await checkText('state-sigTutor',/^Signée$/);
+  await confirmAction(()=>company.fill('Entreprise fictive Beta'),true);
+  assert.equal(await company.inputValue(),'Entreprise fictive Beta','accepted change retained');
   await checkText('state-sigTutor',/^Non signée$/);
+  console.log('PASS '+width+'×'+height+' : signature, refus et acceptation de la modification');
   await click('pdf');await assertVisible(q('finishDialog'));await assertVisible(q('finishDownload'));
   await checkText('finishState',/PDF prêt/);
   const downloaded=page.waitForEvent('download');await click('finishDownload');const download=await downloaded;
@@ -100,6 +107,6 @@ async function run(browser,origin,width,height){
 (async()=>{
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});
  const browser=await webkit.launch({headless:true});
- try{const origin='http://127.0.0.1:'+server.address().port;for(const [w,h] of [[320,568],[390,844],[430,932]])await run(browser,origin,w,h)}
+ try{const origin='http://127.0.0.1:'+server.address().port;const failures=[];for(const [w,h] of [[320,568],[390,844],[430,932]]){try{await run(browser,origin,w,h)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err)}}assert.deepEqual(failures,[],'all screen sizes must pass')}
  finally{await browser.close()}
 })().catch(err=>{console.error(err);process.exitCode=1}).finally(()=>server.close());
