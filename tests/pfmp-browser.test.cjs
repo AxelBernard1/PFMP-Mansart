@@ -16,7 +16,7 @@ const server=http.createServer(async(req,res)=>{
  }catch{res.writeHead(404);res.end()}
 });
 const axeSource=process.env.PFMP_AXE?require('node:fs').readFileSync(process.env.PFMP_AXE,'utf8'):null;
-const axeFindings=[];
+const axeFindings=[],axeAudited=[];
 const assertVisible=async locator=>{await locator.waitFor({state:'visible'});assert.ok(await locator.isVisible())};
 async function run(browser,origin,width,height){
  const context=await browser.newContext({...devices['iPhone 13'],locale:'fr-FR',timezoneId:'Europe/Paris',viewport:{width,height},screen:{width,height},acceptDownloads:true,reducedMotion:'reduce'});
@@ -35,6 +35,7 @@ async function run(browser,origin,width,height){
   async function capture(name){if(evidenceDir)await page.screenshot({path:path.join(evidenceDir,name+'.png'),animations:'disabled'});await audit(name)}
   async function audit(name){
    if(!axeSource)return;
+   axeAudited.push(name);
    if(!(await page.evaluate(()=>typeof window.axe==='object')))await page.evaluate(axeSource);
    // Chaque état est audité en clair, en sombre et en sombre avec lecture agrandie, puis l'apparence d'origine est rétablie.
    const original=await page.evaluate(()=>[document.body.classList.contains('dark'),document.body.classList.contains('reading-large')]);
@@ -224,7 +225,7 @@ async function run(browser,origin,width,height){
    const n=observer.takeRecords().length;observer.disconnect();return n;
   });
   assert.equal(statusMutations,0,'unchanged status not reannounced');
-  await click('visitDashboardGuide');await assertVisible(q('guideTitle'));await audit('a4-guide');assert.ok(!(await q('visitDashboard').isVisible()),'dashboard hidden in guide');
+  await click('visitDashboardGuide');await assertVisible(q('guideTitle'));await audit('a4-guide');await click('openSectionJump');await assertVisible(q('sectionJumpDialog'));await audit('a9-rubriques');await click('closeSectionJump');await q('sectionJumpDialog').waitFor({state:'hidden'});assert.ok(!(await q('visitDashboard').isVisible()),'dashboard hidden in guide');
   await click('modeOverview');assert.equal(await q('modeOverview').getAttribute('aria-pressed'),'true');await assertVisible(q('visitDashboard'));
   assert.equal(await identity.locator('[data-field="company"]').inputValue(),'Entreprise fictive Alpha');
   const ratingInfo=await page.evaluate(()=>{const i=cfg.findIndex(s=>s.ratings?.length);return {i,k:cfg[i].ratings[0][0],pos:steps().findIndex(s=>s.i===i)}});
@@ -244,6 +245,7 @@ async function run(browser,origin,width,height){
   assert.equal(await page.evaluate(k=>d[k],ratingInfo.k),'Non observé');
   assert.equal(await page.evaluate(()=>activeProgress().n),before+1,'non observed is a valid response');
   await choices.nth(1).click();assert.ok(await choices.nth(1).locator('input').isChecked());
+  await page.evaluate(()=>generate());await assertVisible(q('draftDialog'));await audit('a10-proposition');await page.keyboard.press('Escape');await q('draftDialog').waitFor({state:'hidden'});
   assert.equal(await page.evaluate(()=>activeProgress().n),before+1,'replacing a choice does not double-count');
   assert.equal((await checkRatingLayout(false)).filter(r=>r.selected&&parseFloat(r.border)>=5).length,1,'single explicit selected marker');
   await page.evaluate(pos=>setMode('guide',pos),ratingInfo.pos);
@@ -269,7 +271,7 @@ async function run(browser,origin,width,height){
   await click('theme');await page.locator('[data-reading="large"]').click();await click('closeAppearance');
   const large=await checkRatingLayout(true);assert.ok(large.every(r=>parseFloat(r.font)>=18),'large reading mode maintained when selected');
   await click('theme');await page.locator('[data-reading="normal"]').click();await click('closeAppearance');
-  await click('openGuideOptions');await checkDialogHeader('guideOptions');await click('guideOverview');await assertVisible(q('visitDashboard'));
+  await click('openGuideOptions');await checkDialogHeader('guideOptions');await audit('a6-options-visite');await click('guideOverview');await assertVisible(q('visitDashboard'));
   assert.equal(await page.evaluate(k=>d[k],ratingInfo.k),'Non observé','choice retained when changing modes');
   console.log('PASS '+width+'×'+height+' : réponses, indicateurs, progression et lecture agrandie');
   await click('reviewVisit');await assertVisible(q('reviewDialog'));
@@ -357,7 +359,7 @@ async function run(browser,origin,width,height){
   assert.equal(await q('finishOpen').getAttribute('href'),null,'PDF opening link removed');
   assert.equal(await q('finishPreviewContent').locator('h3').count(),0,'PDF preview cleared');
   await click('reviewVisit');await reviewSecondaryAction('reviewPDF');await assertVisible(q('finishDownload'));await click('finishClose');
-  await click('concealVisit');await assertVisible(q('privacyDialog'));
+  await click('concealVisit');await assertVisible(q('privacyDialog'));await audit('a7-confidentialite');
   assert.ok(await page.locator('html').evaluate(e=>e.classList.contains('privacy-paused')));
   await click('privacyResume');await q('privacyDialog').waitFor({state:'hidden'});
   await click('backHome');
@@ -370,7 +372,7 @@ async function run(browser,origin,width,height){
   await click('closeHomeMore');await click('openHomeMore');
   assert.equal(await q('homeAdvancedTools').evaluate(e=>e.open),false,'advanced tools collapsed on reopening');
   await q('homeAdvancedTools').locator('summary').click();
-  await click('openFullBackup');await assertVisible(q('fullBackupDialog'));
+  await click('openFullBackup');await assertVisible(q('fullBackupDialog'));await audit('a8-sauvegarde');
   await q('exportPassword').fill('Fictif-test-1234');await q('exportPasswordConfirm').fill('Fictif-test-1234');
   await interruptAndResume('fullBackupDialog');
   assert.equal(await q('exportPassword').inputValue(),'','password cleared');
@@ -489,6 +491,16 @@ async function run(browser,origin,width,height){
   await click('backHome');await checkText('homeDoneNumber',/^1$/);await checkText('homePendingNumber',/^0$/);
   await click('homeDoneVisits');await checkText('recordResultCount',/^1 fiche$/);await click('closeRecords');
   console.log('PASS '+width+'×'+height+' : nouvel accueil, filtres directs, étapes de finalisation et thèmes');
+  // Écrans secondaires hors parcours principal : ouverture réelle, audit, fermeture par Échap.
+  const closeAll=async()=>{for(let i=0;i<4&&(await page.evaluate(()=>document.querySelectorAll('dialog[open]').length));i++){await page.keyboard.press('Escape');await page.waitForTimeout(50)}assert.equal(await page.evaluate(()=>document.querySelectorAll('dialog[open]').length),0,'dialogs closed with Escape')};
+  for(const [opener,dialog,name] of [['moreSettings','settings','a11-preferences'],['openPlanning','planningDialog','a12-planning'],['openGrid','gridDialog','a13-grilles']]){
+   await click('openHomeMore');if(!(await q(opener).isVisible()))await q('homeAdvancedTools').locator('summary').click();
+   await click(opener);await assertVisible(q(dialog));await audit(name);await closeAll();
+  }
+  await click('homeClasses');await assertVisible(q('rosterDialog'));await click('rosterAll');await audit('a14-mes-classes');
+  await page.locator('#rosterDialog .roster-row').first().click();await assertVisible(q('rosterStudent'));await audit('a15-fiche-eleve');await closeAll();
+  await click('homeClasses');await click('openRosterImport');await assertVisible(q('rosterImport'));await audit('a16-ajout-eleve');await closeAll();
+  console.log('PASS '+width+'×'+height+' : écrans secondaires ouverts et refermés au clavier');
   await page.reload({waitUntil:'load'});await assertVisible(q('homeNew'));
   await click('homeRecords');await assertVisible(q('records'));await checkText('recordResultCount',/^0 fiches$/);
   assert.deepEqual(await page.evaluate(()=>[localStorage.length,sessionStorage.length]),[0,0],'no persistent browser storage');
@@ -505,7 +517,7 @@ async function run(browser,origin,width,height){
    if(process.env.PFMP_AXE_REPORT)await fs.writeFile(process.env.PFMP_AXE_REPORT,JSON.stringify(axeFindings,null,1));
    const byRule={};for(const f of axeFindings)(byRule[f.rule+' ('+f.impact+')']??=new Set()).add(f.screen+'@'+f.size);
    for(const [rule,where] of Object.entries(byRule))console.log('AXE '+rule+' : '+[...where].join(', '));
-   console.log('AXE '+axeFindings.length+' violation node(s) WCAG 2.x A/AA, 14 states x 3 appearances x 3 sizes (automated audit, not an RGAA audit).');
+   console.log('AXE '+axeFindings.length+' violation node(s) WCAG 2.x A/AA, '+new Set(axeAudited).size+' states x 3 appearances x 3 sizes (automated audit, not an RGAA audit).');
    assert.deepEqual(axeFindings.map(f=>f.screen+'@'+f.size+' '+f.rule+' '+f.target),[],'no automated accessibility violation');
   }}
  finally{await browser.close()}
