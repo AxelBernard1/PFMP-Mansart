@@ -118,6 +118,24 @@ Refus : appréciation, signatures et proposition à l'écran restent intactes.
 
 **Limite.** Safari sur iPhone et iPad n'affiche pas cette alerte : la protection est effective sur ordinateur. Sur iPhone, la protection contre un rechargement accidentel (tirer pour actualiser, glissement de retour) reste à vérifier physiquement (M17).
 
+## V0.61 — refonte visuelle « iOS » (branche `claude/v061-refonte-visuelle`)
+
+Version ChatGPT mise de côté depuis le 18/12/2026 ; les lots 1 à 9 sont publiés sur `main` (#30, `7fc2dc1`). Direction validée par le propriétaire sur une maquette (canvas Claude « PFMP Mansart — refonte V0.61 », 5 écrans dont le mode sombre ; haut de l'accueil retravaillé à sa demande : date, logo).
+
+**Étape 1 — accueil, visite, allègement** (`122f65d`).
+- Accueil : date du jour au-dessus du titre, logo du lycée en vignette, bouton « Nouvelle fiche » sur une ligne, statistiques regroupées en une cellule, listes groupées, anneau d'avancement sur la visite en cours.
+- Visite : anneau d'avancement avec le pourcentage au centre, titres sobres sans capitales espacées, rubriques en liste groupée avec pastilles d'état (vertes une fois complètes), barre d'actions translucide, icônes d'en-tête sans fond.
+- `v061-design.css` = `v0602-design.css` inchangé, puis le bloc V0.61. Le test navigateur vérifie au CSSOM que les 273 règles d'origine sont intactes et que les règles ajoutées sont exactement celles du bloc.
+- `v060-base.css` : 268 déclarations toujours écrasées retirées (même contexte, même sélecteur, même propriété redéclarée plus loin, aucun repli moderne touché), soit −6,8 Ko et 881 → 846 règles. Preuve : `tools/compare-styles.cjs` donne des styles calculés identiques sur 45 états (3 tailles ; clair, sombre, agrandi ; dialogues, rubrique ouverte, guide), et le même outil détecte une modification volontaire d'une seule taille de police. Limite : les états de survol et de focus ne sont pas comparés.
+
+**Étape 2 — signature et feuilles** (`bd020a5`). Signature : rôle centré, actions en boutons arrondis, « Annuler le trait » (constat 14 corrigé), zone de tracé aux coins arrondis ; contrôleur et géométrie inchangés. Feuilles : poignée iOS sur téléphone. Essai d'un fond gris pour les feuilles abandonné (bandes blanches incohérentes en haut et en bas).
+
+**CI.** [50185245764](https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/50185245764) (étape 1) et [50186646381](https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/50186646381) (étape 2) réussies sur WebKit : CSSOM vérifié, 3 parcours, 0 violation axe.
+
+**Mesures.** 446 contrôles Node ; parcours Chromium local aux 3 tailles ; 0 violation axe sur 25 états × 3 apparences × 3 tailles ; HTML 39 832 octets ; ressources initiales 297 361 octets (budget 307 200). Captures avant/après : Chromium en émulation iPhone, données fictives.
+
+**Reste à faire.** « Nouvelle fiche » en lignes groupées façon Réglages (le formulaire doit être restructuré), parcours guidé, PDF. Essai sur iPhone physique.
+
 ## Méthode de reprise
 
 - Chaque lot part du dernier lot validé (lots empilés) sur une branche `claude/lotN-…`, avec la numérotation `0.60.3-claude.N`. La version affichée dans l'application reste 0.60.3.
@@ -148,4 +166,4 @@ done
 | 11 | P1 | Audit axe des écrans hors parcours | Corrigé, 0.60.3-claude.8 (25 états) |
 | 12 | P2 | HTML à 207 octets du budget | Corrigé, 0.60.3-claude.7 (marge 1 159 octets) |
 | 13 | P0 | Perte silencieuse de la session au rechargement | Corrigé sur ordinateur, 0.60.3-claude.9 ; iPhone : M17 |
-| 14 | P3 | Libellés sur deux lignes à 320 px (« Annuler le dernier trait », « Démonstration · mémoire temporaire ») | À proposer |
+| 14 | P3 | Libellés sur deux lignes à 320 px | « Annuler le trait » corrigé en V0.61 ; « Démonstration · mémoire temporaire » à revoir |
