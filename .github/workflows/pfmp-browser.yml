@@ -1,0 +1,31 @@
+name: PFMP — parcours navigateur WebKit
+on:
+  push:
+    paths:
+      - 'preview/**'
+      - 'tests/pfmp-browser.py'
+      - '.github/workflows/pfmp-browser.yml'
+  pull_request:
+    paths:
+      - 'preview/**'
+      - 'tests/pfmp-browser.py'
+      - '.github/workflows/pfmp-browser.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  webkit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Installer le navigateur de test isolé
+        run: |
+          python3 -m venv "$RUNNER_TEMP/pfmp-browser"
+          "$RUNNER_TEMP/pfmp-browser/bin/python" -m pip install --disable-pip-version-check playwright==1.57.0
+          "$RUNNER_TEMP/pfmp-browser/bin/python" -m playwright install --with-deps webkit
+      - name: Tester les parcours mobiles avec des données fictives
+        run: '"$RUNNER_TEMP/pfmp-browser/bin/python" tests/pfmp-browser.py'
