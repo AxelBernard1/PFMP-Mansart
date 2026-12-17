@@ -71,6 +71,14 @@ async function run(browser,origin,width,height){
   const identity=page.locator('#sections > .section[data-index="0"]');
   await identity.locator('summary').click();
   await identity.locator('[data-field="company"]').fill('Entreprise fictive Alpha');
+  const statusMutations=await page.evaluate(()=>{
+   const elements=['status','storageMessage'].map(id=>document.getElementById(id));
+   const observer=new MutationObserver(()=>{});
+   for(const el of elements)observer.observe(el,{childList:true,characterData:true,subtree:true});
+   showStorageState();showStorageState();
+   const n=observer.takeRecords().length;observer.disconnect();return n;
+  });
+  assert.equal(statusMutations,0,'unchanged status not reannounced');
   await click('modeGuide');await assertVisible(q('guideTitle'));
   await click('modeOverview');assert.equal(await q('modeOverview').getAttribute('aria-pressed'),'true');
   assert.equal(await identity.locator('[data-field="company"]').inputValue(),'Entreprise fictive Alpha');
@@ -198,7 +206,19 @@ async function run(browser,origin,width,height){
   await click('backHome');await click('homeNew');await assertVisible(q('quickStart'));
   await q('quickStudentPicker').selectOption({label:'ÉLÈVE FICTIF 02'});
   await q('quickDate').fill('2026-12-17');await assertVisible(q('quickHistory'));
-  await checkText('quickHistoryCount',/existe déjà/);await click('quickPrevious');await assertVisible(q('visitView'));
+  await checkText('quickHistoryCount',/existe déjà/);
+  const historyMutations=await page.evaluate(()=>{
+   const el=document.getElementById('quickHistoryCount');
+   const observer=new MutationObserver(()=>{});observer.observe(el,{childList:true,characterData:true,subtree:true});
+   document.getElementById('quickDate').dispatchEvent(new Event('input',{bubbles:true}));
+   const n=observer.takeRecords().length;observer.disconnect();return n;
+  });
+  assert.equal(historyMutations,0,'unchanged history not reannounced');
+  await page.evaluate(()=>document.getElementById('quickError').textContent='Erreur de test périmée');
+  await q('quickDate').fill('2026-12-18');
+  assert.equal(await q('quickError').textContent(),'','old error cleared on correction');
+  await q('quickDate').fill('2026-12-17');await checkText('quickHistoryCount',/existe déjà/);
+  await click('quickPrevious');await assertVisible(q('visitView'));
   await page.reload({waitUntil:'load'});await assertVisible(q('homeNew'));
   await click('homeRecords');await assertVisible(q('records'));await checkText('recordResultCount',/^0 fiches$/);
   assert.deepEqual(await page.evaluate(()=>[localStorage.length,sessionStorage.length]),[0,0],'no persistent browser storage');
