@@ -313,6 +313,20 @@ async function run(browser,origin,width,height){
   assert.equal(await page.locator('[data-record-scope="all"]').getAttribute('aria-pressed'),'true');
   await click('closeRecords');await click('homeRecords');await assertVisible(q('records'));
   await q('recordSearch').fill('beta fictif 02');await checkText('recordResultCount',/^1 fiche$/);
+  const libraryRefresh=await page.evaluate(()=>{
+   const select=document.getElementById('classFilter'),stats=document.getElementById('stats'),list=document.getElementById('recordList');
+   const option=select.options[0],counter=stats.firstElementChild,observers=[select,stats,list].map(el=>{const o=new MutationObserver(()=>{});o.observe(el,{childList:true,subtree:true,characterData:true});return o});
+   listRecords();
+   const changes=observers.map(o=>{const n=o.takeRecords().length;o.disconnect();return n});
+   return {changes,optionRetained:select.options[0]===option,counterRetained:stats.firstElementChild===counter};
+  });
+  assert.deepEqual(libraryRefresh.changes,[0,0,1],'stable filters and counters, one list replacement');
+  assert.ok(libraryRefresh.optionRetained&&libraryRefresh.counterRetained,'unchanged nodes retained');
+  await q('recordSearch').fill('aucun-resultat-fictif');await checkText('recordResultCount',/^0 fiches$/);
+  await checkText('recordStatTotal',/^0$/);
+  await q('recordSearch').fill('beta fictif 02');await checkText('recordResultCount',/^1 fiche$/);
+  await checkText('recordStatTotal',/^1$/);await checkText('recordStatPending',/^1$/);
+  console.log('PASS '+width+'×'+height+' : actualisation ciblée de la bibliothèque');
   await q('recordList').locator('[data-open]').click();await assertVisible(q('visitView'));
   await checkText('studentTitle',/FICTIF 02/);
   const probe='<span id="pfmp-probe">Fictif</span> & "test"';
