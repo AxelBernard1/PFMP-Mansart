@@ -27,3 +27,6 @@ jobs:
 
       - name: Vérifier la structure et la pagination des PDF
         run: node tests/pfmp-pdf.test.cjs
+
+      - name: Vérifier la consultation et les filtres des fiches
+        run: node tests/pfmp-records.test.cjs
