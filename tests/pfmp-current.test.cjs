@@ -51,5 +51,6 @@ check(new Set(documentIds).size===documentIds.length,'unique HTML identifiers');
 check(roster.every(x=>/^ÉLÈVE FICTIF \d+$/.test(x.name)),'only synthetic demo students');
 check(html.includes('Données fictives uniquement'),'demo notice');
 check(html.includes("connect-src 'none'")&&html.includes("form-action 'none'"),'CSP restrictions');
-check(html.includes('dialog[open]:not(#signatureDialog):not(#privacyDialog)'),'signature and privacy excluded');
+const baseStyle=html.match(/<link rel="stylesheet" href="\.\/(v\d+-base\.css)">/)?.[1];
+check(!!baseStyle&&read(baseStyle).includes('dialog[open]:not(#signatureDialog):not(#privacyDialog)'),'signature and privacy excluded');
 console.log(count+' regression checks passed; all '+scriptTags.length+' active scripts parsed (no browser rendering).');
