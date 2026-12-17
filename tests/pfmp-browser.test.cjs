@@ -32,6 +32,21 @@ async function run(browser,origin,width,height){
    const sizes=await page.evaluate(()=>({view:document.documentElement.clientWidth,content:document.documentElement.scrollWidth}));
    assert.ok(sizes.content<=sizes.view+2,stage+' horizontal overflow '+JSON.stringify(sizes));
   }
+  async function checkHomeTitle(stage){
+   const layout=await page.evaluate(()=>{
+    const row=document.querySelector('.home-title-row'),nodes=[row.querySelector('.home-kicker'),row.querySelector('.home-title-name'),row.querySelector('.home-title-school')];
+    const rects=nodes.map(e=>{const r=e.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width}});
+    const title=row.getBoundingClientRect();
+    const textRange=document.createRange();textRange.selectNodeContents(nodes[2]);
+    return {display:getComputedStyle(row).display,rects,titleRight:title.right,schoolText:[...textRange.getClientRects()].map(r=>({right:r.right,left:r.left})),viewport:document.documentElement.clientWidth};
+   });
+   assert.equal(layout.display,'block',stage+' vertical title structure');
+   const [kicker,name,school]=layout.rects;
+   assert.ok(kicker.bottom<=name.top+1&&name.bottom<=school.top+1,stage+' title rows do not overlap');
+   assert.ok(Math.abs(kicker.left-name.left)<=1&&Math.abs(name.left-school.left)<=1,stage+' title left alignment');
+   assert.ok(layout.schoolText.every(r=>r.right<=layout.titleRight+1&&r.left>=school.left-1),stage+' school text within title');
+   assert.ok(layout.titleRight<=layout.viewport+1,stage+' title within viewport');
+  }
   async function interruptAndResume(sensitiveId){
    await assertVisible(q(sensitiveId));
    // Simulated lifecycle event; real app switching is covered by physical acceptance tests.
@@ -46,7 +61,7 @@ async function run(browser,origin,width,height){
   async function checkText(id,re){try{await page.waitForFunction(({id,source})=>new RegExp(source).test(document.getElementById(id).textContent),{id,source:re.source})}catch(err){throw Error('État inattendu '+id+' : '+JSON.stringify(await q(id).textContent())+' ; attendu '+re.source+' ; erreurs JS '+JSON.stringify(errors),{cause:err})}}
   async function confirmAction(action,accept){let observed=null;const handler=async dialog=>{observed={type:dialog.type(),message:dialog.message()};if(accept)await dialog.accept();else await dialog.dismiss()};page.once('dialog',handler);try{await action()}finally{page.off('dialog',handler)}assert.equal(observed?.type,'confirm','confirmation présentée');assert.match(observed.message,/effacera les signatures/,'avertissement explicite')}
   await page.goto(origin+'/',{waitUntil:'load'});
-  await assertVisible(q('homeNew'));await noHorizontalOverflow('home');
+  await assertVisible(q('homeNew'));await noHorizontalOverflow('home');await checkHomeTitle('home');
   const startup=await page.evaluate(()=>{
    const sheets=[...document.styleSheets].map(s=>({url:new URL(s.href).pathname,rules:s.cssRules.length}));
    const nav=performance.getEntriesByType('navigation')[0];
@@ -54,7 +69,7 @@ async function run(browser,origin,width,height){
    return {sheets,assets:assets.length,domReady:Math.round(nav.domContentLoadedEventEnd),load:Math.round(nav.loadEventEnd),rawResources:assets.reduce((sum,e)=>sum+e.decodedBodySize,0)};
   });
   assert.equal(startup.sheets.length,2,'two loaded stylesheets');
-  assert.match(startup.sheets[0].url,/v049-base\.css$/);assert.match(startup.sheets[1].url,/v050-design\.css$/);
+  assert.match(startup.sheets[0].url,/v049-base\.css$/);assert.match(startup.sheets[1].url,/v0501-design\.css$/);
   assert.ok(startup.sheets.every(s=>s.rules>0),'styles parsed');
   console.log('MEASURE WebKit '+width+'×'+height+' local cold load '+JSON.stringify(startup));
   await checkText('homeAllNumber',/^0$/);await checkText('homePendingNumber',/^0$/);await checkText('homeDoneNumber',/^0$/);
@@ -63,8 +78,10 @@ async function run(browser,origin,width,height){
   }
   await click('theme');await page.locator('[data-appearance="dark"]').click();await page.locator('[data-reading="large"]').click();await click('closeAppearance');
   assert.ok(await page.locator('body').evaluate(e=>e.classList.contains('dark')&&e.classList.contains('reading-large')));
-  await noHorizontalOverflow('home dark and large text');
+  await noHorizontalOverflow('home dark and large text');await checkHomeTitle('home dark and large text');
   await click('theme');await page.locator('[data-appearance="light"]').click();await page.locator('[data-reading="normal"]').click();await click('closeAppearance');
+  await page.setViewportSize({width:1024,height:768});await checkHomeTitle('wide screen');await noHorizontalOverflow('wide screen');
+  await page.setViewportSize({width,height});await checkHomeTitle('restored mobile');
   await click('homeAllVisits');await assertVisible(q('records'));await checkText('recordResultCount',/^0 fiches$/);
   await assertVisible(q('recordCreate'));await click('recordCreate');await assertVisible(q('quickStart'));await click('quickClose');
   await click('homeNew');await assertVisible(q('quickStart'));assert.ok(await q('quickSubmit').isDisabled());
