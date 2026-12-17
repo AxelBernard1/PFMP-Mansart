@@ -28,6 +28,61 @@ Refus : appréciation, signatures et proposition à l'écran restent intactes.
 
 **Limites.** Dans l'environnement de travail de Claude, le moteur WebKit ne peut pas être téléchargé : les parcours navigateur sont confiés à la CI. Aucun essai sur iPhone physique. La boîte de confirmation est la boîte native du navigateur : aucune modification visuelle, donc pas de capture.
 
+## 0.60.3-claude.2 — racine du site : retrait de Cap Stage et de son service worker (P0/P1)
+
+**Branche** `claude/lot2-racine-cap-stage`, commit `850d37c`.
+
+**Diagnostic.** La racine publiait encore Cap Stage 0.5.1 (stockage `capstage.v1` non chiffré, sans CSP), qui enregistrait `./sw.js` avec une portée couvrant tout le site. Ce worker répondait aux navigations hors connexion par sa page en cache : `/preview/` affichait alors Cap Stage.
+
+**Reproduction avant correction** (`tests/pfmp-browser-root.test.cjs`, fichiers d'origine en fixtures) : hors connexion, le titre servi pour `/preview/?v=0603` est « Cap Stage — Suivi des stages et PFMP ». Sans correctif, le worker reste inscrit.
+
+**Correction.**
+- `sw.js` : aucun gestionnaire `fetch` ; à l'activation, il supprime les caches `cap-stage-static-*` et se désinscrit. Il ne recharge aucune page ouverte, pour ne pas perdre une saisie en mémoire. La mise à jour se déclenche à la prochaine visite en ligne, racine ou `/preview/`.
+- `index.html` : page de redirection vers `preview/`, sans script, avec une CSP `default-src 'none'`, un lien tactile de 44 px, le mode sombre et un focus visible.
+- `manifest.webmanifest` et `LISEZ-MOI.txt` sont orientés vers la démonstration.
+
+**Tests.** `pfmp-root` : 17 contrôles (worker exécuté dans une portée simulée). `pfmp-browser-root` : 12 contrôles, qui couvrent la reproduction, la désinscription, la suppression du cache, une page ouverte non rechargée, Cap Stage absent hors connexion, une racine neuve sans worker ni stockage, et aucune requête externe.
+
+**CI.** [50172619767](https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/50172619767) : qualité, trois parcours WebKit et 12 contrôles racine WebKit réussis (archive 17171513201).
+
+**Limites.** Effet réel seulement après une fusion dans `main`, sur décision du propriétaire. Les données Cap Stage éventuellement présentes sur un appareil (`capstage.v1`) ne sont pas effacées automatiquement : la marche à suivre est dans `LISEZ-MOI.txt`. La coupure réseau est simulée ; aucun essai sur iPhone physique (M15).
+
+## 0.60.3-claude.3 — « Autre classe » / « Autre métier » sur fiche signée (P3)
+
+**Branche** `claude/lot3-autre-sans-alerte`, commit `59c7822`.
+
+**Diagnostic.** Le garde-fou de `v0603-interface.js` posait la question « Modifier cette fiche effacera les signatures » pour tout changement des menus classe ou métier. C'était aussi le cas pour « Autre… », qui ouvre seulement la saisie libre (`v058-app.js` n'appelle pas `changeData` dans ce cas). Refuser était sans effet, et accepter n'effaçait rien.
+
+**Correction.** Le garde-fou ignore `__custom__` et `__custom_job__`. La frappe dans la saisie libre et tout choix réel restent protégés.
+
+**Tests.** `pfmp-signature-other` : 14 contrôles sur le garde-fou réel avec un DOM simulé. Ils échouent avant la correction (scénario A).
+
+**CI.** [50172895201](https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/50172895201) réussie (archive 17171282178).
+
+## 0.60.3-claude.4 — cohérence du projet (P2)
+
+**Branche** `claude/lot4-maintenance`, commit `9801111`.
+
+- Constat 5 : le nom par défaut devient « Lycée François Mansart » (`v018-mansart.js`), comme l'accueil, le PDF et `CLAUDE.md`. Vérifié dans les PDF fictifs produits localement. Le choix se défait en une ligne si le propriétaire préfère l'autre libellé.
+- Constat 3 : la commande de recette de `CLAUDE.md` et de ce journal exclut `pfmp-browser*.test.cjs` et le test historique `pfmp-v036`.
+- Constat 4 : `RECETTE-IPHONE.md` et `V060-CONSOLIDATION.md` indiquent la version publiée 0.60.3, la CI 50164986820 (commit `da98409`) et le déploiement 50165976066 (commit `5c3e66e`). Le tableau des essais physiques est réparé, et les essais M15 et M16 sont ajoutés.
+- Constat 7 : `actions/checkout` passe en v6.1.0 (Node.js 24), épinglé par empreinte. L'avertissement Node.js 20 a disparu de la CI.
+- `pfmp-coherence` : 28 contrôles (nom unique, recette, chaque test présent dans le bon job de la CI, actions épinglées, documents à jour).
+
+**CI.** [50173498652](https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/50173498652) réussie, sans annotation (archive 17171319819).
+
+## 0.60.3-claude.5 — audit UX sur captures réelles (P1)
+
+**Branche** `claude/lot5-audit-ux`, commit `43a8608`.
+
+**Méthode et limite.** L'archive de la CI n'est pas téléchargeable depuis l'environnement de Claude (hôte de stockage bloqué). Les captures examinées sont donc celles du même parcours fictif, rendues localement par Chromium en émulation iPhone 13 (320×568, 390×844, 430×932, clair, sombre, lecture agrandie). Ce ne sont pas des captures WebKit ni iPhone.
+
+**Constat corrigé.** En mode sombre, l'icône Réglages (cercle à rayons) et le soleil du bouton Apparence étaient presque identiques, côte à côte. L'icône devient « curseurs de réglage » pour `#settingsBtn` et `#openHomeMore` (−82 octets ; HTML à 40 678 octets sur 40 960). Ajout de 2 contrôles dans `pfmp-coherence`. Le parcours navigateur utilise désormais `fr-FR` / `Europe/Paris`.
+
+**Observations sans correction.** Le format de date mm/jj/aaaa des captures vient de Chromium sans interface, qui ignore la langue du contexte. « Annuler le dernier trait » passe sur deux lignes à 320 px. La mention « Démonstration · mémoire temporaire » passe sur deux lignes dans le guide à 320 px. Aucun débordement, aucune cible sous 44 px relevée.
+
+**CI.** [50173791626](https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/50173791626) : 422 contrôles de qualité, 3 parcours WebKit et 12 contrôles racine réussis (archive 17169929145).
+
 ## Méthode de reprise
 
 - Chaque lot part du dernier lot validé (lots empilés) sur une branche `claude/lotN-…`, avec la numérotation `0.60.3-claude.N`. La version affichée dans l'application reste 0.60.3.
@@ -46,10 +101,12 @@ done
 | N° | Priorité | Constat | État |
 |---|---|---|---|
 | 1 | P0 | Insertion de la proposition dans une appréciation vide : signatures effacées sans confirmation | Corrigé, 0.60.3-claude.1 |
-| 2 | P0/P1 | La racine du site publie encore « Cap Stage 0.5.1 » (stockage persistant non chiffré, sans CSP) et son `sw.js` couvre `/preview/` : hors connexion, l'adresse de la démonstration pourrait servir l'ancienne application. Concerne `main` : décision du propriétaire | À diagnostiquer dans un navigateur |
-| 3 | P2 | La commande de test de `CLAUDE.md` lance `pfmp-v036.test.cjs`, obsolète, et s'arrête en erreur | À proposer |
-| 4 | P2 | `RECETTE-IPHONE.md` (version candidate 0.60.2) et `V060-CONSOLIDATION.md` (CI 0.60.3 « à confirmer ») ne sont pas à jour | À proposer |
-| 5 | P2 | Nom de l'établissement incohérent : « Lycée professionnel Mansart » (données, réglages) / « Lycée François Mansart » (PDF, `CLAUDE.md`) | Décision du propriétaire |
-| 6 | P3 | Fiche signée : choisir « Autre métier » ou « Autre classe » annonce l'effacement des signatures alors que rien ne change | À proposer |
-| 7 | P2 | `actions/checkout` du workflow vise Node.js 20, déprécié sur GitHub Actions | À proposer |
-| 8 | P1 | Audit UX iPhone sur captures réelles (320/390/430, sombre, lecture agrandie) non encore réalisé par Claude | À faire à partir des archives CI |
+| 2 | P0/P1 | Racine Cap Stage 0.5.1 et son `sw.js` servant l'ancienne application à `/preview/` hors connexion | Corrigé sur branche, 0.60.3-claude.2 ; effet réel après fusion dans `main` (décision du propriétaire) |
+| 3 | P2 | Commande de test de `CLAUDE.md` lançant `pfmp-v036.test.cjs` | Corrigé, 0.60.3-claude.4 |
+| 4 | P2 | `RECETTE-IPHONE.md` et `V060-CONSOLIDATION.md` pas à jour | Corrigé, 0.60.3-claude.4 |
+| 5 | P2 | Nom de l'établissement incohérent | Aligné sur « Lycée François Mansart », 0.60.3-claude.4 (réversible) |
+| 6 | P3 | « Autre métier / classe » annonçant à tort l'effacement des signatures | Corrigé, 0.60.3-claude.3 |
+| 7 | P2 | `actions/checkout` sur Node.js 20 | Corrigé, 0.60.3-claude.4 |
+| 8 | P1 | Audit UX sur captures réelles | Premier passage, 0.60.3-claude.5 (captures Chromium) ; à refaire sur captures WebKit puis sur iPhone physique |
+| 9 | P1 | Essais physiques M01 à M16 de `RECETTE-IPHONE.md` | À faire par le propriétaire sur iPhone |
+| 10 | P3 | Fusion des lots 2 à 5 et publication | Décision du propriétaire |
