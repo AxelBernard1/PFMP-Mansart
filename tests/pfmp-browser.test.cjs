@@ -125,8 +125,24 @@ async function run(browser,origin,width,height){
   assert.equal(await q('exportPasswordConfirm').inputValue(),'','confirmation cleared');
   await click('openHomeMore');await click('openFullBackup');
   assert.equal(await q('exportPassword').inputValue(),'','no password reused');
+  const password='Fictif-test-1234';
+  await q('exportPassword').fill(password);await q('exportPasswordConfirm').fill('Different-test-1234');
+  await click('fullExport');await checkText('fullBackupStatus',/ne correspondent pas/);
+  assert.equal(await q('exportPassword').inputValue(),'','password cleared after rejection');
+  await q('exportPassword').fill(password);await q('exportPasswordConfirm').fill(password);
+  const backupEvent=page.waitForEvent('download');await click('fullExport');const backup=await backupEvent;
+  assert.match(backup.suggestedFilename(),/^pfmp-demo-protege-.*\.json$/);
+  const envelope=JSON.parse(await fs.readFile(await backup.path(),'utf8'));
+  assert.equal(envelope.cipher,'AES-256-GCM');assert.equal(envelope.iterations,600000);
+  assert.ok(!JSON.stringify(envelope).includes('Entreprise fictive Beta'),'no plaintext in backup');
+  const roundTrip=await page.evaluate(async({envelope,password})=>{
+   const decoded=await backupCrypto().decrypt(envelope,password);
+   return {format:decoded.format,company:decoded.state.records[decoded.state.active].data.company};
+  },{envelope,password});
+  assert.deepEqual(roundTrip,{format:'mansart-2',company:'Entreprise fictive Beta'});
+  assert.equal(await q('exportPasswordConfirm').inputValue(),'','password confirmation cleared after export');
   await click('closeFullBackup');
-  console.log('PASS '+width+'×'+height+' : interruptions de signature, PDF et sauvegarde');
+  console.log('PASS '+width+'×'+height+' : interruptions et export chiffré vérifié');
   await click('homeRecords');await assertVisible(q('records'));
   await q('recordSearch').fill('beta fictif 02');await checkText('recordResultCount',/^1 fiche$/);
   await q('recordList').locator('[data-open]').click();await assertVisible(q('visitView'));
