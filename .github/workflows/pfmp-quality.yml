@@ -87,13 +87,15 @@ jobs:
         with:
           persist-credentials: false
       - name: Installer Playwright (dépendance de test uniquement)
-        run: npm install --prefix "$RUNNER_TEMP/pfmp-browser" --no-save --ignore-scripts --no-audit --no-fund playwright@1.66.0
+        run: npm install --prefix "$RUNNER_TEMP/pfmp-browser" --no-save --ignore-scripts --no-audit --no-fund playwright@1.66.0 axe-core@4.14.1
       - name: Installer le moteur WebKit
         run: node "$RUNNER_TEMP/pfmp-browser/node_modules/playwright/cli.js" install --with-deps webkit
-      - name: Exécuter les parcours fictifs sur trois tailles
+      - name: Exécuter les parcours fictifs et l’audit d’accessibilité automatique sur trois tailles
         run: |
           export NODE_PATH="$RUNNER_TEMP/pfmp-browser/node_modules"
           export PFMP_EVIDENCE_DIR="$RUNNER_TEMP/pfmp-evidence"
+          export PFMP_AXE="$RUNNER_TEMP/pfmp-browser/node_modules/axe-core/axe.min.js"
+          export PFMP_AXE_REPORT="$RUNNER_TEMP/pfmp-evidence/audit-accessibilite.json"
           node tests/pfmp-browser.test.cjs
       - name: Vérifier hors connexion que l’ancien Cap Stage ne prend plus la main sur la démonstration
         run: |

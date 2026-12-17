@@ -15,6 +15,8 @@ const server=http.createServer(async(req,res)=>{
   const data=await fs.readFile(file);res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream','Cache-Control':'no-store'});res.end(data);
  }catch{res.writeHead(404);res.end()}
 });
+const axeSource=process.env.PFMP_AXE?require('node:fs').readFileSync(process.env.PFMP_AXE,'utf8'):null;
+const axeFindings=[];
 const assertVisible=async locator=>{await locator.waitFor({state:'visible'});assert.ok(await locator.isVisible())};
 async function run(browser,origin,width,height){
  const context=await browser.newContext({...devices['iPhone 13'],locale:'fr-FR',timezoneId:'Europe/Paris',viewport:{width,height},screen:{width,height},acceptDownloads:true,reducedMotion:'reduce'});
@@ -30,7 +32,18 @@ async function run(browser,origin,width,height){
   const q=id=>page.locator('#'+id),click=id=>q(id).click();
   const evidenceDir=process.env.PFMP_EVIDENCE_DIR?path.join(process.env.PFMP_EVIDENCE_DIR,width+'x'+height):null;
   if(evidenceDir)await fs.mkdir(evidenceDir,{recursive:true});
-  async function capture(name){if(evidenceDir)await page.screenshot({path:path.join(evidenceDir,name+'.png'),animations:'disabled'})}
+  async function capture(name){if(evidenceDir)await page.screenshot({path:path.join(evidenceDir,name+'.png'),animations:'disabled'});await audit(name)}
+  async function audit(name){
+   if(!axeSource)return;
+   if(!(await page.evaluate(()=>typeof window.axe==='object')))await page.evaluate(axeSource);
+   // Chaque état est audité en clair, en sombre et en sombre avec lecture agrandie, puis l'apparence d'origine est rétablie.
+   const original=await page.evaluate(()=>[document.body.classList.contains('dark'),document.body.classList.contains('reading-large')]);
+   for(const [variant,dark,large] of [['clair',false,false],['sombre',true,false],['sombre-agrandi',true,true]]){
+    const result=await page.evaluate(([dark,large])=>{document.body.classList.toggle('dark',dark);document.body.classList.toggle('reading-large',large);return window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']},rules:{'page-has-heading-one':{enabled:true},'heading-order':{enabled:true},'landmark-one-main':{enabled:true}},resultTypes:['violations']})},[dark,large]);
+    for(const v of result.violations)for(const node of v.nodes)axeFindings.push({size:width+'x'+height,screen:name+':'+variant,rule:v.id,impact:v.impact,help:v.help,target:node.target.join(' '),summary:node.failureSummary});
+   }
+   await page.evaluate(([dark,large])=>{document.body.classList.toggle('dark',dark);document.body.classList.toggle('reading-large',large)},original);
+  }
   async function noHorizontalOverflow(stage){
    const sizes=await page.evaluate(()=>({view:document.documentElement.clientWidth,content:document.documentElement.scrollWidth}));
    assert.ok(sizes.content<=sizes.view+2,stage+' horizontal overflow '+JSON.stringify(sizes));
@@ -115,6 +128,13 @@ async function run(browser,origin,width,height){
   async function checkText(id,re){try{await page.waitForFunction(({id,source})=>new RegExp(source).test(document.getElementById(id).textContent),{id,source:re.source})}catch(err){throw Error('État inattendu '+id+' : '+JSON.stringify(await q(id).textContent())+' ; attendu '+re.source+' ; erreurs JS '+JSON.stringify(errors),{cause:err})}}
   async function confirmAction(action,accept){let observed=null;const handler=async dialog=>{observed={type:dialog.type(),message:dialog.message()};if(accept)await dialog.accept();else await dialog.dismiss()};page.once('dialog',handler);try{await action()}finally{page.off('dialog',handler)}assert.equal(observed?.type,'confirm','confirmation présentée');assert.match(observed.message,/effacera les signatures/,'avertissement explicite')}
   await page.goto(origin+'/',{waitUntil:'load'});
+  // Clavier : ouverture au clavier, focus dans la boîte, Échap ferme et rend le focus au bouton d'origine.
+  for(const [opener,dialog] of [['theme','appearanceDialog'],['openHomeMore','homeMoreDialog'],['homeRecords','records'],['homeNew','quickStart']]){
+   await q(opener).focus();await page.keyboard.press('Enter');await assertVisible(q(dialog));
+   assert.ok(await page.evaluate(id=>!!document.activeElement?.closest('#'+id),dialog),dialog+' : focus placé dans la boîte');
+   await page.keyboard.press('Escape');await q(dialog).waitFor({state:'hidden'});
+   assert.equal(await page.evaluate(()=>document.activeElement?.id),opener,dialog+' : focus rendu à '+opener);
+  }
   await assertVisible(q('homeNew'));await noHorizontalOverflow('home');await checkHomeTitle('home');
   assert.equal(await q('homeView').locator('.privacy-notice').count(),0,'no home banner');
   assert.match(await q('homeView').locator('.home-demo-note').textContent(),/Données fictives uniquement/);
@@ -146,7 +166,7 @@ async function run(browser,origin,width,height){
   for(const id of ['homeNew','homeAllVisits','homePendingVisits','homeDoneVisits']){
    const rect=await q(id).boundingBox();assert.ok(rect&&rect.height>=44&&rect.width>=44,id+' touch target');
   }
-  await click('theme');await checkDialogHeader('appearanceDialog');await page.locator('[data-appearance="dark"]').click();await page.locator('[data-reading="large"]').click();await checkDialogHeader('appearanceDialog');await click('closeAppearance');
+  await click('theme');await checkDialogHeader('appearanceDialog');await audit('a1-apparence');await page.locator('[data-appearance="dark"]').click();await page.locator('[data-reading="large"]').click();await checkDialogHeader('appearanceDialog');await click('closeAppearance');
   assert.ok(await page.locator('body').evaluate(e=>e.classList.contains('dark')&&e.classList.contains('reading-large')));
   await noHorizontalOverflow('home dark and large text');await checkHomeTitle('home dark and large text');
   const largeStats=await page.locator('.home-session-stat').evaluateAll(nodes=>nodes.map(el=>{const b=el.getBoundingClientRect(),label=el.querySelector('span'),range=document.createRange();range.selectNodeContents(label);return {x:b.x,y:b.y,h:b.height,lines:range.getClientRects().length,scroll:label.scrollWidth,client:label.clientWidth}}));
@@ -155,14 +175,14 @@ async function run(browser,origin,width,height){
   await click('theme');await page.locator('[data-appearance="light"]').click();await page.locator('[data-reading="normal"]').click();await click('closeAppearance');
   await page.setViewportSize({width:1024,height:768});await checkHomeTitle('wide screen');await noHorizontalOverflow('wide screen');
   await page.setViewportSize({width,height});await checkHomeTitle('restored mobile');
-  await click('homeAllVisits');await assertVisible(q('records'));await checkText('recordResultCount',/^0 fiches$/);await checkDialogHeader('records');
+  await click('homeAllVisits');await assertVisible(q('records'));await checkText('recordResultCount',/^0 fiches$/);await checkDialogHeader('records');await audit('a2-mes-fiches');
   await assertVisible(q('recordCreate'));await click('recordCreate');await assertVisible(q('quickStart'));assert.ok(await q('quickForm').getByText('Données fictives uniquement. N’utilisez aucun dossier réel.',{exact:true}).isVisible());await click('quickClose');
   await click('homeNew');await assertVisible(q('quickStart'));assert.ok(await q('quickSubmit').isDisabled());
   await checkQuickGroups();await capture('03-nouvelle-fiche');
   await checkText('quickReadyStatus',/Choisissez une formation|Renseignez la classe|Choisissez un élève/);
   assert.ok(await page.getByRole('dialog',{name:'Nouvelle fiche',exact:true}).isVisible());
   assert.equal(await q('quickSubmit').getAttribute('aria-describedby'),'quickReadyStatus quickError');
-  await click('quickClassConfig');await assertVisible(q('rosterClassChooser'));
+  await click('quickClassConfig');await assertVisible(q('rosterClassChooser'));await audit('a3-mes-classes');
   await page.getByLabel('1C-MAC',{exact:true}).check();
   await click('rosterApplyClasses');await assertVisible(q('quickStart'));
   assert.equal(await q('quickMine').getAttribute('aria-pressed'),'true');
@@ -204,7 +224,7 @@ async function run(browser,origin,width,height){
    const n=observer.takeRecords().length;observer.disconnect();return n;
   });
   assert.equal(statusMutations,0,'unchanged status not reannounced');
-  await click('visitDashboardGuide');await assertVisible(q('guideTitle'));assert.ok(!(await q('visitDashboard').isVisible()),'dashboard hidden in guide');
+  await click('visitDashboardGuide');await assertVisible(q('guideTitle'));await audit('a4-guide');assert.ok(!(await q('visitDashboard').isVisible()),'dashboard hidden in guide');
   await click('modeOverview');assert.equal(await q('modeOverview').getAttribute('aria-pressed'),'true');await assertVisible(q('visitDashboard'));
   assert.equal(await identity.locator('[data-field="company"]').inputValue(),'Entreprise fictive Alpha');
   const ratingInfo=await page.evaluate(()=>{const i=cfg.findIndex(s=>s.ratings?.length);return {i,k:cfg[i].ratings[0][0],pos:steps().findIndex(s=>s.i===i)}});
@@ -341,7 +361,7 @@ async function run(browser,origin,width,height){
   assert.ok(await page.locator('html').evaluate(e=>e.classList.contains('privacy-paused')));
   await click('privacyResume');await q('privacyDialog').waitFor({state:'hidden'});
   await click('backHome');
-  await click('openHomeMore');await checkDialogHeader('homeMoreDialog');
+  await click('openHomeMore');await checkDialogHeader('homeMoreDialog');await audit('a5-reglages');
   assert.ok(await q('moreSettings').isVisible(),'preferences visible');
   assert.equal(await q('homeAdvancedTools').evaluate(e=>e.open),false,'advanced tools initially collapsed');
   for(const id of ['openPlanning','openGrid','openFullBackup'])assert.ok(!(await q(id).isVisible()),id+' not shown in first level');
@@ -480,6 +500,13 @@ async function run(browser,origin,width,height){
 (async()=>{
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});
  const browser=await webkit.launch({headless:true});
- try{const origin='http://127.0.0.1:'+server.address().port;const failures=[];for(const [w,h] of [[320,568],[390,844],[430,932]]){try{await run(browser,origin,w,h)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err)}}assert.deepEqual(failures,[],'all screen sizes must pass')}
+ try{const origin='http://127.0.0.1:'+server.address().port;const failures=[];for(const [w,h] of [[320,568],[390,844],[430,932]]){try{await run(browser,origin,w,h)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err)}}assert.deepEqual(failures,[],'all screen sizes must pass');
+  if(axeSource){
+   if(process.env.PFMP_AXE_REPORT)await fs.writeFile(process.env.PFMP_AXE_REPORT,JSON.stringify(axeFindings,null,1));
+   const byRule={};for(const f of axeFindings)(byRule[f.rule+' ('+f.impact+')']??=new Set()).add(f.screen+'@'+f.size);
+   for(const [rule,where] of Object.entries(byRule))console.log('AXE '+rule+' : '+[...where].join(', '));
+   console.log('AXE '+axeFindings.length+' violation node(s) WCAG 2.x A/AA, 14 states x 3 appearances x 3 sizes (automated audit, not an RGAA audit).');
+   assert.deepEqual(axeFindings.map(f=>f.screen+'@'+f.size+' '+f.rule+' '+f.target),[],'no automated accessibility violation');
+  }}
  finally{await browser.close()}
 })().catch(err=>{console.error(err);process.exitCode=1}).finally(()=>server.close());
