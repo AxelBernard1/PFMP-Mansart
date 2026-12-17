@@ -47,6 +47,16 @@ async function run(browser,origin,width,height){
   async function confirmAction(action,accept){let observed=null;const handler=async dialog=>{observed={type:dialog.type(),message:dialog.message()};if(accept)await dialog.accept();else await dialog.dismiss()};page.once('dialog',handler);try{await action()}finally{page.off('dialog',handler)}assert.equal(observed?.type,'confirm','confirmation présentée');assert.match(observed.message,/effacera les signatures/,'avertissement explicite')}
   await page.goto(origin+'/',{waitUntil:'load'});
   await assertVisible(q('homeNew'));await noHorizontalOverflow('home');
+  const startup=await page.evaluate(()=>{
+   const sheets=[...document.styleSheets].map(s=>({url:new URL(s.href).pathname,rules:s.cssRules.length}));
+   const nav=performance.getEntriesByType('navigation')[0];
+   const assets=performance.getEntriesByType('resource').filter(e=>/\.(js|css)$/.test(new URL(e.name).pathname));
+   return {sheets,assets:assets.length,domReady:Math.round(nav.domContentLoadedEventEnd),load:Math.round(nav.loadEventEnd),rawResources:assets.reduce((sum,e)=>sum+e.decodedBodySize,0)};
+  });
+  assert.equal(startup.sheets.length,2,'two loaded stylesheets');
+  assert.match(startup.sheets[0].url,/v049-base\.css$/);assert.match(startup.sheets[1].url,/v040-design\.css$/);
+  assert.ok(startup.sheets.every(s=>s.rules>0),'styles parsed');
+  console.log('MEASURE WebKit '+width+'×'+height+' local cold load '+JSON.stringify(startup));
   await click('homeNew');await assertVisible(q('quickStart'));assert.ok(await q('quickSubmit').isDisabled());
   await checkText('quickReadyStatus',/Choisissez une formation|Renseignez la classe|Choisissez un élève/);
   assert.ok(await page.getByRole('dialog',{name:'Nouvelle fiche',exact:true}).isVisible());

@@ -1,0 +1,22 @@
+/* Asset budgets, independent of network speed or device. */
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const root=path.join(__dirname,'..','preview'),read=f=>fs.readFileSync(path.join(root,f),'utf8');
+const html=read('index.html');
+const styles=[...html.matchAll(/<link rel="stylesheet" href="\.\/([^"]+)">/g)].map(m=>m[1]);
+const scripts=[...html.matchAll(/<script src="\.\/([^"]+)"><\/script>/g)].map(m=>m[1]);
+let n=0;function check(v,label){assert.ok(v,label);n++}
+check(styles.length===2,'two local stylesheets');
+check(/^v\d+-base\.css$/.test(styles[0])&&/^v\d+-design\.css$/.test(styles[1]),'cascade order');
+check(!/<style\b/i.test(html),'no inline stylesheet');
+check((html.match(/<link\b[^>]*rel="stylesheet"/g)||[]).length===styles.length,'all styles local');
+check(scripts.length===8,'eight active scripts');
+const files=['index.html',...styles,...scripts];
+check(new Set(files).size===files.length,'unique resources');
+const sizes=Object.fromEntries(files.map(f=>[f,Buffer.byteLength(read(f),'utf8')]));
+check(sizes['index.html']<=40*1024,'HTML budget 40 KiB');
+check(styles.every(f=>!/@import\b|url\s*\(/i.test(read(f))),'no stylesheet asset dependencies');
+const total=Object.values(sizes).reduce((a,b)=>a+b,0);
+check(total<=300*1024,'uncompressed initial resource budget 300 KiB');
+check(html.includes("connect-src 'none'")&&html.includes("form-action 'none'"),'network protections retained');
+console.log(n+' asset budget checks passed; raw UTF-8 bytes: '+JSON.stringify(sizes)+'; total '+total+' (not transfer or timing measurement).');
