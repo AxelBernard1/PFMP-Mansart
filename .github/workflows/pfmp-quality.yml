@@ -24,3 +24,12 @@ jobs:
           persist-credentials: false
       - name: Vérifier les modules actifs et les protections
         run: node tests/pfmp-current.test.cjs
+
+      - name: Vérifier la structure et la pagination des PDF
+        run: node tests/pfmp-pdf.test.cjs
+
+      - name: Vérifier la consultation et les filtres des fiches
+        run: node tests/pfmp-records.test.cjs
+
+      - name: Vérifier les contrastes et le système de design
+        run: node tests/pfmp-design.test.cjs
