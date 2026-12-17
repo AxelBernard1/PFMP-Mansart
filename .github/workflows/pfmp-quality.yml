@@ -39,3 +39,6 @@ jobs:
 
       - name: Vérifier les calculs de progression et les signatures
         run: node tests/pfmp-progress.test.cjs
+
+      - name: Vérifier la navigation et les transitions
+        run: node tests/pfmp-navigation.test.cjs
