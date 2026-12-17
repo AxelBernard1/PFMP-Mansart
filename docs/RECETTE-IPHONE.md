@@ -1,6 +1,6 @@
 # Recette iPhone avant présentation à la direction
 
-Version candidate 0.43 — données fictives uniquement. Ce document est une procédure d'essai, pas une attestation de conformité ou un relevé de tests réalisés.
+Version candidate 0.60.2 — données fictives uniquement. Ce document est une procédure d'essai, pas une attestation de conformité ou un relevé de tests réalisés.
 
 ## Conditions
 - Ouvrir la version candidate approuvée directement dans Safari sur iPhone, jamais un dossier réel.
@@ -13,7 +13,7 @@ Version candidate 0.43 — données fictives uniquement. Ce document est une pro
 |---|---|---|---|
 | M01 | Accueil, Nouvelle fiche, configuration Mes classes | Action évidente, aucun débordement, sélection conservée pendant la session | Non testé |
 | M02 | Rechercher « 02 eleve », choisir un élève fictif et une date | Recherche accent-insensible, sélection correcte, création unique | Non testé |
-| M03 | Saisir plusieurs champs, passer du clavier au sélecteur natif | Pas de zoom forcé, champ accessible, commande de création ne masque pas les champs | Non testé |
+| M03 | Saisir plusieurs champs, passer du clavier au sélecteur natif, atteindre la date puis Créer la fiche | Pas de zoom forcé, champs et date accessibles, aucun recouvrement par la commande de création | Non testé |
 | M04 | Basculer vue d'ensemble / guide, avancer et revenir | Saisies conservées, aucune rubrique sautée, focus cohérent | Non testé |
 | M05 | Double appui sur Suivant, puis vérifier avant signature | Pas de double progression involontaire ; contrôle avant signature | Non testé |
 | M06 | Signer au doigt, tracer près du bord, tourner l'iPhone, annuler un tracé | Pas de fermeture involontaire, tracé stable, ancienne signature conservée si annulation | Non testé |
@@ -24,8 +24,11 @@ Version candidate 0.43 — données fictives uniquement. Ce document est une pro
 | M11 | Recharger la page ; contrôler la bibliothèque | Aucune fiche de session restante ; fichiers téléchargés à supprimer manuellement | Non testé |
 | M12 | Zoom, grande taille de lecture, VoiceOver | Libellés compréhensibles, navigation possible, pas de contenu indispensable inaccessible | Non testé |
 
+| M13 | Accueil en lecture agrandie et consultation des réglages | Compteurs lisibles, outils avancés repliés, aucun chevauchement | Non testé |
+| M14 | Relecture des trois états de finalisation | Action principale après l’avertissement, avant la liste des rubriques ; actions secondaires accessibles | Non testé |
+
 ## Gestion des anomalies
 Consigner l'ID, le résultat observé, les étapes de reproduction, le modèle et la version iOS, sans donnée réelle. Une perte de saisie, une erreur de signature, un défaut de confidentialité ou un parcours bloqué empêche la validation. Le contrôle automatique WebKit ne remplace ni Safari sur iPhone physique, ni un audit RGAA, ni l'accord du responsable du traitement.
 
 ## État des preuves automatiques
-Les contrôles logiques de la V0.43 sont réussis (GitHub Actions, exécution 50141937524). La première exécution WebKit a atteint la validation d'une signature, puis a échoué à l'étape de modification : le scénario n'acceptait pas la confirmation de sécurité. Le scénario corrigé vérifie désormais le refus et l'acceptation, ainsi que leurs effets. Consulter l'exécution du commit be275bd142095e79fdfb255157b7864051b3bd01 avant de conclure. Aucun résultat de recette physique n'est déclaré acquis.
+V0.60.1 : [CI 50163546942](https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/50163546942), 342 contrôles et les trois parcours WebKit réussis (320×568, 390×844, 430×932). Archive 17165754444 : 21 captures et 6 PDF fictifs. La revue de la capture compacte a révélé un recouvrement de formulaire par la barre de création ; V0.60.2 retire ce positionnement fixe au défilement et ajoute un contrôle de géométrie et d’accessibilité de la date. Vérifier le dernier CI avant publication. Aucun résultat de recette physique n'est déclaré acquis.

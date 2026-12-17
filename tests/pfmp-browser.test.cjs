@@ -28,6 +28,9 @@ async function run(browser,origin,width,height){
   const page=await context.newPage();page.setDefaultTimeout(12000);
   page.on('pageerror',error=>errors.push(String(error)));
   const q=id=>page.locator('#'+id),click=id=>q(id).click();
+  const evidenceDir=process.env.PFMP_EVIDENCE_DIR?path.join(process.env.PFMP_EVIDENCE_DIR,width+'x'+height):null;
+  if(evidenceDir)await fs.mkdir(evidenceDir,{recursive:true});
+  async function capture(name){if(evidenceDir)await page.screenshot({path:path.join(evidenceDir,name+'.png'),animations:'disabled'})}
   async function noHorizontalOverflow(stage){
    const sizes=await page.evaluate(()=>({view:document.documentElement.clientWidth,content:document.documentElement.scrollWidth}));
    assert.ok(sizes.content<=sizes.view+2,stage+' horizontal overflow '+JSON.stringify(sizes));
@@ -51,6 +54,19 @@ async function run(browser,origin,width,height){
    const layout=await q(id).evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth}));
    assert.ok(layout.scroll<=layout.width+2,id+' horizontal overflow '+JSON.stringify(layout));
   }
+  async function checkDialogHeader(id){
+   await assertVisible(q(id));
+   const layout=await q(id).locator('.dialoghead').evaluate(el=>{
+    const title=el.querySelector('h2'),button=el.querySelector('button'),r=title.getBoundingClientRect(),b=button.getBoundingClientRect(),p=el.getBoundingClientRect();
+    const icon=button.querySelector('svg');
+    return {display:getComputedStyle(el).display,titleRight:r.right,titleLeft:r.left,buttonLeft:b.left,buttonRight:b.right,buttonWidth:b.width,buttonHeight:b.height,parentLeft:p.left,parentRight:p.right,icon:!!icon,hiddenIcon:icon?.getAttribute('aria-hidden'),name:button.getAttribute('aria-label')};
+   });
+   assert.equal(layout.display,'grid',id+' consistent header');
+   assert.ok(layout.titleRight<=layout.buttonLeft+1&&layout.titleLeft>=layout.parentLeft-1&&layout.buttonRight<=layout.parentRight+1,id+' title and action do not overlap');
+   assert.ok(layout.buttonWidth>=44&&layout.buttonHeight>=44,id+' close touch target');
+   assert.ok(layout.icon&&layout.hiddenIcon==='true'&&layout.name,id+' accessible close icon');
+   await checkPanelWidth(id);
+  }
   async function checkQuickGroups(){
    const layout=await q('quickForm').evaluate(form=>{
     const groups=[...form.querySelectorAll('.quick-group')];
@@ -61,7 +77,29 @@ async function run(browser,origin,width,height){
    assert.ok(layout.student&&layout.date,'fields grouped without changing native controls');
    const [identity,visit]=layout.rects;
    assert.ok(identity.bottom<=visit.top+1&&Math.abs(identity.left-visit.left)<=1,'quick groups stacked and aligned');
-   await checkPanelWidth('quickStart');
+   await checkPanelWidth('quickStart');await checkDialogHeader('quickStart');
+   await checkQuickActionFlow();
+  }
+  async function checkQuickActionFlow(){
+   const geometry=await q('quickForm').evaluate(form=>{
+    const bar=form.querySelector('.quick-action-bar'),last=form.querySelector('.quick-visit-group');
+    return {position:getComputedStyle(bar).position,barTop:bar.getBoundingClientRect().top,lastBottom:last.getBoundingClientRect().bottom};
+   });
+   assert.equal(geometry.position,'static','action bar never overlays input fields');
+   assert.ok(geometry.barTop>=geometry.lastBottom-1,'action follows all fields');
+  }
+  async function checkReviewPhase(title,primary){
+   await assertVisible(q('reviewDialog'));await checkText('reviewPhaseTitle',new RegExp('^'+title+'$'));
+   assert.deepEqual(await q('reviewPrimary').locator('button:visible').evaluateAll(nodes=>nodes.map(b=>b.id)),[primary],'one primary action');
+   assert.equal(await q('reviewOther').evaluate(e=>e.open),false,'secondary actions collapsed');
+   assert.equal(await q('reviewDialog').locator('button.primary:visible').count(),1,'one prominent action');
+   await checkPanelWidth('reviewDialog');await checkDialogHeader('reviewDialog');
+   const actionOrder=await q('reviewDialog').evaluate(el=>{const list=el.querySelector('#reviewList'),action=el.querySelector('#reviewPrimary'),warning=el.querySelector('.review-alert');return !!(warning.compareDocumentPosition(action)&Node.DOCUMENT_POSITION_FOLLOWING)&&!!(action.compareDocumentPosition(list)&Node.DOCUMENT_POSITION_FOLLOWING)});
+   assert.ok(actionOrder,'warning then primary action then review list');
+  }
+  async function reviewSecondaryAction(id){
+   if(!(await q(id).isVisible()))await q('reviewOther').locator('summary').click();
+   await click(id);
   }
   async function interruptAndResume(sensitiveId){
    await assertVisible(q(sensitiveId));
@@ -88,23 +126,39 @@ async function run(browser,origin,width,height){
    return {sheets,assets:assets.length,domReady:Math.round(nav.domContentLoadedEventEnd),load:Math.round(nav.loadEventEnd),rawResources:assets.reduce((sum,e)=>sum+e.decodedBodySize,0)};
   });
   assert.equal(startup.sheets.length,2,'two loaded stylesheets');
-  assert.match(startup.sheets[0].url,/v049-base\.css$/);assert.match(startup.sheets[1].url,/v051-design\.css$/);
+  assert.match(startup.sheets[0].url,/v060-base\.css$/);assert.match(startup.sheets[1].url,/v0602-design\.css$/);
+  for(const [index,filename] of ['v049-base.css','v059-design.css'].entries()){
+   const original=await fs.readFile(path.join(root,filename),'utf8');
+   const comparison=await page.evaluate(({index,original})=>{
+    const current=[...document.styleSheets[index].cssRules].map(r=>r.cssText);
+    const style=document.createElement('style');style.textContent=original;document.head.append(style);
+    try{const before=[...style.sheet.cssRules].map(r=>r.cssText);return {same:JSON.stringify(before)===JSON.stringify(current.slice(0,before.length)),before:before.length,after:current.length}}
+    finally{style.remove()}
+   },{index,original});
+   assert.ok(comparison.same,'CSSOM equivalence '+filename+' '+JSON.stringify(comparison));
+   assert.equal(comparison.after-comparison.before,index===0?0:5,'only intentional new top-level rules');
+   console.log('PASS '+width+'×'+height+' : CSSOM '+filename+' '+comparison.before+' rules unchanged');
+  }
+  await capture('01-accueil');
   assert.ok(startup.sheets.every(s=>s.rules>0),'styles parsed');
   console.log('MEASURE WebKit '+width+'×'+height+' local cold load '+JSON.stringify(startup));
   await checkText('homeAllNumber',/^0$/);await checkText('homePendingNumber',/^0$/);await checkText('homeDoneNumber',/^0$/);
   for(const id of ['homeNew','homeAllVisits','homePendingVisits','homeDoneVisits']){
    const rect=await q(id).boundingBox();assert.ok(rect&&rect.height>=44&&rect.width>=44,id+' touch target');
   }
-  await click('theme');await page.locator('[data-appearance="dark"]').click();await page.locator('[data-reading="large"]').click();await click('closeAppearance');
+  await click('theme');await checkDialogHeader('appearanceDialog');await page.locator('[data-appearance="dark"]').click();await page.locator('[data-reading="large"]').click();await checkDialogHeader('appearanceDialog');await click('closeAppearance');
   assert.ok(await page.locator('body').evaluate(e=>e.classList.contains('dark')&&e.classList.contains('reading-large')));
   await noHorizontalOverflow('home dark and large text');await checkHomeTitle('home dark and large text');
+  const largeStats=await page.locator('.home-session-stat').evaluateAll(nodes=>nodes.map(el=>{const b=el.getBoundingClientRect(),label=el.querySelector('span'),range=document.createRange();range.selectNodeContents(label);return {x:b.x,y:b.y,h:b.height,lines:range.getClientRects().length,scroll:label.scrollWidth,client:label.clientWidth}}));
+  assert.ok(largeStats.every((r,i)=>r.lines===1&&r.scroll<=r.client+1&&(!i||r.y>=largeStats[i-1].y+largeStats[i-1].h-1)),'large-text session counters are stacked without split labels');
+  await capture('02-accueil-sombre-lecture-agrandie');
   await click('theme');await page.locator('[data-appearance="light"]').click();await page.locator('[data-reading="normal"]').click();await click('closeAppearance');
   await page.setViewportSize({width:1024,height:768});await checkHomeTitle('wide screen');await noHorizontalOverflow('wide screen');
   await page.setViewportSize({width,height});await checkHomeTitle('restored mobile');
-  await click('homeAllVisits');await assertVisible(q('records'));await checkText('recordResultCount',/^0 fiches$/);await checkPanelWidth('records');
+  await click('homeAllVisits');await assertVisible(q('records'));await checkText('recordResultCount',/^0 fiches$/);await checkDialogHeader('records');
   await assertVisible(q('recordCreate'));await click('recordCreate');await assertVisible(q('quickStart'));assert.ok(await q('quickForm').getByText('Données fictives uniquement. N’utilisez aucun dossier réel.',{exact:true}).isVisible());await click('quickClose');
   await click('homeNew');await assertVisible(q('quickStart'));assert.ok(await q('quickSubmit').isDisabled());
-  await checkQuickGroups();
+  await checkQuickGroups();await capture('03-nouvelle-fiche');
   await checkText('quickReadyStatus',/Choisissez une formation|Renseignez la classe|Choisissez un élève/);
   assert.ok(await page.getByRole('dialog',{name:'Nouvelle fiche',exact:true}).isVisible());
   assert.equal(await q('quickSubmit').getAttribute('aria-describedby'),'quickReadyStatus quickError');
@@ -121,14 +175,24 @@ async function run(browser,origin,width,height){
   assert.match(await q('quickStudentPicker').inputValue(),/FICTIF 02/);
   await q('quickDate').fill('2026-12-17');
   await checkText('quickReadyStatus',/La fiche peut être créée/);
-  assert.ok(await q('quickSubmit').isEnabled());await click('quickSubmit');
+  assert.ok(await q('quickSubmit').isEnabled());await checkQuickActionFlow();
+  await q('quickDate').scrollIntoViewIfNeeded();
+  const reachable=await q('quickDate').evaluate(el=>{const r=el.getBoundingClientRect(),at=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return at===el||el.contains(at)});
+  assert.ok(reachable,'date field remains reachable without action overlay');
+  await q('quickSubmit').scrollIntoViewIfNeeded();await capture('03b-fiche-prete-a-creer');
+  await click('quickSubmit');
   await assertVisible(q('visitView'));assert.equal(await q('modeOverview').getAttribute('aria-pressed'),'true');
   assert.equal(await page.locator('#sections > .section[open]').count(),0);
   await checkText('studentTitle',/FICTIF 02/);await noHorizontalOverflow('visit');
+  const footerActions=await q('visitActions').locator('button:visible').evaluateAll(nodes=>nodes.map(b=>b.id));
+  assert.deepEqual(footerActions,['myRecords','reviewVisit'],'only relevant visit actions visible');
+  assert.ok(!(await q('settingsBtn').isVisible()),'settings kept out of visit header');
+  assert.ok(await q('concealVisit').isVisible(),'privacy control remains visible');
+  for(const id of footerActions){const rect=await q(id).boundingBox();assert.ok(rect&&rect.height>=44&&rect.width>=44,id+' touch target')}
   const introLayout=await q('visitView').locator('.intro').evaluate(el=>{const title=el.firstElementChild.getBoundingClientRect(),status=el.querySelector('.status').getBoundingClientRect();return {display:getComputedStyle(el).display,titleBottom:title.bottom,statusTop:status.top,titleLeft:title.left,statusLeft:status.left}});
   assert.equal(introLayout.display,'block');assert.ok(introLayout.titleBottom<=introLayout.statusTop+1&&Math.abs(introLayout.titleLeft-introLayout.statusLeft)<=1,'visit identity and status vertically aligned');
   const identity=page.locator('#sections > .section[data-index="0"]');
-  await assertVisible(q('visitDashboard'));await checkText('visitDashboardTitle',/^À compléter$/);await checkText('visitNextTitle',/^Identification$/);
+  await assertVisible(q('visitDashboard'));await checkText('visitDashboardTitle',/^À compléter$/);await checkText('visitNextTitle',/^Identification$/);await capture('04-vue-ensemble');
   assert.equal(await q('visitDashboardPercent').textContent(),await q('progressText').textContent());
   await click('visitDashboardNext');assert.ok(await identity.evaluate(e=>e.open),'next rubric opens without switching mode');
   await identity.locator('[data-field="company"]').fill('Entreprise fictive Alpha');
@@ -143,8 +207,56 @@ async function run(browser,origin,width,height){
   await click('visitDashboardGuide');await assertVisible(q('guideTitle'));assert.ok(!(await q('visitDashboard').isVisible()),'dashboard hidden in guide');
   await click('modeOverview');assert.equal(await q('modeOverview').getAttribute('aria-pressed'),'true');await assertVisible(q('visitDashboard'));
   assert.equal(await identity.locator('[data-field="company"]').inputValue(),'Entreprise fictive Alpha');
+  const ratingInfo=await page.evaluate(()=>{const i=cfg.findIndex(s=>s.ratings?.length);return {i,k:cfg[i].ratings[0][0],pos:steps().findIndex(s=>s.i===i)}});
+  await page.locator('#sections > .section[data-index="'+ratingInfo.i+'"] > summary').click();
+  const rating=page.locator('.criterion').filter({has:page.locator('input[data-choice="'+ratingInfo.k+'"]')});
+  const choices=rating.locator('.rating label');assert.equal(await choices.count(),5);
+  async function checkRatingLayout(single){
+   const rows=await choices.evaluateAll(labels=>labels.map(e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e),mark=getComputedStyle(e,'::after');return {x:r.x,y:r.y,w:r.width,h:r.height,scroll:e.scrollWidth,client:e.clientWidth,font:s.fontSize,mark:mark.width,selected:e.querySelector('input').checked,border:mark.borderTopWidth}}));
+   assert.ok(rows.every(r=>r.h>=44&&r.w>=44&&r.scroll<=r.client+2&&parseFloat(r.mark)>=16),'readable rating targets and selection indicators');
+   if(single)assert.ok(rows.slice(1).every((r,i)=>r.y>=rows[i].y+rows[i].h-1&&Math.abs(r.x-rows[0].x)<=1),'single column');
+   else {assert.ok(Math.abs(rows[0].y-rows[1].y)<=1&&rows[1].x>rows[0].x,'two columns');assert.ok(rows[4].w>rows[0].w&&rows[4].y>=rows[3].y+rows[3].h-1,'neutral response full width');}
+   return rows;
+  }
+  await checkRatingLayout(false);
+  const before=await page.evaluate(()=>activeProgress().n);
+  await choices.nth(4).click();assert.ok(await choices.nth(4).locator('input').isChecked());
+  assert.equal(await page.evaluate(k=>d[k],ratingInfo.k),'Non observé');
+  assert.equal(await page.evaluate(()=>activeProgress().n),before+1,'non observed is a valid response');
+  await choices.nth(1).click();assert.ok(await choices.nth(1).locator('input').isChecked());
+  assert.equal(await page.evaluate(()=>activeProgress().n),before+1,'replacing a choice does not double-count');
+  assert.equal((await checkRatingLayout(false)).filter(r=>r.selected&&parseFloat(r.border)>=5).length,1,'single explicit selected marker');
+  await page.evaluate(pos=>setMode('guide',pos),ratingInfo.pos);
+  await checkText('guideAnswerStatus',/^Renseigné$/);
+  assert.equal(await q('guideAnswerStatus').getAttribute('data-complete'),'true');
+  const initialPosition=await q('guideDetail').textContent();
+  const initialCompleted=await page.evaluate(()=>activeProgress().n);
+  await click('guideNext');await checkText('guideAnswerStatus',/^À renseigner$/);
+  assert.equal(await q('guideAnswerStatus').getAttribute('data-complete'),'false');
+  assert.notEqual(await q('guideDetail').textContent(),initialPosition,'position advances independently');
+  assert.equal(await page.evaluate(()=>activeProgress().n),initialCompleted,'moving does not complete a criterion');
+  const skippedPosition=await q('guideDetail').textContent();
+  await checkText('guideNext',/^Passer pour l’instant$/);await click('guideNext');
+  assert.notEqual(await q('guideDetail').textContent(),skippedPosition,'unanswered criterion can be skipped');
+  assert.equal(await page.evaluate(()=>activeProgress().n),initialCompleted,'skip does not change completion');
+  await click('guidePrev');await checkText('guideAnswerStatus',/^À renseigner$/);
+  assert.equal(await q('guideDetail').textContent(),skippedPosition,'return to unanswered criterion');
+  await page.evaluate(pos=>setMode('guide',pos),ratingInfo.pos);
+  await checkText('guideAnswerStatus',/^Renseigné$/);
+  assert.equal(await q('guideDetail').textContent(),initialPosition,'return to answered criterion');
+  await checkRatingLayout(true);await capture('05-evaluation');
+  await choices.nth(4).click();assert.ok(await choices.nth(4).locator('input').isChecked());
+  await click('theme');await page.locator('[data-reading="large"]').click();await click('closeAppearance');
+  const large=await checkRatingLayout(true);assert.ok(large.every(r=>parseFloat(r.font)>=18),'large reading mode maintained when selected');
+  await click('theme');await page.locator('[data-reading="normal"]').click();await click('closeAppearance');
+  await click('openGuideOptions');await checkDialogHeader('guideOptions');await click('guideOverview');await assertVisible(q('visitDashboard'));
+  assert.equal(await page.evaluate(k=>d[k],ratingInfo.k),'Non observé','choice retained when changing modes');
+  console.log('PASS '+width+'×'+height+' : réponses, indicateurs, progression et lecture agrandie');
   await click('reviewVisit');await assertVisible(q('reviewDialog'));
-  await click('reviewSign');await assertVisible(page.locator('[data-sign="sigTutor"]'));
+  await checkReviewPhase('Contenu à compléter','reviewMissing');await capture('06-relecture');
+  await reviewSecondaryAction('reviewSign');await assertVisible(page.locator('[data-sign="sigTutor"]'));
+  assert.equal(await page.locator('#sections .sig-pad:visible').count(),0,'unsigned signature previews hidden');
+  assert.equal(await page.locator('#sections [data-clear]:visible').count(),0,'no clear action for unsigned cards');
   assert.ok(await page.getByRole('button',{name:'Signer : Tuteur / employeur',exact:true}).isVisible());
   assert.ok(await page.getByRole('button',{name:'Signer : Enseignant référent',exact:true}).isVisible());
   assert.ok(await page.getByRole('button',{name:'Signer : Élève',exact:true}).isVisible());
@@ -154,8 +266,31 @@ async function run(browser,origin,width,height){
   const box=await canvas.boundingBox();assert.ok(box&&box.width>100&&box.height>50,'signature canvas');
   await page.mouse.move(box.x+box.width*.2,box.y+box.height*.4);await page.mouse.down();
   await page.mouse.move(box.x+box.width*.5,box.y+box.height*.65,{steps:6});await page.mouse.up();
-  assert.ok(await q('signatureSave').isEnabled());await click('signatureSave');
+  assert.ok(await q('signatureSave').isEnabled());
+  const completedStroke=await canvas.evaluate(e=>e.toDataURL());
+  // Rotation between strokes must not change the stored canvas pixels.
+  await page.setViewportSize({width:height,height:width});
+  await assertVisible(q('signatureDialog'));await checkPanelWidth('signatureDialog');
+  assert.equal(await canvas.evaluate(e=>e.toDataURL()),completedStroke,'completed stroke survives landscape');
+  assert.ok(await q('signatureSave').isEnabled(),'can validate after rotation');
+  await canvas.scrollIntoViewIfNeeded();
+  const landscape=await canvas.boundingBox();assert.ok(landscape&&landscape.width>100&&landscape.height>30,'landscape canvas reachable');
+  await page.mouse.move(landscape.x+landscape.width*.25,landscape.y+landscape.height*.3);await page.mouse.down();
+  await page.mouse.move(landscape.x+landscape.width*.55,landscape.y+landscape.height*.5,{steps:4});
+  assert.ok(await q('signatureSave').isDisabled(),'cannot commit active stroke');
+  // Simulate orientation change while the pointer is still down.
+  await page.setViewportSize({width,height});
+  await checkText('signatureStatus',/Tracé interrompu/);await page.mouse.up();
+  await assertVisible(q('signatureDialog'));
+  assert.equal(await canvas.evaluate(e=>e.toDataURL()),completedStroke,'rotation discards only unfinished stroke');
+  assert.ok(await q('signatureSave').isEnabled(),'previous stroke remains valid');
+  assert.ok(await page.locator('html').evaluate(e=>e.classList.contains('signature-locked')),'scroll lock retained');
+  await capture('06b-signature-fictive');
+  await click('signatureSave');
+  console.log('PASS '+width+'×'+height+' : rotation simulée et préservation du tracé terminé');
   await checkText('state-sigTutor',/^Signée$/);
+  assert.equal(await page.locator('#sigTutor').evaluate(e=>e.parentElement.hidden),false,'validated signature preview shown');
+  assert.equal(await page.locator('[data-clear="sigTutor"]').evaluate(e=>e.hidden),false,'clear action available for signed card');
   assert.ok(await page.getByRole('button',{name:'Remplacer la signature : Tuteur / employeur',exact:true}).isVisible());
   // Interrupt a replacement: the committed signature must survive.
   const signatureBefore=await page.evaluate(()=>d.sigTutor);
@@ -171,37 +306,56 @@ async function run(browser,origin,width,height){
   assert.ok(await q('signatureSave').isDisabled(),'interrupted replacement stroke discarded');
   await click('signatureCancel');
   await checkText('state-sigTutor',/^Signée$/);
+  assert.equal(await page.locator('#sigTutor').evaluate(e=>e.parentElement.hidden),false,'validated signature preview shown');
+  assert.equal(await page.locator('[data-clear="sigTutor"]').evaluate(e=>e.hidden),false,'clear action available for signed card');
   if(!await identity.getAttribute('open')&&!(await identity.evaluate(e=>e.open)))await identity.locator('summary').click();
   const company=identity.locator('[data-field="company"]');
   await confirmAction(()=>company.fill('Entreprise fictive Refus'),false);
   assert.equal(await company.inputValue(),'Entreprise fictive Alpha','refusal preserves field');
   await checkText('state-sigTutor',/^Signée$/);
+  assert.equal(await page.locator('#sigTutor').evaluate(e=>e.parentElement.hidden),false,'validated signature preview shown');
+  assert.equal(await page.locator('[data-clear="sigTutor"]').evaluate(e=>e.hidden),false,'clear action available for signed card');
   await confirmAction(()=>company.fill('Entreprise fictive Beta'),true);
   assert.equal(await company.inputValue(),'Entreprise fictive Beta','accepted change retained');
   await checkText('state-sigTutor',/^Non signée$/);
+  assert.equal(await page.locator('#sigTutor').evaluate(e=>e.parentElement.hidden),true,'invalidated preview hidden');
+  assert.equal(await page.locator('[data-clear="sigTutor"]').evaluate(e=>e.hidden),true,'invalidated clear action hidden');
   console.log('PASS '+width+'×'+height+' : signature, refus et acceptation de la modification');
-  await click('pdf');await assertVisible(q('finishDialog'));await assertVisible(q('finishDownload'));
+  await click('reviewVisit');await assertVisible(q('reviewDialog'));await reviewSecondaryAction('reviewPDF');await checkDialogHeader('finishDialog');await assertVisible(q('finishDownload'));
   await checkText('finishState',/PDF prêt/);
+  const pdfLinks=await q('finishLinks').locator('a').evaluateAll(nodes=>nodes.map(e=>e.id));
+  assert.deepEqual(pdfLinks,['finishDownload','finishOpen'],'download is first action');
+  await checkPanelWidth('finishDialog');
   const downloaded=page.waitForEvent('download');await click('finishDownload');const download=await downloaded;
   assert.match(download.suggestedFilename(),/^visite-stage-demo-.*\.pdf$/);
   const file=await download.path();const bytes=await fs.readFile(file);
   assert.equal(bytes.subarray(0,8).toString(),'%PDF-1.4');
   assert.ok(bytes.includes(Buffer.from('DÉMONSTRATION','latin1').toString('hex')),'demo warning');
+  if(evidenceDir)await download.saveAs(path.join(evidenceDir,'07-fiche-provisoire-fictive.pdf'));
   await interruptAndResume('finishDialog');
   assert.equal(await q('finishDownload').getAttribute('href'),null,'PDF download link removed');
   assert.equal(await q('finishOpen').getAttribute('href'),null,'PDF opening link removed');
   assert.equal(await q('finishPreviewContent').locator('h3').count(),0,'PDF preview cleared');
-  await click('pdf');await assertVisible(q('finishDownload'));await click('finishClose');
+  await click('reviewVisit');await reviewSecondaryAction('reviewPDF');await assertVisible(q('finishDownload'));await click('finishClose');
   await click('concealVisit');await assertVisible(q('privacyDialog'));
   assert.ok(await page.locator('html').evaluate(e=>e.classList.contains('privacy-paused')));
   await click('privacyResume');await q('privacyDialog').waitFor({state:'hidden'});
   await click('backHome');
-  await click('openHomeMore');await click('openFullBackup');await assertVisible(q('fullBackupDialog'));
+  await click('openHomeMore');await checkDialogHeader('homeMoreDialog');
+  assert.ok(await q('moreSettings').isVisible(),'preferences visible');
+  assert.equal(await q('homeAdvancedTools').evaluate(e=>e.open),false,'advanced tools initially collapsed');
+  for(const id of ['openPlanning','openGrid','openFullBackup'])assert.ok(!(await q(id).isVisible()),id+' not shown in first level');
+  await q('homeAdvancedTools').locator('summary').click();
+  for(const id of ['openPlanning','openGrid','openFullBackup'])assert.ok(await q(id).isVisible(),id+' still accessible');
+  await click('closeHomeMore');await click('openHomeMore');
+  assert.equal(await q('homeAdvancedTools').evaluate(e=>e.open),false,'advanced tools collapsed on reopening');
+  await q('homeAdvancedTools').locator('summary').click();
+  await click('openFullBackup');await assertVisible(q('fullBackupDialog'));
   await q('exportPassword').fill('Fictif-test-1234');await q('exportPasswordConfirm').fill('Fictif-test-1234');
   await interruptAndResume('fullBackupDialog');
   assert.equal(await q('exportPassword').inputValue(),'','password cleared');
   assert.equal(await q('exportPasswordConfirm').inputValue(),'','confirmation cleared');
-  await click('openHomeMore');await click('openFullBackup');
+  await click('openHomeMore');await q('homeAdvancedTools').locator('summary').click();await click('openFullBackup');
   assert.equal(await q('exportPassword').inputValue(),'','no password reused');
   const password='Fictif-test-1234';
   await q('exportPassword').fill(password);await q('exportPasswordConfirm').fill('Different-test-1234');
@@ -229,6 +383,20 @@ async function run(browser,origin,width,height){
   assert.equal(await page.locator('[data-record-scope="all"]').getAttribute('aria-pressed'),'true');
   await click('closeRecords');await click('homeRecords');await assertVisible(q('records'));
   await q('recordSearch').fill('beta fictif 02');await checkText('recordResultCount',/^1 fiche$/);
+  const libraryRefresh=await page.evaluate(()=>{
+   const select=document.getElementById('classFilter'),stats=document.getElementById('stats'),list=document.getElementById('recordList');
+   const option=select.options[0],counter=stats.firstElementChild,observers=[select,stats,list].map(el=>{const o=new MutationObserver(()=>{});o.observe(el,{childList:true,subtree:true,characterData:true});return o});
+   listRecords();
+   const changes=observers.map(o=>{const n=o.takeRecords().length;o.disconnect();return n});
+   return {changes,optionRetained:select.options[0]===option,counterRetained:stats.firstElementChild===counter};
+  });
+  assert.deepEqual(libraryRefresh.changes,[0,0,1],'stable filters and counters, one list replacement');
+  assert.ok(libraryRefresh.optionRetained&&libraryRefresh.counterRetained,'unchanged nodes retained');
+  await q('recordSearch').fill('aucun-resultat-fictif');await checkText('recordResultCount',/^0 fiches$/);
+  await checkText('recordStatTotal',/^0$/);
+  await q('recordSearch').fill('beta fictif 02');await checkText('recordResultCount',/^1 fiche$/);
+  await checkText('recordStatTotal',/^1$/);await checkText('recordStatPending',/^1$/);
+  console.log('PASS '+width+'×'+height+' : actualisation ciblée de la bibliothèque');
   await q('recordList').locator('[data-open]').click();await assertVisible(q('visitView'));
   await checkText('studentTitle',/FICTIF 02/);
   const probe='<span id="pfmp-probe">Fictif</span> & "test"';
@@ -254,7 +422,7 @@ async function run(browser,origin,width,height){
   assert.equal(await page.locator('#pfmp-probe').count(),0,'no HTML element after re-render');
   await click('reviewVisit');await assertVisible(q('reviewDialog'));
   assert.equal(await q('reviewSummary').textContent(),probe,'review renders plain text');
-  await click('reviewPDF');await assertVisible(q('finishDownload'));
+  await reviewSecondaryAction('reviewPDF');await assertVisible(q('finishDownload'));
   assert.ok((await q('finishPreviewContent').textContent()).includes(probe),'PDF preview renders plain text');
   assert.equal(await page.locator('#pfmp-probe').count(),0,'no HTML element in preview');
   await click('finishClose');
@@ -287,12 +455,17 @@ async function run(browser,origin,width,height){
   await q('quickDate').fill('2026-12-17');await checkText('quickHistoryCount',/existe déjà/);
   await click('quickPrevious');await assertVisible(q('visitView'));
   // Complete synthetic content via the same rendering path; no real signature created.
-  await page.evaluate(()=>{for(const section of cfg.slice(0,-1)){for(const [k,,type,required] of section.fields||[])if(required&&!done(k))d[k]=type==='date'?'2026-12-17':'Texte fictif';for(const [k] of section.ratings||[])d[k]='Non observé';for(const [k,,opts,multi,required] of section.groups||[])if(required)d[k]=multi?[opts[0]]:opts[0]}for(const [k] of sigs)delete d[k];render();persist();setMode('overview')});
-  await checkText('visitDashboardTitle',/^Prête à signer$/);await click('visitDashboardNext');await assertVisible(q('reviewDialog'));
+  await page.evaluate(()=>{for(const section of cfg.slice(0,-1)){for(const [k,,type,required] of section.fields||[])if(required&&!done(k))d[k]=type==='date'?'2026-12-17':'Texte fictif';for(const [k] of section.ratings||[])d[k]='Non observé';for(const [k,,opts,multi,required] of section.groups||[])if(required)d[k]=multi?[opts[0]]:opts[0]}d.company='Entreprise fictive Alpha';d.summary='Exemple fictif : l’élève respecte les consignes et progresse dans les tâches confiées.';for(const [k] of sigs)delete d[k];render();persist();setMode('overview')});
+  await checkText('visitDashboardTitle',/^Prête à signer$/);await click('visitDashboardNext');await checkReviewPhase('Signatures à recueillir','reviewSign');
+  assert.ok(!(await q('reviewMissing').isVisible()),'completed content requires no correction');
   await click('closeReview');
   // Exercise the ready-state calculation with previously generated synthetic signature image.
   await page.evaluate(image=>{for(const [k] of sigs)d[k]=image;render();persist()},signatureBefore);
   await checkText('visitDashboardTitle',/^Prête à relire$/);await checkText('visitDashboardPercent',/^100 %$/);
+  await click('visitDashboardNext');await checkReviewPhase('Fiche prête à finaliser','reviewPDF');
+  await click('reviewPDF');await assertVisible(q('finishDownload'));assert.ok(!(await q('finishContext').textContent()).includes('pfmp-probe'),'clean final sample');await capture('08-document-final');
+  if(evidenceDir){const event=page.waitForEvent('download');await click('finishDownload');const final=await event;const data=await fs.readFile(await final.path());assert.equal(data.subarray(0,8).toString(),'%PDF-1.4');assert.ok(data.includes(Buffer.from('DÉMONSTRATION','latin1').toString('hex')));await final.saveAs(path.join(evidenceDir,'09-fiche-complete-fictive.pdf'))}
+  await click('finishClose');
   await click('backHome');await checkText('homeDoneNumber',/^1$/);await checkText('homePendingNumber',/^0$/);
   await click('homeDoneVisits');await checkText('recordResultCount',/^1 fiche$/);await click('closeRecords');
   console.log('PASS '+width+'×'+height+' : nouvel accueil, filtres directs, étapes de finalisation et thèmes');
