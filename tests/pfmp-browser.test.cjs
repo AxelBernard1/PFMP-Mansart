@@ -99,7 +99,7 @@ async function run(browser,origin,width,height){
    return {sheets,assets:assets.length,domReady:Math.round(nav.domContentLoadedEventEnd),load:Math.round(nav.loadEventEnd),rawResources:assets.reduce((sum,e)=>sum+e.decodedBodySize,0)};
   });
   assert.equal(startup.sheets.length,2,'two loaded stylesheets');
-  assert.match(startup.sheets[0].url,/v049-base\.css$/);assert.match(startup.sheets[1].url,/v055-design\.css$/);
+  assert.match(startup.sheets[0].url,/v049-base\.css$/);assert.match(startup.sheets[1].url,/v056-design\.css$/);
   assert.ok(startup.sheets.every(s=>s.rules>0),'styles parsed');
   console.log('MEASURE WebKit '+width+'×'+height+' local cold load '+JSON.stringify(startup));
   await checkText('homeAllNumber',/^0$/);await checkText('homePendingNumber',/^0$/);await checkText('homeDoneNumber',/^0$/);
@@ -159,6 +159,34 @@ async function run(browser,origin,width,height){
   await click('visitDashboardGuide');await assertVisible(q('guideTitle'));assert.ok(!(await q('visitDashboard').isVisible()),'dashboard hidden in guide');
   await click('modeOverview');assert.equal(await q('modeOverview').getAttribute('aria-pressed'),'true');await assertVisible(q('visitDashboard'));
   assert.equal(await identity.locator('[data-field="company"]').inputValue(),'Entreprise fictive Alpha');
+  const ratingInfo=await page.evaluate(()=>{const i=cfg.findIndex(s=>s.ratings?.length);return {i,k:cfg[i].ratings[0][0],pos:steps().findIndex(s=>s.i===i)}});
+  await page.locator('#sections > .section[data-index="'+ratingInfo.i+'"] > summary').click();
+  const rating=page.locator('.criterion').filter({has:page.locator('input[data-choice="'+ratingInfo.k+'"]')});
+  const choices=rating.locator('.rating label');assert.equal(await choices.count(),5);
+  async function checkRatingLayout(single){
+   const rows=await choices.evaluateAll(labels=>labels.map(e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e),mark=getComputedStyle(e,'::after');return {x:r.x,y:r.y,w:r.width,h:r.height,scroll:e.scrollWidth,client:e.clientWidth,font:s.fontSize,mark:mark.width,selected:e.querySelector('input').checked,border:mark.borderTopWidth}}));
+   assert.ok(rows.every(r=>r.h>=44&&r.w>=44&&r.scroll<=r.client+2&&parseFloat(r.mark)>=16),'readable rating targets and selection indicators');
+   if(single)assert.ok(rows.slice(1).every((r,i)=>r.y>=rows[i].y+rows[i].h-1&&Math.abs(r.x-rows[0].x)<=1),'single column');
+   else {assert.ok(Math.abs(rows[0].y-rows[1].y)<=1&&rows[1].x>rows[0].x,'two columns');assert.ok(rows[4].w>rows[0].w&&rows[4].y>=rows[3].y+rows[3].h-1,'neutral response full width');}
+   return rows;
+  }
+  await checkRatingLayout(false);
+  const before=await page.evaluate(()=>activeProgress().n);
+  await choices.nth(4).click();assert.ok(await choices.nth(4).locator('input').isChecked());
+  assert.equal(await page.evaluate(k=>d[k],ratingInfo.k),'Non observé');
+  assert.equal(await page.evaluate(()=>activeProgress().n),before+1,'non observed is a valid response');
+  await choices.nth(1).click();assert.ok(await choices.nth(1).locator('input').isChecked());
+  assert.equal(await page.evaluate(()=>activeProgress().n),before+1,'replacing a choice does not double-count');
+  assert.equal((await checkRatingLayout(false)).filter(r=>r.selected&&parseFloat(r.border)>=5).length,1,'single explicit selected marker');
+  await page.evaluate(pos=>setMode('guide',pos),ratingInfo.pos);
+  await checkRatingLayout(true);
+  await choices.nth(4).click();assert.ok(await choices.nth(4).locator('input').isChecked());
+  await click('theme');await page.locator('[data-reading="large"]').click();await click('closeAppearance');
+  const large=await checkRatingLayout(true);assert.ok(large.every(r=>parseFloat(r.font)>=18),'large reading mode maintained when selected');
+  await click('theme');await page.locator('[data-reading="normal"]').click();await click('closeAppearance');
+  await click('openGuideOptions');await click('guideOverview');await assertVisible(q('visitDashboard'));
+  assert.equal(await page.evaluate(k=>d[k],ratingInfo.k),'Non observé','choice retained when changing modes');
+  console.log('PASS '+width+'×'+height+' : réponses, indicateurs, progression et lecture agrandie');
   await click('reviewVisit');await assertVisible(q('reviewDialog'));
   await checkReviewPhase('Contenu à compléter','reviewMissing');
   await reviewSecondaryAction('reviewSign');await assertVisible(page.locator('[data-sign="sigTutor"]'));
