@@ -98,6 +98,26 @@ Refus : appréciation, signatures et proposition à l'écran restent intactes.
 
 **Limites.** Un audit automatique couvre une partie seulement des critères. Ce n'est ni un audit RGAA ni un essai VoiceOver : l'essai M12 sur iPhone reste à faire. Les autres écrans (signature, document, sauvegarde, planning, grilles) ne sont audités que dans les états atteints par le parcours.
 
+## 0.60.3-claude.7 — marge sous le budget HTML (P2)
+
+**Branche** `claude/lot7-marge-html`, commit `43256a8`. Le HTML passe de 40 753 à 39 801 octets : la marge sous le budget de 40 960 octets passe de 207 à 1 159 octets. Les 68 attributs `type="button"` retirés étaient hors formulaire, où ils n'ont aucun effet. Les 3 formulaires gardent un type explicite sur chaque bouton, et un contrôle le vérifie. Essai écarté : mutualiser les icônes répétées ne libérait que 136 octets. Captures comparées au pixel : 24 sur 27 identiques ; les 3 autres ne diffèrent que par l'anneau de focus laissé par le contrôle clavier du lot 6. CI [50177391502](https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/50177391502) réussie.
+
+## 0.60.3-claude.8 — audit d'accessibilité des écrans secondaires (P1)
+
+**Branche** `claude/lot8-audit-ecrans`, commit `3e059ef`. L'audit axe passe de 14 à 25 états. S'ajoutent : options de la visite, confidentialité, sauvegarde, choix de rubrique, proposition d'appréciation, préférences, planning, grilles, Mes classes, fiche élève et ajout d'élève. Chaque écran est ouvert par son vrai bouton, audité en clair, sombre et sombre agrandi, puis refermé par Échap. Résultat : 0 violation. CI [50177890608](https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/50177890608) réussie.
+
+## 0.60.3-claude.9 — avertir avant de quitter une session (P0)
+
+**Branche** `claude/lot9-quitter-session`, commit `cee8ade`.
+
+**Diagnostic.** Les fiches ne vivent qu'en mémoire. Aucun gestionnaire `beforeunload` n'existait : un rechargement, une fermeture d'onglet ou une navigation accidentelle effaçait la visite et ses signatures sans avertissement.
+
+**Correction.** L'alerte standard du navigateur s'affiche seulement si au moins une fiche est commencée (même règle `metrics().started` que l'accueil). Rien n'est enregistré, la confidentialité est inchangée.
+
+**Tests.** `pfmp-leave-guard` : 9 contrôles, en échec avant la correction. Dans le parcours WebKit, l'alerte de type `beforeunload` doit apparaître au rechargement final. CI [50178417262](https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/50178417262) réussie : 440 contrôles de qualité, 0 violation axe sur 25 états, 3 parcours.
+
+**Limite.** Safari sur iPhone et iPad n'affiche pas cette alerte : la protection est effective sur ordinateur. Sur iPhone, la protection contre un rechargement accidentel (tirer pour actualiser, glissement de retour) reste à vérifier physiquement (M17).
+
 ## Méthode de reprise
 
 - Chaque lot part du dernier lot validé (lots empilés) sur une branche `claude/lotN-…`, avec la numérotation `0.60.3-claude.N`. La version affichée dans l'application reste 0.60.3.
@@ -124,6 +144,8 @@ done
 | 7 | P2 | `actions/checkout` sur Node.js 20 | Corrigé, 0.60.3-claude.4 |
 | 8 | P1 | Audit UX sur captures réelles | Premier passage, 0.60.3-claude.5 (captures Chromium) ; à refaire sur captures WebKit puis sur iPhone physique |
 | 9 | P1 | Essais physiques M01 à M16 de `RECETTE-IPHONE.md` | À faire par le propriétaire sur iPhone |
-| 10 | P3 | Fusion des lots 2 à 6 et publication | Décision du propriétaire |
-| 11 | P1 | Audit axe des écrans hors parcours (planning, grilles, sauvegarde, import) | À faire |
-| 12 | P2 | HTML à 207 octets du budget de 40 Kio | À traiter avant toute évolution de l'interface |
+| 10 | P3 | Fusion des lots 2 à 9 et publication | Décision du propriétaire |
+| 11 | P1 | Audit axe des écrans hors parcours | Corrigé, 0.60.3-claude.8 (25 états) |
+| 12 | P2 | HTML à 207 octets du budget | Corrigé, 0.60.3-claude.7 (marge 1 159 octets) |
+| 13 | P0 | Perte silencieuse de la session au rechargement | Corrigé sur ordinateur, 0.60.3-claude.9 ; iPhone : M17 |
+| 14 | P3 | Libellés sur deux lignes à 320 px (« Annuler le dernier trait », « Démonstration · mémoire temporaire ») | À proposer |

@@ -27,6 +27,7 @@ Version publiée 0.60.3 (versions de travail 0.60.3-claude.N sur branches distin
 | M14 | Relecture des trois états de finalisation | Action principale après l’avertissement, avant la liste des rubriques ; actions secondaires accessibles | Non testé |
 | M15 | Sur un iPhone ayant déjà ouvert l’ancienne racine Cap Stage : ouvrir la démonstration en ligne, puis en mode avion | En ligne : démonstration PFMP ; hors connexion : jamais l’ancienne application Cap Stage (0.60.3-claude.2) | Non testé |
 | M16 | Fiche signée : choisir « Autre classe » puis « Autre métier », puis saisir une valeur libre | Aucune alerte au choix « Autre » ; alerte d’effacement dès la saisie (0.60.3-claude.3) | Non testé |
+| M17 | Pendant une visite commencée : tirer la page vers le bas, glisser depuis le bord gauche, recharger | Aucune perte silencieuse ; noter le comportement réel de Safari (l’alerte avant de quitter n’existe pas sur iOS) (0.60.3-claude.9) | Non testé |
 
 ## Gestion des anomalies
 Consigner l'ID, le résultat observé, les étapes de reproduction, le modèle et la version iOS, sans donnée réelle. Une perte de saisie, une erreur de signature, un défaut de confidentialité ou un parcours bloqué empêche la validation. Le contrôle automatique WebKit ne remplace ni Safari sur iPhone physique, ni un audit RGAA, ni l'accord du responsable du traitement.
