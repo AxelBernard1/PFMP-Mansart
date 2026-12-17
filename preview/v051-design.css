@@ -1,0 +1,414 @@
+/* PFMP Mansart — design system V0.39.
+   Local stylesheet, loaded after legacy layout. No behavioural or storage changes.
+   --line is a decorative separator; --control-border identifies interactive inputs. */
+:root {
+  --bg:#f5f5f7;
+  --paper:#ffffff;
+  --fill:#f4f4f6;
+  --ink:#1d1d1f;
+  --muted:#595960;
+  --primary:#005eb8;
+  --soft:#eaf3ff;
+  --accent-button:#005eb8;
+  --focus-ring:#0054a6;
+  --control-border:#888890;
+  --success:#21653d;
+  --danger:#a12828;
+  --warning:#85520c;
+  --on-accent:#ffffff;
+  --radius-control:12px;
+  --radius-panel:18px;
+  --space-1:4px;
+  --space-2:8px;
+  --space-3:12px;
+  --space-4:16px;
+  --space-5:20px;
+  --space-6:24px;
+  --text-detail:13px;
+  --text-body:16px;
+  --touch-min:44px;
+  --icon-stroke:1.75;
+  --motion-fast:140ms;
+}
+body.dark {
+  --bg:#111113;
+  --paper:#1c1c1e;
+  --fill:#28282b;
+  --ink:#f5f5f7;
+  --muted:#b9b9c1;
+  --primary:#83c1ff;
+  --soft:#192f48;
+  --accent-button:#075db6;
+  --focus-ring:#a3d0ff;
+  --control-border:#85858e;
+  --success:#86dba2;
+  --danger:#ffaaaa;
+  --warning:#ffcc80;
+}
+body {
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  line-height:1.5;
+}
+body button,body input,body textarea,body select {font-family:inherit}
+body .ico {stroke-width:var(--icon-stroke)}
+body .field>span,body .field>label,body .legend {
+  line-height:1.4;
+  font-weight:650;
+}
+body .note,body .muted,body .record-line,body .home-empty span {
+  color:var(--muted);
+  line-height:1.5;
+}
+body .field input:where(:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range])),
+body .field textarea,body .field select,
+body .roster-search-box input,body .search,body .filter,body .profilebar select {
+  border:1px solid var(--control-border);
+  border-radius:var(--radius-control);
+  min-height:var(--touch-min);
+  font-size:var(--text-body);
+  color:var(--ink);
+  line-height:1.45;
+}
+body .field input::placeholder,body .field textarea::placeholder,
+body .roster-search-box input::placeholder,body .search::placeholder {
+  color:var(--muted);
+  opacity:1;
+}
+body .field input:disabled,body .field select:disabled,body .field textarea:disabled {cursor:default}
+body button.primary,body .guide-actions .primary,body .review-missing.primary,
+body.home-mode #homeNew {
+  background:var(--accent-button);
+  border-color:var(--accent-button);
+  color:var(--on-accent);
+}
+body button.danger,body.dark button.danger,
+#records .record-card-tools .danger,body.dark #records .record-card-tools .danger {
+  color:var(--danger);
+}
+body .status.warning,body.dark .status.warning {color:var(--warning)}
+body .rating label:has(input[value="Insuffisant"]:checked),
+body .rating label:has(input[value="À renforcer"]:checked),
+body.dark .rating label:has(input[value="Insuffisant"]:checked),
+body.dark .rating label:has(input[value="À renforcer"]:checked) {
+  color:var(--warning);
+  border-color:var(--warning);
+}
+body :is(button,input,textarea,select,summary,a):focus-visible,
+body .choices label:has(input:focus-visible) {
+  outline:3px solid var(--focus-ring);
+  outline-offset:3px;
+}
+body :is(.section>summary,.record-main,.workspace-row,.welcome-row,.home-recent-row,.welcome-resume-button):focus-visible {
+  outline-offset:-3px;
+}
+/* Shared segmentation: selected state has weight and a visible perimeter, not hue alone. */
+body :is(.roster-scope,.record-filterbar,.reading-options) {
+  padding:var(--space-1);
+  gap:var(--space-1);
+  border-radius:var(--radius-control);
+  background:var(--fill);
+}
+body :is(.roster-scope,.record-filterbar,.reading-options) button,
+body header .viewtabs button {
+  min-height:var(--touch-min);
+  border:1px solid transparent;
+  border-radius:9px;
+  color:var(--muted);
+  background:transparent;
+  font-weight:550;
+  box-shadow:none;
+  line-height:1.3;
+}
+body :is(.roster-scope,.record-filterbar,.reading-options) button[aria-pressed=true],
+body header .viewtabs button[aria-pressed=true],
+body.guide-mode header .viewtabs button[aria-pressed=true] {
+  border:1px solid var(--control-border);
+  color:var(--ink);
+  background:var(--paper);
+  font-weight:700;
+  box-shadow:none;
+}
+body .choices label {min-height:var(--touch-min);border-color:var(--control-border)}
+body .choices label:has(input:checked) {font-weight:700}
+body .choices label:has(input[value="Non observé"]:checked) {border-color:var(--muted)}
+body .guidehead .guidejump #openSectionJump,
+body .guidehead .guidejump #openGuideOptions {min-height:var(--touch-min)}
+body .record-state {font-weight:600;line-height:1.35}
+body .record-state.is-complete {color:var(--success)}
+body .stat strong {font-variant-numeric:tabular-nums;line-height:1.2}
+body :is(.section,.saved,.sig,.completion-card,.finish-info,#workspaceNav) {
+  border-radius:var(--radius-panel);
+}
+body .home-list,body .home-library-section .welcome-library {
+  border-radius:var(--radius-panel);
+}
+body .home-section-title {font-size:17px;font-weight:700;line-height:1.3;letter-spacing:-.25px}
+body.home-mode .home-title-row h2 {line-height:1.15;letter-spacing:-.85px}
+body.home-mode #homeNew {margin-bottom:var(--space-6)}
+body .welcome-row {gap:var(--space-3)}
+body .home-empty {padding:var(--space-5) var(--space-4)}
+body.home-mode .privacy-notice {
+  border-radius:var(--radius-control);
+  padding:var(--space-3);
+}
+body #records .record-card {border-radius:var(--radius-panel)}
+body #records .record-main {padding:var(--space-4);gap:var(--space-2)}
+body #records .record-main-action {line-height:1.4}
+body #records .record-card-tools summary {font-size:var(--text-detail)}
+body #records .record-line {color:var(--muted)}
+body .quick-search-result {min-height:48px}
+body dialog:not(#signatureDialog):not(#privacyDialog) .dialoghead h2 {
+  font-weight:700;
+  line-height:1.25;
+}
+body dialog:not(#signatureDialog):not(#privacyDialog) .dialoghead button {
+  min-height:var(--touch-min);
+}
+body.reading-large #quickStart .field input,
+body.reading-large #quickStart .field select,
+body.reading-large #records .field input,
+body.reading-large #records .field select,
+body.reading-large #rosterDialog .roster-search-box input {
+  font-size:19px;
+}
+body.reading-large #records .record-line,
+body.reading-large #records .record-main-action,
+body.reading-large .quick-search-result small {
+  font-size:15px;
+}
+@media (hover:hover) and (pointer:fine) {
+  body :is(.welcome-row,.record-main,.quick-search-result,.workspace-row):hover {
+    background:var(--fill);
+  }
+  body :is(.welcome-row,.record-main,.quick-search-result,.workspace-row) {
+    transition:background var(--motion-fast) ease-out;
+  }
+}
+@media (prefers-contrast:more) {
+  :root {--control-border:#66666e}
+  body.dark {--control-border:#aaaaaf}
+}
+@media (prefers-reduced-motion:reduce) {
+  body :is(.welcome-row,.record-main,.quick-search-result,.workspace-row) {
+    transition:none!important;
+  }
+}
+@media (forced-colors:active) {
+  body :is(.roster-scope,.record-filterbar,.reading-options) button[aria-pressed=true],
+  body header .viewtabs button[aria-pressed=true] {
+    border:2px solid Highlight;
+  }
+  body .choices label:has(input:checked) {border:2px solid Highlight}
+  body :is(button,input,textarea,select,summary,a):focus-visible {
+    outline-color:Highlight;
+  }
+}
+
+/* V0.40 — iPhone first. Keep native selectors and avoid custom gestures. */
+#quickStart .quick-action-bar{margin-top:12px}
+#quickStart #quickError:empty{display:none}
+#quickStart .quick-action-bar #quickError:not(:empty){color:var(--danger);margin:0 0 8px;overflow-wrap:anywhere}
+@media(max-width:600px){
+ body:not(.home-mode) header{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+ body:not(.home-mode) main{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+ body:not(.home-mode) footer{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+ body #visitActions{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.35fr);gap:6px}
+ body #visitActions button{min-width:0;min-height:48px;line-height:1.2;white-space:normal;overflow-wrap:anywhere}
+ body .guide-actions button{min-width:0;min-height:52px;white-space:normal;overflow-wrap:anywhere}
+ body #quickStart{scroll-padding-bottom:90px}
+ body #quickStart .quick-action-bar{position:sticky;bottom:0;z-index:1;background:var(--paper);padding:10px 0 4px;border-top:1px solid var(--line)}
+ body #quickStart .quick-action-bar #quickSubmit{min-height:52px}
+ body #quickStart .quick-class-tools:has(#quickMine[hidden]) .quick-scope{display:none}
+ body #quickStart .quick-config{margin-left:0;margin-right:auto;text-align:left}
+ body #quickStart .quick-search-panel summary{min-height:48px;line-height:1.35}
+ body #quickStart .quick-search-body input{font-size:16px}
+ body.reading-large #quickStart .quick-search-body input{font-size:19px}
+ body #records .record-card-head{flex-wrap:wrap}
+ body #records .record-state{white-space:normal}
+ body #records .record-main-action{min-height:24px}
+}
+@media(max-width:360px){
+ body:not(.home-mode) #visitActions button .ico{display:none}
+ body #records .record-filterbar button{font-size:12px;min-width:0;overflow-wrap:anywhere}
+ body #quickStart .quick-scope button{font-size:13px;min-width:0;overflow-wrap:anywhere}
+ body .section>summary .section-title{min-width:0}
+}
+html.keyboard-visible body #quickStart .quick-action-bar{position:static}
+html.keyboard-visible body #quickStart{scroll-padding-bottom:24px}
+@media(pointer:coarse) and (max-height:500px){
+ body:not(.home-mode) header,body:not(.home-mode) main,body:not(.home-mode) footer{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+ body #quickStart .quick-action-bar{position:static}
+ body #quickStart{scroll-padding-bottom:24px}
+}
+
+/* V0.50 — Espace enseignant. Deliberate, restrained hierarchy, iPhone first.
+   All new values use the existing light/dark palette. No remote assets. */
+body.home-mode main{padding-top:20px}
+body.home-mode .home-title-row{margin-bottom:20px}
+.home-kicker,.visit-dashboard-kicker{font-size:12px;font-weight:650;letter-spacing:.04em;color:var(--primary);margin:0 0 6px}
+body.home-mode .home-title-row h2{font-size:clamp(29px,7vw,40px);font-weight:730;line-height:1.13;letter-spacing:-1px;max-width:22ch}
+.home-subtitle{font-size:15px;line-height:1.5;color:var(--muted);margin:9px 0 0;max-width:38ch}
+body.home-mode .privacy-notice{margin:0 0 16px;padding:10px 12px;border-radius:12px;box-shadow:none;background:var(--paper)}
+body.home-mode #homeNew{min-height:84px;justify-content:flex-start;gap:14px;padding:16px;border-radius:18px;margin:0 0 24px;text-align:left}
+body.home-mode #homeNew .ico{width:26px;height:26px;flex-shrink:0}
+body.home-mode #homeNew .home-create-chevron{width:18px;height:18px;margin-left:auto}
+.home-create-copy{display:grid;gap:3px;flex:1;min-width:0}
+.home-create-copy strong{font-size:19px;font-weight:720;line-height:1.25}
+.home-create-copy small{font-size:13px;font-weight:500;line-height:1.35;color:inherit}
+.home-session-summary{margin:0 0 24px;min-width:0}
+.home-session-summary .home-section-title{margin:0 0 10px}
+.home-session-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+body .home-session-stat{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:5px;min-height:84px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);text-align:left;white-space:normal;min-width:0;box-shadow:none}
+.home-session-stat strong{font-size:25px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-.7px}
+.home-session-stat span{font-size:12px;line-height:1.3;color:var(--muted);overflow-wrap:anywhere}
+.home-session-stat:last-child strong{color:var(--success)}
+.home-session-caption{margin:7px 0 0;font-size:12px;color:var(--muted)}
+.home-section-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.home-section-heading .home-section-title{margin:0}
+body .text-action{min-height:44px;background:transparent;border:0;color:var(--primary);padding:6px 0 6px 10px;font-size:14px;font-weight:650}
+body .home-empty{padding:18px 16px;text-align:left}
+body .home-empty p{font-weight:650;margin:0 0 4px;color:var(--ink)}
+body .welcome-resume-button{padding:16px;gap:10px}
+body .welcome-resume-copy strong,body .home-recent-copy strong{overflow-wrap:anywhere}
+body .home-privacy-actions button{min-height:44px}
+body .home-library-section .welcome-row{min-height:64px}
+body .visit-dashboard{min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 16px;box-shadow:none}
+.visit-dashboard-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.visit-dashboard-head h3{margin:0;font-size:22px;letter-spacing:-.45px;line-height:1.25;color:var(--ink)}
+#visitDashboardPercent{font-size:25px;line-height:1.2;font-weight:700;font-variant-numeric:tabular-nums;color:var(--primary);white-space:nowrap}
+.visit-dashboard[data-phase=ready] #visitDashboardPercent{color:var(--success)}
+.visit-dashboard-track{height:6px;border-radius:8px;background:var(--fill);overflow:hidden;margin:13px 0 10px}
+.visit-dashboard-track span{height:100%;display:block;width:0;background:var(--primary);border-radius:inherit}
+.visit-dashboard-metrics{display:flex;gap:12px 20px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:0 0 15px}
+.visit-dashboard-metrics strong{color:var(--ink);font-variant-numeric:tabular-nums}
+body .dashboard-next{width:100%;display:flex;align-items:center;justify-content:space-between;text-align:left;gap:12px;min-height:62px;padding:12px;border:1px solid transparent;background:var(--soft);color:var(--primary);border-radius:12px;white-space:normal}
+.dashboard-next span{display:grid;gap:3px;min-width:0}
+.dashboard-next small{font-size:12px;color:var(--muted);line-height:1.3}
+.dashboard-next strong{font-size:16px;line-height:1.35;overflow-wrap:anywhere}
+.dashboard-next .ico{width:20px;height:20px;flex:none}
+body .dashboard-guide{width:100%;margin-top:5px;min-height:44px;padding:8px;background:transparent;border:0;color:var(--primary);font-size:14px}
+body .section>summary{min-height:58px;padding:12px;gap:10px}
+body .section>summary .section-title{font-weight:650;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+body .section>summary .num{font-variant-numeric:tabular-nums;font-weight:650;color:var(--muted)}
+body .section[open]>summary{border-bottom:1px solid var(--line)}
+body .section.complete>summary .num{color:var(--success)}
+body .sectiontools .overview-tools button{min-height:44px}
+body #records .record-create{width:100%;min-height:48px;margin:10px 0 16px}
+body #records .record-main{min-height:118px}
+body #records .record-main-action{font-weight:650}
+body #records .record-empty{padding:20px 14px;text-align:left}
+body #quickStart #quickReadyStatus{margin:0 0 6px;line-height:1.4;color:var(--muted)}
+body #quickStart .quick-action-bar{border-radius:0}
+body #reviewDialog .completion-card,body #finishDialog .finish-info{padding:16px;border:1px solid var(--line);border-radius:16px}
+body #reviewDialog .reviewrow{min-height:48px;line-height:1.35}
+body #finishDialog .finish-link{min-height:48px}
+body.reading-large .home-session-stat span,body.reading-large .home-session-caption,body.reading-large .dashboard-next small{font-size:15px}
+body.reading-large .dashboard-next strong,body.reading-large .section>summary .section-title{font-size:18px}
+@media(min-width:900px){
+ body.home-mode #homeView:not([hidden]){grid-template-areas:"title title" "notice notice" "create library" "session library" "activity library" "bottom bottom" "privacy privacy";gap:16px 32px}
+ body.home-mode #homeNew{margin:0;min-height:84px}
+ .home-session-summary{grid-area:session;margin:0}
+ .home-session-stat{min-height:90px}
+ #visitView:not([hidden]){grid-template-areas:"intro intro" "nav dashboard" "nav guide" "nav tools" "nav sections" "nav privacy"}
+ #visitDashboard{grid-area:dashboard;margin:0}
+}
+@media(max-width:360px){
+ body.home-mode #homeNew{gap:10px;padding:13px}
+ body.home-mode #homeNew .ico{width:23px;height:23px}
+ body .home-session-stat{padding:10px 8px;min-height:76px}
+ .home-session-stat strong{font-size:23px}
+ .home-session-stat span{font-size:11px}
+ body .visit-dashboard{padding:12px}
+ .visit-dashboard-head h3{font-size:20px}
+ #visitDashboardPercent{font-size:23px}
+}
+@media(hover:hover) and (pointer:fine){body .home-session-stat:hover{background:var(--fill)}}
+@media print{#visitDashboard,.home-session-summary{display:none!important}}
+
+/* V0.50.1 — title hierarchy; override the legacy horizontal title row. */
+body.home-mode .home-title-row{
+ display:block;
+ min-width:0;
+ margin:0 0 20px;
+ text-align:left;
+}
+body.home-mode .home-title-row .home-kicker{
+ margin:0 0 7px;
+ font-size:13px;
+ line-height:1.4;
+ font-weight:600;
+ letter-spacing:0;
+ color:var(--muted);
+}
+body.home-mode .home-title-row h2{
+ display:block;
+ max-width:none;
+ margin:0;
+ font-size:clamp(34px,8vw,42px);
+ font-weight:730;
+ line-height:1.12;
+ letter-spacing:-1.1px;
+ overflow-wrap:normal;
+}
+.home-title-name,.home-title-school{display:block}
+body.home-mode .home-title-school{
+ margin-top:5px;
+ font-size:clamp(19px,5.25vw,25px);
+ line-height:1.3;
+ font-weight:600;
+ letter-spacing:-.3px;
+ overflow-wrap:break-word;
+}
+body.reading-large.home-mode .home-title-row .home-kicker{font-size:16px}
+body.reading-large.home-mode .home-title-school{font-size:clamp(23px,6vw,29px)}
+@media(min-width:900px){body.home-mode .home-title-row{margin-bottom:4px}}
+
+/* V0.50.2 — no banner on the home screen. Plain, discreet session note. */
+body.home-mode .home-demo-note{margin:0 0 8px;color:var(--muted);font-size:12px;line-height:1.45;text-align:center;overflow-wrap:break-word}
+body.reading-large.home-mode .home-demo-note{font-size:15px}
+body.home-mode .welcome-bottom{flex-wrap:wrap;justify-content:center;gap:6px}
+body.home-mode .home-demo-note{flex-basis:100%}
+@media(min-width:900px){body.home-mode #homeView:not([hidden]){grid-template-areas:"title title" "create library" "session library" "activity library" "bottom bottom" "privacy privacy"}}
+
+/* V0.51 — shared visual hierarchy, without additional panels or behavioural changes. */
+body #quickStart #quickForm{min-width:0}
+body #quickStart .quick-demo-note{margin:0 0 16px;font-size:12px;line-height:1.45}
+body #quickStart .quick-group{min-width:0;margin:0;padding:0 0 4px}
+body #quickStart .quick-group h3{margin:0 0 12px;font-size:19px;line-height:1.3;font-weight:700;letter-spacing:-.25px}
+body #quickStart .quick-visit-group{border-top:1px solid var(--line);margin-top:8px;padding-top:16px}
+body #quickStart .quick-group .field{margin-bottom:12px;min-width:0}
+body #quickStart .quick-group .field>span{display:block;margin-bottom:6px;line-height:1.35}
+body #quickStart .quick-group .field :is(input,select){max-width:100%;width:100%;min-width:0}
+body #quickStart .quick-search-panel{border-color:var(--line);border-radius:12px}
+body #quickStart .quick-search-panel summary{gap:10px;font-weight:650;line-height:1.4}
+body #quickStart .quick-search-panel summary .ico{flex:none}
+body #quickStart .quick-search-panel summary>span{flex:1;min-width:0}
+body #quickStart .quick-class-tools{margin-bottom:12px}
+body #quickStart .quick-config{margin:0 0 0 auto;padding:6px 0}
+body #quickStart #quickHint:empty{display:none}
+body #quickStart .quick-history{border:1px solid var(--line);border-radius:12px}
+body #quickStart .quick-history button{min-height:44px;text-align:left;white-space:normal}
+body #quickStart .quick-action-bar #quickSubmit{margin-top:2px}
+body #quickStart .quick-action-bar #quickReadyStatus{font-size:13px}
+body:not(.home-mode):not(.guide-mode) #visitView>.intro{display:block;min-width:0;margin:16px 0}
+body:not(.guide-mode) #visitView>.intro>div:first-child{min-width:0}
+body:not(.guide-mode) #visitView>.intro h2{font-size:clamp(23px,6.6vw,32px);line-height:1.2;letter-spacing:-.5px;margin:3px 0 5px}
+body:not(.guide-mode) #visitView>.intro .status{display:block;max-width:none;width:fit-content;margin-top:8px;text-align:left;white-space:normal;font-size:12px;line-height:1.4}
+body:not(.guide-mode) #visitView>.intro #visitContext{font-size:14px;line-height:1.45}
+body #visitView .sectiontools{gap:8px;flex-wrap:wrap}
+body #visitView .sectiontools .overview-tools{margin-left:auto}
+body #visitView .sectiontools .overview-tools button{white-space:normal}
+body #records .record-toolbar{gap:12px}
+body #records .record-toolbar .record-advanced{margin:0}
+body #records .stats{gap:8px;margin:0}
+body #records .stat{min-width:0;padding:12px 6px;border-radius:12px}
+body #records .stat strong{font-size:24px;line-height:1.2}
+body #records .stat span{font-size:12px;line-height:1.3;overflow-wrap:anywhere}
+body #records .record-results{border-top:1px solid var(--line);padding-top:2px}
+body #records .record-results button{margin-left:auto}
+body #records .record-card-head{gap:8px}
+body #records .record-card-head strong{flex:1;min-width:0}
+body #records .record-main-action{min-height:24px;line-height:1.4}
+body.reading-large #quickStart .quick-group h3{font-size:22px}
+body.reading-large #quickStart .quick-demo-note,body.reading-large #quickStart .quick-action-bar #quickReadyStatus,body.reading-large #records .stat span{font-size:15px}
+@media(max-width:360px){body #records .stats{gap:5px}body #records .stat{padding:10px 4px}body #records .stat span{font-size:11px}body.reading-large #records .stat span{font-size:14px}}
