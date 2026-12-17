@@ -99,7 +99,7 @@ async function run(browser,origin,width,height){
    return {sheets,assets:assets.length,domReady:Math.round(nav.domContentLoadedEventEnd),load:Math.round(nav.loadEventEnd),rawResources:assets.reduce((sum,e)=>sum+e.decodedBodySize,0)};
   });
   assert.equal(startup.sheets.length,2,'two loaded stylesheets');
-  assert.match(startup.sheets[0].url,/v049-base\.css$/);assert.match(startup.sheets[1].url,/v054-design\.css$/);
+  assert.match(startup.sheets[0].url,/v049-base\.css$/);assert.match(startup.sheets[1].url,/v055-design\.css$/);
   assert.ok(startup.sheets.every(s=>s.rules>0),'styles parsed');
   console.log('MEASURE WebKit '+width+'×'+height+' local cold load '+JSON.stringify(startup));
   await checkText('homeAllNumber',/^0$/);await checkText('homePendingNumber',/^0$/);await checkText('homeDoneNumber',/^0$/);
@@ -162,6 +162,8 @@ async function run(browser,origin,width,height){
   await click('reviewVisit');await assertVisible(q('reviewDialog'));
   await checkReviewPhase('Contenu à compléter','reviewMissing');
   await reviewSecondaryAction('reviewSign');await assertVisible(page.locator('[data-sign="sigTutor"]'));
+  assert.equal(await page.locator('#sections .sig-pad:visible').count(),0,'unsigned signature previews hidden');
+  assert.equal(await page.locator('#sections [data-clear]:visible').count(),0,'no clear action for unsigned cards');
   assert.ok(await page.getByRole('button',{name:'Signer : Tuteur / employeur',exact:true}).isVisible());
   assert.ok(await page.getByRole('button',{name:'Signer : Enseignant référent',exact:true}).isVisible());
   assert.ok(await page.getByRole('button',{name:'Signer : Élève',exact:true}).isVisible());
@@ -173,6 +175,8 @@ async function run(browser,origin,width,height){
   await page.mouse.move(box.x+box.width*.5,box.y+box.height*.65,{steps:6});await page.mouse.up();
   assert.ok(await q('signatureSave').isEnabled());await click('signatureSave');
   await checkText('state-sigTutor',/^Signée$/);
+  assert.equal(await page.locator('#sigTutor').evaluate(e=>e.parentElement.hidden),false,'validated signature preview shown');
+  assert.equal(await page.locator('[data-clear="sigTutor"]').evaluate(e=>e.hidden),false,'clear action available for signed card');
   assert.ok(await page.getByRole('button',{name:'Remplacer la signature : Tuteur / employeur',exact:true}).isVisible());
   // Interrupt a replacement: the committed signature must survive.
   const signatureBefore=await page.evaluate(()=>d.sigTutor);
@@ -188,17 +192,26 @@ async function run(browser,origin,width,height){
   assert.ok(await q('signatureSave').isDisabled(),'interrupted replacement stroke discarded');
   await click('signatureCancel');
   await checkText('state-sigTutor',/^Signée$/);
+  assert.equal(await page.locator('#sigTutor').evaluate(e=>e.parentElement.hidden),false,'validated signature preview shown');
+  assert.equal(await page.locator('[data-clear="sigTutor"]').evaluate(e=>e.hidden),false,'clear action available for signed card');
   if(!await identity.getAttribute('open')&&!(await identity.evaluate(e=>e.open)))await identity.locator('summary').click();
   const company=identity.locator('[data-field="company"]');
   await confirmAction(()=>company.fill('Entreprise fictive Refus'),false);
   assert.equal(await company.inputValue(),'Entreprise fictive Alpha','refusal preserves field');
   await checkText('state-sigTutor',/^Signée$/);
+  assert.equal(await page.locator('#sigTutor').evaluate(e=>e.parentElement.hidden),false,'validated signature preview shown');
+  assert.equal(await page.locator('[data-clear="sigTutor"]').evaluate(e=>e.hidden),false,'clear action available for signed card');
   await confirmAction(()=>company.fill('Entreprise fictive Beta'),true);
   assert.equal(await company.inputValue(),'Entreprise fictive Beta','accepted change retained');
   await checkText('state-sigTutor',/^Non signée$/);
+  assert.equal(await page.locator('#sigTutor').evaluate(e=>e.parentElement.hidden),true,'invalidated preview hidden');
+  assert.equal(await page.locator('[data-clear="sigTutor"]').evaluate(e=>e.hidden),true,'invalidated clear action hidden');
   console.log('PASS '+width+'×'+height+' : signature, refus et acceptation de la modification');
   await click('reviewVisit');await assertVisible(q('reviewDialog'));await reviewSecondaryAction('reviewPDF');await assertVisible(q('finishDialog'));await assertVisible(q('finishDownload'));
   await checkText('finishState',/PDF prêt/);
+  const pdfLinks=await q('finishLinks').locator('a').evaluateAll(nodes=>nodes.map(e=>e.id));
+  assert.deepEqual(pdfLinks,['finishDownload','finishOpen'],'download is first action');
+  await checkPanelWidth('finishDialog');
   const downloaded=page.waitForEvent('download');await click('finishDownload');const download=await downloaded;
   assert.match(download.suggestedFilename(),/^visite-stage-demo-.*\.pdf$/);
   const file=await download.path();const bytes=await fs.readFile(file);
