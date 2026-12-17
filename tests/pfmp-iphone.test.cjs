@@ -28,7 +28,7 @@ check(D({...visible,fieldTop:460,fieldBottom:900})===360,'large field below');
 check(D({...visible,visibleBottom:80,fieldTop:120,fieldBottom:164})===0,'empty available space');
 check(D({...visible,fieldTop:NaN,fieldBottom:164})===0,'invalid geometry');
 check(html.includes('class="quick-action-bar"'),'persistent action container');
-check(/<div class="quick-action-bar">[\s\S]*?id="quickSubmit" type="submit" disabled/.test(html),'native submission and initial guard');
+check(/<div class="quick-action-bar">[\s\S]*?id="quickSubmit" type="submit"[^>]* disabled/.test(html),'native submission and initial guard');
 check(css.includes('html.keyboard-visible body #quickStart .quick-action-bar{position:static}'),'no sticky action while typing');
 check(css.includes('env(safe-area-inset-left)')&&css.includes('env(safe-area-inset-right)'),'safe areas');
 check(css.includes('@media(max-width:360px)'),'narrow screens');
