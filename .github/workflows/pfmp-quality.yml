@@ -43,6 +43,9 @@ jobs:
       - name: Vérifier la navigation et les transitions
         run: node tests/pfmp-navigation.test.cjs
 
+      - name: Vérifier le chiffrement et l’intégrité des sauvegardes
+        run: node tests/pfmp-crypto.test.cjs
+
   browser:
     name: Parcours WebKit — iPhone simulé
     needs: quality
