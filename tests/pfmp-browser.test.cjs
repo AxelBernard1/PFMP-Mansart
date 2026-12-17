@@ -47,6 +47,22 @@ async function run(browser,origin,width,height){
    assert.ok(layout.schoolText.every(r=>r.right<=layout.titleRight+1&&r.left>=school.left-1),stage+' school text within title');
    assert.ok(layout.titleRight<=layout.viewport+1,stage+' title within viewport');
   }
+  async function checkPanelWidth(id){
+   const layout=await q(id).evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth}));
+   assert.ok(layout.scroll<=layout.width+2,id+' horizontal overflow '+JSON.stringify(layout));
+  }
+  async function checkQuickGroups(){
+   const layout=await q('quickForm').evaluate(form=>{
+    const groups=[...form.querySelectorAll('.quick-group')];
+    const rects=groups.map(g=>{const r=g.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom}});
+    return {rects,labels:groups.map(g=>g.querySelector('h3').textContent),student:groups[0].contains(document.getElementById('quickStudentPicker')),date:groups[1].contains(document.getElementById('quickDate'))};
+   });
+   assert.deepEqual(layout.labels,['Élève et classe','Visite']);
+   assert.ok(layout.student&&layout.date,'fields grouped without changing native controls');
+   const [identity,visit]=layout.rects;
+   assert.ok(identity.bottom<=visit.top+1&&Math.abs(identity.left-visit.left)<=1,'quick groups stacked and aligned');
+   await checkPanelWidth('quickStart');
+  }
   async function interruptAndResume(sensitiveId){
    await assertVisible(q(sensitiveId));
    // Simulated lifecycle event; real app switching is covered by physical acceptance tests.
@@ -72,7 +88,7 @@ async function run(browser,origin,width,height){
    return {sheets,assets:assets.length,domReady:Math.round(nav.domContentLoadedEventEnd),load:Math.round(nav.loadEventEnd),rawResources:assets.reduce((sum,e)=>sum+e.decodedBodySize,0)};
   });
   assert.equal(startup.sheets.length,2,'two loaded stylesheets');
-  assert.match(startup.sheets[0].url,/v049-base\.css$/);assert.match(startup.sheets[1].url,/v0502-design\.css$/);
+  assert.match(startup.sheets[0].url,/v049-base\.css$/);assert.match(startup.sheets[1].url,/v051-design\.css$/);
   assert.ok(startup.sheets.every(s=>s.rules>0),'styles parsed');
   console.log('MEASURE WebKit '+width+'×'+height+' local cold load '+JSON.stringify(startup));
   await checkText('homeAllNumber',/^0$/);await checkText('homePendingNumber',/^0$/);await checkText('homeDoneNumber',/^0$/);
@@ -85,9 +101,10 @@ async function run(browser,origin,width,height){
   await click('theme');await page.locator('[data-appearance="light"]').click();await page.locator('[data-reading="normal"]').click();await click('closeAppearance');
   await page.setViewportSize({width:1024,height:768});await checkHomeTitle('wide screen');await noHorizontalOverflow('wide screen');
   await page.setViewportSize({width,height});await checkHomeTitle('restored mobile');
-  await click('homeAllVisits');await assertVisible(q('records'));await checkText('recordResultCount',/^0 fiches$/);
+  await click('homeAllVisits');await assertVisible(q('records'));await checkText('recordResultCount',/^0 fiches$/);await checkPanelWidth('records');
   await assertVisible(q('recordCreate'));await click('recordCreate');await assertVisible(q('quickStart'));assert.ok(await q('quickForm').getByText('Données fictives uniquement. N’utilisez aucun dossier réel.',{exact:true}).isVisible());await click('quickClose');
   await click('homeNew');await assertVisible(q('quickStart'));assert.ok(await q('quickSubmit').isDisabled());
+  await checkQuickGroups();
   await checkText('quickReadyStatus',/Choisissez une formation|Renseignez la classe|Choisissez un élève/);
   assert.ok(await page.getByRole('dialog',{name:'Nouvelle fiche',exact:true}).isVisible());
   assert.equal(await q('quickSubmit').getAttribute('aria-describedby'),'quickReadyStatus quickError');
@@ -108,6 +125,8 @@ async function run(browser,origin,width,height){
   await assertVisible(q('visitView'));assert.equal(await q('modeOverview').getAttribute('aria-pressed'),'true');
   assert.equal(await page.locator('#sections > .section[open]').count(),0);
   await checkText('studentTitle',/FICTIF 02/);await noHorizontalOverflow('visit');
+  const introLayout=await q('visitView').locator('.intro').evaluate(el=>{const title=el.firstElementChild.getBoundingClientRect(),status=el.querySelector('.status').getBoundingClientRect();return {display:getComputedStyle(el).display,titleBottom:title.bottom,statusTop:status.top,titleLeft:title.left,statusLeft:status.left}});
+  assert.equal(introLayout.display,'block');assert.ok(introLayout.titleBottom<=introLayout.statusTop+1&&Math.abs(introLayout.titleLeft-introLayout.statusLeft)<=1,'visit identity and status vertically aligned');
   const identity=page.locator('#sections > .section[data-index="0"]');
   await assertVisible(q('visitDashboard'));await checkText('visitDashboardTitle',/^À compléter$/);await checkText('visitNextTitle',/^Identification$/);
   assert.equal(await q('visitDashboardPercent').textContent(),await q('progressText').textContent());
