@@ -17,6 +17,7 @@ const server=http.createServer(async(req,res)=>{
 });
 const axeSource=process.env.PFMP_AXE?require('node:fs').readFileSync(process.env.PFMP_AXE,'utf8'):null;
 const axeFindings=[],axeAudited=[];
+const EXPECTED_BASE_RULES=846; // V0.61 : 881 règles d’origine, 35 règles vidées par la déduplication (styles calculés identiques sur 45 états).
 const assertVisible=async locator=>{await locator.waitFor({state:'visible'});assert.ok(await locator.isVisible())};
 async function run(browser,origin,width,height){
  const context=await browser.newContext({...devices['iPhone 13'],locale:'fr-FR',timezoneId:'Europe/Paris',viewport:{width,height},screen:{width,height},acceptDownloads:true,reducedMotion:'reduce'});
@@ -51,16 +52,19 @@ async function run(browser,origin,width,height){
   }
   async function checkHomeTitle(stage){
    const layout=await page.evaluate(()=>{
-    const row=document.querySelector('.home-title-row'),nodes=[row.querySelector('.home-kicker'),row.querySelector('.home-title-name'),row.querySelector('.home-title-school')];
+    const row=document.querySelector('.home-title-row'),nodes=[row.querySelector('.home-kicker'),row.querySelector('.home-title-name'),row.querySelector('.home-title-school'),row.querySelector('#homeLogo')];
     const rects=nodes.map(e=>{const r=e.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width}});
     const title=row.getBoundingClientRect();
     const textRange=document.createRange();textRange.selectNodeContents(nodes[2]);
-    return {display:getComputedStyle(row).display,rects,titleRight:title.right,schoolText:[...textRange.getClientRects()].map(r=>({right:r.right,left:r.left})),viewport:document.documentElement.clientWidth};
+    return {display:getComputedStyle(row).display,rects,titleRight:title.right,schoolText:[...textRange.getClientRects()].map(r=>({right:r.right,left:r.left})),viewport:document.documentElement.clientWidth,logo:!!nodes[3].getAttribute('src'),date:nodes[0].textContent};
    });
-   assert.equal(layout.display,'block',stage+' vertical title structure');
-   const [kicker,name,school]=layout.rects;
-   assert.ok(kicker.bottom<=name.top+1&&name.bottom<=school.top+1,stage+' title rows do not overlap');
-   assert.ok(Math.abs(kicker.left-name.left)<=1&&Math.abs(name.left-school.left)<=1,stage+' title left alignment');
+   // V0.61 : date du jour au-dessus, logo à gauche, nom et lycée alignés à droite du logo.
+   assert.equal(layout.display,'grid',stage+' title grid');
+   const [kicker,name,school,logo]=layout.rects;
+   assert.ok(layout.logo&&logo.width>=44,stage+' school logo shown');
+   assert.match(layout.date,/^[A-ZÉ][a-zé]+ \d{1,2} [a-zéû]+$/,stage+' date line');
+   assert.ok(kicker.bottom<=name.top+1&&kicker.bottom<=logo.top+1&&name.bottom<=school.top+1,stage+' title rows do not overlap');
+   assert.ok(logo.right<=name.left-8&&Math.abs(name.left-school.left)<=1&&Math.abs(kicker.left-logo.left)<=1,stage+' title alignment');
    assert.ok(layout.schoolText.every(r=>r.right<=layout.titleRight+1&&r.left>=school.left-1),stage+' school text within title');
    assert.ok(layout.titleRight<=layout.viewport+1,stage+' title within viewport');
   }
@@ -147,19 +151,20 @@ async function run(browser,origin,width,height){
    return {sheets,assets:assets.length,domReady:Math.round(nav.domContentLoadedEventEnd),load:Math.round(nav.loadEventEnd),rawResources:assets.reduce((sum,e)=>sum+e.decodedBodySize,0)};
   });
   assert.equal(startup.sheets.length,2,'two loaded stylesheets');
-  assert.match(startup.sheets[0].url,/v060-base\.css$/);assert.match(startup.sheets[1].url,/v0602-design\.css$/);
-  for(const [index,filename] of ['v049-base.css','v059-design.css'].entries()){
-   const original=await fs.readFile(path.join(root,filename),'utf8');
-   const comparison=await page.evaluate(({index,original})=>{
-    const current=[...document.styleSheets[index].cssRules].map(r=>r.cssText);
-    const style=document.createElement('style');style.textContent=original;document.head.append(style);
-    try{const before=[...style.sheet.cssRules].map(r=>r.cssText);return {same:JSON.stringify(before)===JSON.stringify(current.slice(0,before.length)),before:before.length,after:current.length}}
-    finally{style.remove()}
-   },{index,original});
-   assert.ok(comparison.same,'CSSOM equivalence '+filename+' '+JSON.stringify(comparison));
-   assert.equal(comparison.after-comparison.before,index===0?0:5,'only intentional new top-level rules');
-   console.log('PASS '+width+'×'+height+' : CSSOM '+filename+' '+comparison.before+' rules unchanged');
-  }
+  assert.match(startup.sheets[0].url,/v060-base\.css$/);assert.match(startup.sheets[1].url,/v061-design\.css$/);
+  // V0.61 : la feuille de design reprend la V0.60.2 règle pour règle, puis n'ajoute que le bloc de refonte.
+  const designText=await fs.readFile(path.join(root,'v061-design.css'),'utf8');
+  const refonte=designText.slice(designText.indexOf('/* ===== V0.61'));
+  const original=await fs.readFile(path.join(root,'v0602-design.css'),'utf8');
+  const comparison=await page.evaluate(({original,refonte})=>{
+   const current=[...document.styleSheets[1].cssRules].map(r=>r.cssText);
+   const parse=text=>{const style=document.createElement('style');style.textContent=text;document.head.append(style);try{return [...style.sheet.cssRules].map(r=>r.cssText)}finally{style.remove()}};
+   const before=parse(original),added=parse(refonte);
+   return {same:JSON.stringify(before)===JSON.stringify(current.slice(0,before.length)),addedSame:JSON.stringify(added)===JSON.stringify(current.slice(before.length)),before:before.length,added:added.length,after:current.length};
+  },{original,refonte});
+  assert.ok(comparison.same&&comparison.addedSame,'CSSOM v061-design = v0602-design + bloc V0.61 '+JSON.stringify(comparison));
+  assert.equal(startup.sheets[0].rules,EXPECTED_BASE_RULES,'base allégée : nombre de règles vérifié (styles calculés identiques, lot V0.61)');
+  console.log('PASS '+width+'×'+height+' : CSSOM v0602 '+comparison.before+' règles inchangées + '+comparison.added+' règles V0.61');
   await capture('01-accueil');
   assert.ok(startup.sheets.every(s=>s.rules>0),'styles parsed');
   console.log('MEASURE WebKit '+width+'×'+height+' local cold load '+JSON.stringify(startup));

@@ -42,7 +42,7 @@ for(const id of ['settingsBtn','openHomeMore']){
  ok(b&&!b[1].includes(sunRays)&&/M4 7h9m4 0h3M4 17h3m4 0h9/.test(b[1]),id+' : icône « curseurs de réglage », distincte du soleil');
 }
 // 7. Lot 0.60.3-claude.6 : structure des titres de l'accueil et audit d'accessibilité bloquant en CI.
-ok(/<p class="home-kicker">Espace enseignant<\/p><h2 role="heading" aria-level="1">/.test(html),'accueil : titre de niveau 1');
+ok(/<p class="home-kicker" id="homeDate">Espace enseignant<\/p><img id="homeLogo" alt=""><h2 role="heading" aria-level="1">/.test(html),'accueil : titre de niveau 1');
 ok(['homeSessionTitle','homeActivityTitle','homeLibraryTitle'].every(id=>new RegExp('<h3 id="'+id+'" class="home-section-title" aria-level="2">').test(html)),'accueil : rubriques de niveau 2');
 ok(/axe-core@4\.14\.1/.test(browser)&&/export PFMP_AXE="\$RUNNER_TEMP\/pfmp-browser\/node_modules\/axe-core\/axe\.min\.js"/.test(browser),'CI : audit axe activé (dépendance de test uniquement)');
 ok(/assert\.deepEqual\(axeFindings/.test(read('tests/pfmp-browser.test.cjs')),'audit bloquant en cas de violation');
