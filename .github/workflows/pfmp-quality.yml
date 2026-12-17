@@ -30,3 +30,6 @@ jobs:
 
       - name: Vérifier la consultation et les filtres des fiches
         run: node tests/pfmp-records.test.cjs
+
+      - name: Vérifier les contrastes et le système de design
+        run: node tests/pfmp-design.test.cjs
