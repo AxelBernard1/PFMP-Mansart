@@ -78,6 +78,15 @@ async function run(browser,origin,width,height){
    const [identity,visit]=layout.rects;
    assert.ok(identity.bottom<=visit.top+1&&Math.abs(identity.left-visit.left)<=1,'quick groups stacked and aligned');
    await checkPanelWidth('quickStart');await checkDialogHeader('quickStart');
+   await checkQuickActionFlow();
+  }
+  async function checkQuickActionFlow(){
+   const geometry=await q('quickForm').evaluate(form=>{
+    const bar=form.querySelector('.quick-action-bar'),last=form.querySelector('.quick-visit-group');
+    return {position:getComputedStyle(bar).position,barTop:bar.getBoundingClientRect().top,lastBottom:last.getBoundingClientRect().bottom};
+   });
+   assert.equal(geometry.position,'static','action bar never overlays input fields');
+   assert.ok(geometry.barTop>=geometry.lastBottom-1,'action follows all fields');
   }
   async function checkReviewPhase(title,primary){
    await assertVisible(q('reviewDialog'));await checkText('reviewPhaseTitle',new RegExp('^'+title+'$'));
@@ -117,7 +126,7 @@ async function run(browser,origin,width,height){
    return {sheets,assets:assets.length,domReady:Math.round(nav.domContentLoadedEventEnd),load:Math.round(nav.loadEventEnd),rawResources:assets.reduce((sum,e)=>sum+e.decodedBodySize,0)};
   });
   assert.equal(startup.sheets.length,2,'two loaded stylesheets');
-  assert.match(startup.sheets[0].url,/v060-base\.css$/);assert.match(startup.sheets[1].url,/v0601-design\.css$/);
+  assert.match(startup.sheets[0].url,/v060-base\.css$/);assert.match(startup.sheets[1].url,/v0602-design\.css$/);
   for(const [index,filename] of ['v049-base.css','v059-design.css'].entries()){
    const original=await fs.readFile(path.join(root,filename),'utf8');
    const comparison=await page.evaluate(({index,original})=>{
@@ -127,7 +136,7 @@ async function run(browser,origin,width,height){
     finally{style.remove()}
    },{index,original});
    assert.ok(comparison.same,'CSSOM equivalence '+filename+' '+JSON.stringify(comparison));
-   assert.equal(comparison.after-comparison.before,index===0?0:2,'only intentional new top-level rules');
+   assert.equal(comparison.after-comparison.before,index===0?0:5,'only intentional new top-level rules');
    console.log('PASS '+width+'×'+height+' : CSSOM '+filename+' '+comparison.before+' rules unchanged');
   }
   await capture('01-accueil');
@@ -166,7 +175,12 @@ async function run(browser,origin,width,height){
   assert.match(await q('quickStudentPicker').inputValue(),/FICTIF 02/);
   await q('quickDate').fill('2026-12-17');
   await checkText('quickReadyStatus',/La fiche peut être créée/);
-  assert.ok(await q('quickSubmit').isEnabled());await click('quickSubmit');
+  assert.ok(await q('quickSubmit').isEnabled());await checkQuickActionFlow();
+  await q('quickDate').scrollIntoViewIfNeeded();
+  const reachable=await q('quickDate').evaluate(el=>{const r=el.getBoundingClientRect(),at=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return at===el||el.contains(at)});
+  assert.ok(reachable,'date field remains reachable without action overlay');
+  await q('quickSubmit').scrollIntoViewIfNeeded();await capture('03b-fiche-prete-a-creer');
+  await click('quickSubmit');
   await assertVisible(q('visitView'));assert.equal(await q('modeOverview').getAttribute('aria-pressed'),'true');
   assert.equal(await page.locator('#sections > .section[open]').count(),0);
   await checkText('studentTitle',/FICTIF 02/);await noHorizontalOverflow('visit');
