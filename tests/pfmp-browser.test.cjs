@@ -148,6 +148,7 @@ async function run(browser,origin,width,height){
   await q('recordList').locator('[data-open]').click();await assertVisible(q('visitView'));
   await checkText('studentTitle',/FICTIF 02/);
   const probe='<span id="pfmp-probe">Fictif</span> & "test"';
+  if(await q('modeOverview').getAttribute('aria-pressed')!=='true')await click('modeOverview');
   if(!(await identity.evaluate(e=>e.open)))await identity.locator('summary').click();
   assert.equal(await company.getAttribute('maxlength'),'50000','text limit');
   assert.equal(await identity.locator('[data-field="student"]').getAttribute('maxlength'),'160','student limit');
@@ -161,6 +162,7 @@ async function run(browser,origin,width,height){
   assert.ok((await q('recordList').textContent()).includes(probe),'literal text in record library');
   assert.equal(await page.locator('#pfmp-probe').count(),0,'no HTML element created');
   await q('recordList').locator('[data-open]').click();await assertVisible(q('visitView'));
+  if(await q('modeOverview').getAttribute('aria-pressed')!=='true')await click('modeOverview');
   if(!(await identity.evaluate(e=>e.open)))await identity.locator('summary').click();
   assert.equal(await company.inputValue(),probe,'attribute round trip');
   if(!(await summarySection.evaluate(e=>e.open)))await summarySection.locator('summary').click();
