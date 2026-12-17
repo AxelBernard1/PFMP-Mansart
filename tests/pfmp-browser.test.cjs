@@ -266,7 +266,28 @@ async function run(browser,origin,width,height){
   const box=await canvas.boundingBox();assert.ok(box&&box.width>100&&box.height>50,'signature canvas');
   await page.mouse.move(box.x+box.width*.2,box.y+box.height*.4);await page.mouse.down();
   await page.mouse.move(box.x+box.width*.5,box.y+box.height*.65,{steps:6});await page.mouse.up();
-  assert.ok(await q('signatureSave').isEnabled());await click('signatureSave');
+  assert.ok(await q('signatureSave').isEnabled());
+  const completedStroke=await canvas.evaluate(e=>e.toDataURL());
+  // Rotation between strokes must not change the stored canvas pixels.
+  await page.setViewportSize({width:height,height:width});
+  await assertVisible(q('signatureDialog'));await checkPanelWidth('signatureDialog');
+  assert.equal(await canvas.evaluate(e=>e.toDataURL()),completedStroke,'completed stroke survives landscape');
+  assert.ok(await q('signatureSave').isEnabled(),'can validate after rotation');
+  await canvas.scrollIntoViewIfNeeded();
+  const landscape=await canvas.boundingBox();assert.ok(landscape&&landscape.width>100&&landscape.height>30,'landscape canvas reachable');
+  await page.mouse.move(landscape.x+landscape.width*.25,landscape.y+landscape.height*.3);await page.mouse.down();
+  await page.mouse.move(landscape.x+landscape.width*.55,landscape.y+landscape.height*.5,{steps:4});
+  assert.ok(await q('signatureSave').isDisabled(),'cannot commit active stroke');
+  // Simulate orientation change while the pointer is still down.
+  await page.setViewportSize({width,height});
+  await checkText('signatureStatus',/Tracé interrompu/);await page.mouse.up();
+  await assertVisible(q('signatureDialog'));
+  assert.equal(await canvas.evaluate(e=>e.toDataURL()),completedStroke,'rotation discards only unfinished stroke');
+  assert.ok(await q('signatureSave').isEnabled(),'previous stroke remains valid');
+  assert.ok(await page.locator('html').evaluate(e=>e.classList.contains('signature-locked')),'scroll lock retained');
+  await capture('06b-signature-fictive');
+  await click('signatureSave');
+  console.log('PASS '+width+'×'+height+' : rotation simulée et préservation du tracé terminé');
   await checkText('state-sigTutor',/^Signée$/);
   assert.equal(await page.locator('#sigTutor').evaluate(e=>e.parentElement.hidden),false,'validated signature preview shown');
   assert.equal(await page.locator('[data-clear="sigTutor"]').evaluate(e=>e.hidden),false,'clear action available for signed card');
