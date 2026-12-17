@@ -59,7 +59,7 @@ body .note,body .muted,body .record-line,body .home-empty span {
   color:var(--muted);
   line-height:1.5;
 }
-body .field input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]),
+body .field input:where(:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range])),
 body .field textarea,body .field select,
 body .roster-search-box input,body .search,body .filter,body .profilebar select {
   border:1px solid var(--control-border);
