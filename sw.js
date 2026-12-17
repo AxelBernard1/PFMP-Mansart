@@ -1,4 +1,11 @@
-const CACHE='cap-stage-static-v0.5.1';const ASSETS=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS))));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('cap-stage-static-')&&k!==CACHE).map(k=>caches.delete(k))))));
-self.addEventListener('fetch',e=>{const u=new URL(e.request.url),scope=new URL(self.registration.scope);if(e.request.method!=='GET'||u.origin!==scope.origin||!u.href.startsWith(scope.href))return;if(e.request.mode==='navigate'){e.respondWith(fetch(e.request).catch(()=>caches.match('./index.html')));return}if(ASSETS.some(a=>new URL(a,scope).href===u.href))e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)));});
+/* PFMP Mansart — retrait du service worker hérité de Cap Stage 0.5.1.
+   Ce fichier remplace l'ancien sw.js pour que les appareils qui l'avaient installé le désinscrivent
+   à la prochaine visite en ligne (racine ou /preview/). Aucun gestionnaire fetch : toutes les
+   requêtes vont au réseau. Les pages ouvertes ne sont jamais rechargées, pour ne pas perdre une
+   saisie en mémoire. */
+self.addEventListener('install',()=>self.skipWaiting());
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+ const keys=await caches.keys();
+ await Promise.all(keys.filter(key=>key.startsWith('cap-stage-static-')).map(key=>caches.delete(key)));
+ await self.registration.unregister();
+})()));

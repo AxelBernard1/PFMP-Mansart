@@ -1,4 +1,4 @@
-# PFMP Mansart — V0.60, candidate de consolidation
+# PFMP Mansart — V0.60, consolidation (publiée en V0.60.3)
 
 ## Périmètre
 Version cumulative V0.52–0.59 : réglages simplifiés, commandes de visite réduites, finalisation contextuelle, cartes de signature compactes, évaluations lisibles, progression guidée distincte de la complétude, bibliothèque réactive, en-têtes harmonisés. La priorité est Safari sur iPhone.
@@ -23,4 +23,7 @@ La recette corrigée V0.60 a réussi : [CI 50162462196](https://github.com/AxelB
 
 ## V0.60.2 et V0.60.3 — recette du formulaire et rotation
 V0.60.2 : [CI 50164266722](https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/50164266722), qualité et trois parcours réussis. L'archive 17166439129 contient 30 fichiers de recette fictifs. La barre de création suit les champs et la date est accessible dans WebKit.
-V0.60.3 : le changement de dimensions du viewport pendant un trait actif annule seulement ce trait, sans effacer les traits terminés ni fermer la session. Le test redimensionne réellement le viewport WebKit entre deux traits puis pendant un trait, compare le contenu du canvas et contrôle les commandes et le verrouillage du défilement. Le CI du commit da98409b408b743fba7b65da637a037ef69e3959 reste à confirmer. Ce test utilise la souris et une rotation simulée, pas un doigt sur un iPhone physique. Aucune modification du stockage ou de la politique de confidentialité.
+V0.60.3 : le changement de dimensions du viewport pendant un trait actif annule seulement ce trait, sans effacer les traits terminés ni fermer la session. Le test redimensionne réellement le viewport WebKit entre deux traits puis pendant un trait, compare le contenu du canvas et contrôle les commandes et le verrouillage du défilement. Recette confirmée : [CI 50164986820](https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/50164986820) sur le commit da98409b408b743fba7b65da637a037ef69e3959 (branche v060-consolidation), 342 contrôles et trois parcours WebKit réussis. Publication : commit 5c3e66e39509e383b03121defcbc2ec1ca6787da sur main, [déploiement 50165976066](https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/50165976066) réussi. Ce test utilise la souris et une rotation simulée, pas un doigt sur un iPhone physique. Aucune modification du stockage ou de la politique de confidentialité.
+
+## Après la publication
+Les corrections postérieures à la V0.60.3 sont menées sur des branches distinctes et ne modifient pas la version publiée. Version de travail Claude : voir docs/CLAUDE-LOTS.md (numérotation 0.60.3-claude.N).
