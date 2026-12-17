@@ -1,0 +1,26 @@
+name: PFMP — contrôle qualité
+on:
+  push:
+    paths:
+      - 'preview/**'
+      - 'tests/**'
+      - '.github/workflows/pfmp-quality.yml'
+  pull_request:
+    paths:
+      - 'preview/**'
+      - 'tests/**'
+      - '.github/workflows/pfmp-quality.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Vérifier les modules actifs et les protections
+        run: node tests/pfmp-current.test.cjs
