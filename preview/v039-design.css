@@ -1,0 +1,205 @@
+/* PFMP Mansart — design system V0.39.
+   Local stylesheet, loaded after legacy layout. No behavioural or storage changes.
+   --line is a decorative separator; --control-border identifies interactive inputs. */
+:root {
+  --bg:#f5f5f7;
+  --paper:#ffffff;
+  --fill:#f4f4f6;
+  --ink:#1d1d1f;
+  --muted:#595960;
+  --primary:#005eb8;
+  --soft:#eaf3ff;
+  --accent-button:#005eb8;
+  --focus-ring:#0054a6;
+  --control-border:#888890;
+  --success:#21653d;
+  --danger:#a12828;
+  --warning:#85520c;
+  --on-accent:#ffffff;
+  --radius-control:12px;
+  --radius-panel:18px;
+  --space-1:4px;
+  --space-2:8px;
+  --space-3:12px;
+  --space-4:16px;
+  --space-5:20px;
+  --space-6:24px;
+  --text-detail:13px;
+  --text-body:16px;
+  --touch-min:44px;
+  --icon-stroke:1.75;
+  --motion-fast:140ms;
+}
+body.dark {
+  --bg:#111113;
+  --paper:#1c1c1e;
+  --fill:#28282b;
+  --ink:#f5f5f7;
+  --muted:#b9b9c1;
+  --primary:#83c1ff;
+  --soft:#192f48;
+  --accent-button:#075db6;
+  --focus-ring:#a3d0ff;
+  --control-border:#85858e;
+  --success:#86dba2;
+  --danger:#ffaaaa;
+  --warning:#ffcc80;
+}
+body {
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  line-height:1.5;
+}
+body button,body input,body textarea,body select {font-family:inherit}
+body .ico {stroke-width:var(--icon-stroke)}
+body .field>span,body .field>label,body .legend {
+  line-height:1.4;
+  font-weight:650;
+}
+body .note,body .muted,body .record-line,body .home-empty span {
+  color:var(--muted);
+  line-height:1.5;
+}
+body .field input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]),
+body .field textarea,body .field select,
+body .roster-search-box input,body .search,body .filter,body .profilebar select {
+  border:1px solid var(--control-border);
+  border-radius:var(--radius-control);
+  min-height:var(--touch-min);
+  font-size:var(--text-body);
+  color:var(--ink);
+  line-height:1.45;
+}
+body .field input::placeholder,body .field textarea::placeholder,
+body .roster-search-box input::placeholder,body .search::placeholder {
+  color:var(--muted);
+  opacity:1;
+}
+body .field input:disabled,body .field select:disabled,body .field textarea:disabled {cursor:default}
+body button.primary,body .guide-actions .primary,body .review-missing.primary,
+body.home-mode #homeNew {
+  background:var(--accent-button);
+  border-color:var(--accent-button);
+  color:var(--on-accent);
+}
+body button.danger,body.dark button.danger,
+#records .record-card-tools .danger,body.dark #records .record-card-tools .danger {
+  color:var(--danger);
+}
+body .status.warning,body.dark .status.warning {color:var(--warning)}
+body .rating label:has(input[value="Insuffisant"]:checked),
+body .rating label:has(input[value="À renforcer"]:checked),
+body.dark .rating label:has(input[value="Insuffisant"]:checked),
+body.dark .rating label:has(input[value="À renforcer"]:checked) {
+  color:var(--warning);
+  border-color:var(--warning);
+}
+body :is(button,input,textarea,select,summary,a):focus-visible,
+body .choices label:has(input:focus-visible) {
+  outline:3px solid var(--focus-ring);
+  outline-offset:3px;
+}
+body :is(.section>summary,.record-main,.workspace-row,.welcome-row,.home-recent-row,.welcome-resume-button):focus-visible {
+  outline-offset:-3px;
+}
+/* Shared segmentation: selected state has weight and a visible perimeter, not hue alone. */
+body :is(.roster-scope,.record-filterbar,.reading-options) {
+  padding:var(--space-1);
+  gap:var(--space-1);
+  border-radius:var(--radius-control);
+  background:var(--fill);
+}
+body :is(.roster-scope,.record-filterbar,.reading-options) button,
+body header .viewtabs button {
+  min-height:var(--touch-min);
+  border:1px solid transparent;
+  border-radius:9px;
+  color:var(--muted);
+  background:transparent;
+  font-weight:550;
+  box-shadow:none;
+  line-height:1.3;
+}
+body :is(.roster-scope,.record-filterbar,.reading-options) button[aria-pressed=true],
+body header .viewtabs button[aria-pressed=true],
+body.guide-mode header .viewtabs button[aria-pressed=true] {
+  border:1px solid var(--control-border);
+  color:var(--ink);
+  background:var(--paper);
+  font-weight:700;
+  box-shadow:none;
+}
+body .choices label {min-height:var(--touch-min);border-color:var(--control-border)}
+body .choices label:has(input:checked) {font-weight:700}
+body .choices label:has(input[value="Non observé"]:checked) {border-color:var(--muted)}
+body .guidehead .guidejump #openSectionJump,
+body .guidehead .guidejump #openGuideOptions {min-height:var(--touch-min)}
+body .record-state {font-weight:600;line-height:1.35}
+body .record-state.is-complete {color:var(--success)}
+body .stat strong {font-variant-numeric:tabular-nums;line-height:1.2}
+body :is(.section,.saved,.sig,.completion-card,.finish-info,#workspaceNav) {
+  border-radius:var(--radius-panel);
+}
+body .home-list,body .home-library-section .welcome-library {
+  border-radius:var(--radius-panel);
+}
+body .home-section-title {font-size:17px;font-weight:700;line-height:1.3;letter-spacing:-.25px}
+body.home-mode .home-title-row h2 {line-height:1.15;letter-spacing:-.85px}
+body.home-mode #homeNew {margin-bottom:var(--space-6)}
+body .welcome-row {gap:var(--space-3)}
+body .home-empty {padding:var(--space-5) var(--space-4)}
+body.home-mode .privacy-notice {
+  border-radius:var(--radius-control);
+  padding:var(--space-3);
+}
+body #records .record-card {border-radius:var(--radius-panel)}
+body #records .record-main {padding:var(--space-4);gap:var(--space-2)}
+body #records .record-main-action {line-height:1.4}
+body #records .record-card-tools summary {font-size:var(--text-detail)}
+body #records .record-line {color:var(--muted)}
+body .quick-search-result {min-height:48px}
+body dialog:not(#signatureDialog):not(#privacyDialog) .dialoghead h2 {
+  font-weight:700;
+  line-height:1.25;
+}
+body dialog:not(#signatureDialog):not(#privacyDialog) .dialoghead button {
+  min-height:var(--touch-min);
+}
+body.reading-large #quickStart .field input,
+body.reading-large #quickStart .field select,
+body.reading-large #records .field input,
+body.reading-large #records .field select,
+body.reading-large #rosterDialog .roster-search-box input {
+  font-size:19px;
+}
+body.reading-large #records .record-line,
+body.reading-large #records .record-main-action,
+body.reading-large .quick-search-result small {
+  font-size:15px;
+}
+@media (hover:hover) and (pointer:fine) {
+  body :is(.welcome-row,.record-main,.quick-search-result,.workspace-row):hover {
+    background:var(--fill);
+  }
+  body :is(.welcome-row,.record-main,.quick-search-result,.workspace-row) {
+    transition:background var(--motion-fast) ease-out;
+  }
+}
+@media (prefers-contrast:more) {
+  :root {--control-border:#66666e}
+  body.dark {--control-border:#aaaaaf}
+}
+@media (prefers-reduced-motion:reduce) {
+  body :is(.welcome-row,.record-main,.quick-search-result,.workspace-row) {
+    transition:none!important;
+  }
+}
+@media (forced-colors:active) {
+  body :is(.roster-scope,.record-filterbar,.reading-options) button[aria-pressed=true],
+  body header .viewtabs button[aria-pressed=true] {
+    border:2px solid Highlight;
+  }
+  body .choices label:has(input:checked) {border:2px solid Highlight}
+  body :is(button,input,textarea,select,summary,a):focus-visible {
+    outline-color:Highlight;
+  }
+}
