@@ -46,4 +46,10 @@ ok(/<p class="home-kicker">Espace enseignant<\/p><h2 role="heading" aria-level="
 ok(['homeSessionTitle','homeActivityTitle','homeLibraryTitle'].every(id=>new RegExp('<h3 id="'+id+'" class="home-section-title" aria-level="2">').test(html)),'accueil : rubriques de niveau 2');
 ok(/axe-core@4\.14\.1/.test(browser)&&/export PFMP_AXE="\$RUNNER_TEMP\/pfmp-browser\/node_modules\/axe-core\/axe\.min\.js"/.test(browser),'CI : audit axe activé (dépendance de test uniquement)');
 ok(/assert\.deepEqual\(axeFindings/.test(read('tests/pfmp-browser.test.cjs')),'audit bloquant en cas de violation');
+// 8. Lot 0.60.3-claude.7 : type="button" n'est conservé qu'à l'intérieur des formulaires, où son absence soumettrait le formulaire.
+for(const form of html.match(/<form\b[\s\S]*?<\/form>/g)||[]){
+ const buttons=form.match(/<button\b[^>]*>/g)||[];
+ ok(buttons.every(b=>/ type="(button|submit)"/.test(b)),'formulaire '+(form.match(/id="([^"]+)"/)||[])[1]+' : chaque bouton a un type explicite');
+}
+ok(!/ form="/.test(html),'aucun bouton rattaché à distance à un formulaire');
 console.log(n+' project coherence checks passed (sources, workflow and docs; no browser run).');
