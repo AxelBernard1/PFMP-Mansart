@@ -5,11 +5,17 @@ on:
       - 'preview/**'
       - 'tests/**'
       - '.github/workflows/pfmp-quality.yml'
+      - 'index.html'
+      - 'sw.js'
+      - 'manifest.webmanifest'
   pull_request:
     paths:
       - 'preview/**'
       - 'tests/**'
       - '.github/workflows/pfmp-quality.yml'
+      - 'index.html'
+      - 'sw.js'
+      - 'manifest.webmanifest'
   workflow_dispatch:
 permissions:
   contents: read
@@ -49,6 +55,9 @@ jobs:
       - name: Vérifier le chiffrement et l’intégrité des sauvegardes
         run: node tests/pfmp-crypto.test.cjs
 
+      - name: Vérifier la racine du site et le retrait du service worker hérité
+        run: node tests/pfmp-root.test.cjs
+
       - name: Vérifier les budgets de ressources initiales
         run: node tests/pfmp-assets.test.cjs
 
@@ -76,6 +85,10 @@ jobs:
           export NODE_PATH="$RUNNER_TEMP/pfmp-browser/node_modules"
           export PFMP_EVIDENCE_DIR="$RUNNER_TEMP/pfmp-evidence"
           node tests/pfmp-browser.test.cjs
+      - name: Vérifier hors connexion que l’ancien Cap Stage ne prend plus la main sur la démonstration
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/pfmp-browser/node_modules"
+          node tests/pfmp-browser-root.test.cjs
       - name: Conserver les preuves fictives après réussite
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:

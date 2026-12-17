@@ -1,5 +1,11 @@
-CAP STAGE — Version 0.5.1 (test)
+PFMP MANSART — racine du site
 
-GitHub Pages : Settings > Pages > Deploy from a branch > main > / (root).
-Ouvrir en HTTPS dans Safari. Après le premier chargement, tester le mode avion et l’installation sur l’écran d’accueil.
-Les données restent dans le navigateur, sans synchronisation ni chiffrement. Ne jamais déposer de fiches réelles, PDF ou JSON dans ce dépôt public. Valider l’usage avec l’établissement. Exporter une sauvegarde JSON avant les mises à jour. Signatures manuscrites non certifiées. Tester avec des données fictives.
+L'application de démonstration est dans le dossier preview/ (https://axelbernard1.github.io/PFMP-Mansart/preview/).
+La racine ne contient plus l'ancienne application Cap Stage 0.5.1 : elle redirige vers preview/.
+Le fichier sw.js ne met plus rien en cache ; il désinscrit l'ancien service worker de Cap Stage sur les appareils
+qui l'avaient installé et supprime son cache, sans recharger les pages ouvertes.
+
+Limite : les données que Cap Stage avait éventuellement enregistrées dans le navigateur (clé capstage.v1, non chiffrée)
+ne sont pas effacées automatiquement. Pour les supprimer : réglages du navigateur, données des sites, axelbernard1.github.io.
+
+Données fictives uniquement. Ne jamais déposer de fiches réelles, PDF ou JSON dans ce dépôt public.

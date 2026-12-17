@@ -1,12 +1,12 @@
 {
   "id": "./",
-  "name": "Cap Stage — Visite de stage",
-  "short_name": "Cap Stage",
-  "start_url": "./",
+  "name": "PFMP Mansart — démonstration",
+  "short_name": "PFMP Mansart",
+  "start_url": "./preview/",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#edf2f5",
-  "theme_color": "#142d46",
+  "background_color": "#f5f5f7",
+  "theme_color": "#f5f5f7",
   "lang": "fr",
   "icons": [
     {
