@@ -5,7 +5,7 @@ const {webcrypto}=require('node:crypto');
 const root=path.join(__dirname,'..','preview'),html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const active=html.match(/<script src="\.\/(v\d+-organisation\.js)"><\/script>/)?.[1];
 assert.ok(active);
-const source=fs.readFileSync(path.join(root,active),'utf8'),start=source.indexOf('function backupCrypto()'),end=source.indexOf('/* V0.7',start);
+const source=fs.readFileSync(path.join(root,active),'utf8'),start=source.indexOf('function backupCrypto()'),end=source.indexOf('\n(function organisationUI',start);
 assert.ok(start>=0&&end>start,'crypto module');
 const factory=vm.runInNewContext(source.slice(start,end)+';backupCrypto',{crypto:webcrypto,TextEncoder,TextDecoder,atob,btoa});
 const C=factory(),password='Fictif-test-1234',payload={format:'mansart-2',state:{student:'ÉLÈVE FICTIF 02',comment:'Observation fictive — été',completed:false}};
