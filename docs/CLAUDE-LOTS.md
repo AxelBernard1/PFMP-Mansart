@@ -36,7 +36,7 @@ Refus : appréciation, signatures et proposition à l'écran restent intactes.
 
 ```sh
 for f in tests/pfmp-*.test.cjs; do
-  case "$f" in tests/pfmp-browser.test.cjs|tests/pfmp-v036.test.cjs) continue;; esac
+  case "$f" in tests/pfmp-browser*.test.cjs|tests/pfmp-v036.test.cjs) continue;; esac
   node "$f" || exit 1
 done
 ```

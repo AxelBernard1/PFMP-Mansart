@@ -1,0 +1,38 @@
+/* Lot 0.60.3-claude.4 — cohérence du projet : nom de l'établissement, recette documentée, CI complète.
+   Contrôles de sources uniquement ; aucune exécution navigateur. */
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const repo=path.resolve(__dirname,'..'),read=f=>fs.readFileSync(path.join(repo,f),'utf8');
+let n=0;const ok=(v,m)=>{assert.ok(v,m);n++};
+const SCHOOL='Lycée François Mansart';
+const html=read('preview/index.html');
+const active=[...html.matchAll(/<script src="\.\/([^"]+)"><\/script>/g)].map(m=>m[1]);
+const sources=Object.fromEntries(active.map(f=>[f,read('preview/'+f)]));
+const all=html+Object.values(sources).join('\n');
+// 1. Un seul nom d'établissement dans l'application active.
+const referential=sources[active.find(f=>/-mansart\.js$/.test(f))];
+ok(referential.includes(`const MANSART_SCHOOL = '${SCHOOL}';`),'nom par défaut des réglages : '+SCHOOL);
+ok(html.includes(`<span class="home-title-school">${SCHOOL}</span>`),'titre de l’accueil : '+SCHOOL);
+ok(sources[active.find(f=>/-pdf\.js$/.test(f))].includes(`'${SCHOOL}'`),'repli du PDF : '+SCHOOL);
+ok(!/Lycée professionnel Mansart|LP Mansart/.test(all),'aucune autre variante dans les fichiers actifs');
+ok(read('index.html').includes(SCHOOL),'racine du site : '+SCHOOL);
+// 2. La recette documentée exclut les tests navigateur et le test historique 0.36.
+const claude=read('CLAUDE.md');
+ok(/case "\$f" in tests\/pfmp-browser\*\.test\.cjs\|tests\/pfmp-v036\.test\.cjs\) continue;; esac/.test(claude),'CLAUDE.md : commande de recette à jour');
+ok(read('docs/CLAUDE-LOTS.md').includes('tests/pfmp-browser*.test.cjs|tests/pfmp-v036.test.cjs'),'journal : même commande');
+// 3. Chaque test du dépôt (hors historique) est lancé par la CI, dans le bon job.
+const wf=read('.github/workflows/pfmp-quality.yml');
+const [quality,browser]=wf.split(/\n  browser:\n/);
+for(const f of fs.readdirSync(path.join(repo,'tests')).filter(f=>/^pfmp-.*\.test\.cjs$/.test(f)&&f!=='pfmp-v036.test.cjs')){
+ const isBrowser=/^pfmp-browser/.test(f);
+ ok((isBrowser?browser:quality).includes('node tests/'+f),'CI : '+f+' lancé dans le job '+(isBrowser?'navigateur':'qualité'));
+}
+// 4. Actions épinglées par empreinte, sans version visant Node.js 20.
+const uses=[...wf.matchAll(/uses: ([^\s@]+)@([0-9a-f]{40})/g)];
+ok(uses.length===(wf.match(/uses:/g)||[]).length,'toutes les actions sont épinglées par empreinte');
+ok(!wf.includes('11bd71901bbe5b1630ceea73d27597364c9af683'),'actions/checkout v4.2.2 (Node.js 20) retiré');
+ok(/actions\/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6\.1\.0/.test(wf),'actions/checkout v6.1.0');
+// 5. Les documents de recette ne présentent plus de version candidate obsolète.
+ok(!/Version candidate 0\.60\.2/.test(read('docs/RECETTE-IPHONE.md')),'RECETTE-IPHONE : version à jour');
+ok(!/da98409b408b743fba7b65da637a037ef69e3959 reste à confirmer/.test(read('docs/V060-CONSOLIDATION.md')),'V060-CONSOLIDATION : CI 0.60.3 consignée');
+console.log(n+' project coherence checks passed (sources, workflow and docs; no browser run).');

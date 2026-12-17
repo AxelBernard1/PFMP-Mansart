@@ -8,6 +8,8 @@ on:
       - 'index.html'
       - 'sw.js'
       - 'manifest.webmanifest'
+      - 'CLAUDE.md'
+      - 'docs/**'
   pull_request:
     paths:
       - 'preview/**'
@@ -16,6 +18,8 @@ on:
       - 'index.html'
       - 'sw.js'
       - 'manifest.webmanifest'
+      - 'CLAUDE.md'
+      - 'docs/**'
   workflow_dispatch:
 permissions:
   contents: read
@@ -25,7 +29,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Récupérer le code
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0 (Node.js 24)
         with:
           persist-credentials: false
       - name: Vérifier les modules actifs et les protections
@@ -61,6 +65,9 @@ jobs:
       - name: Vérifier la racine du site et le retrait du service worker hérité
         run: node tests/pfmp-root.test.cjs
 
+      - name: Vérifier la cohérence du projet (établissement, recette, CI)
+        run: node tests/pfmp-coherence.test.cjs
+
       - name: Vérifier les budgets de ressources initiales
         run: node tests/pfmp-assets.test.cjs
 
@@ -76,7 +83,7 @@ jobs:
       contents: read
     steps:
       - name: Récupérer le code
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0 (Node.js 24)
         with:
           persist-credentials: false
       - name: Installer Playwright (dépendance de test uniquement)

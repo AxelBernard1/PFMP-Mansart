@@ -41,13 +41,13 @@ Lire docs/CONFORMITE.md ; vérifier les textes officiels actuels avant toute aff
 ## Reproduire et vérifier
 Depuis la racine du clone, lancer : python3 -m http.server 8000 --bind 127.0.0.1
 Ouvrir http://127.0.0.1:8000/preview/ (WebCrypto nécessite un contexte sécurisé ; localhost est accepté). Ne pas utiliser file:// pour valider l'application.
-Utiliser Node.js récent. Exécuter tous les tests non navigateur avec :
+Utiliser Node.js récent. Exécuter tous les tests non navigateur avec (pfmp-v036.test.cjs est historique : il vérifie la version 0.36 et n'est pas lancé par la CI) :
     for f in tests/pfmp-*.test.cjs; do
-      [ "$f" = tests/pfmp-browser.test.cjs ] && continue
+      case "$f" in tests/pfmp-browser*.test.cjs|tests/pfmp-v036.test.cjs) continue;; esac
       node "$f" || exit 1
     done
-Reproduire le CI navigateur depuis le workflow : npm install de playwright@1.66.0 dans un dossier temporaire, installation WebKit, NODE_PATH vers node_modules, puis node tests/pfmp-browser.test.cjs. PFMP_EVIDENCE_DIR optionnel pour les captures et PDF fictifs. Aucun ajout de dépendance de production. Vérifier les budgets 40 Kio HTML / 300 Kio ressources initiales brutes. Tester 320x568, 390x844, 430x932 CSS px, sombre, grande lecture, rotation et absence de requêtes externes.
-Dernière preuve : https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/50164986820 : 342 contrôles et les trois parcours WebKit réussis (rotation simulée incluse), archive de recette visuelle 17167191841 (temporaire). Déploiement : https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/50165976066. Ce sont des tests sur WebKit Linux, pas sur un iPhone physique. Pas de gain de vitesse physique chiffré. Vérifier le commit et les logs avant de reprendre une affirmation.
+Reproduire le CI navigateur depuis le workflow : npm install de playwright@1.66.0 dans un dossier temporaire, installation WebKit, NODE_PATH vers node_modules, puis node tests/pfmp-browser.test.cjs et node tests/pfmp-browser-root.test.cjs (racine du site et service worker hérité ; PFMP_BROWSER=chromium possible localement, la preuve de référence reste WebKit en CI). PFMP_EVIDENCE_DIR optionnel pour les captures et PDF fictifs. Aucun ajout de dépendance de production. Vérifier les budgets 40 Kio HTML / 300 Kio ressources initiales brutes. Tester 320x568, 390x844, 430x932 CSS px, sombre, grande lecture, rotation et absence de requêtes externes.
+Preuve de la version publiée : https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/50164986820 : 342 contrôles et les trois parcours WebKit réussis (rotation simulée incluse), archive de recette visuelle 17167191841 (temporaire). Déploiement : https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/50165976066. Ce sont des tests sur WebKit Linux, pas sur un iPhone physique. Pas de gain de vitesse physique chiffré. Vérifier le commit et les logs avant de reprendre une affirmation. Preuves des versions de travail Claude : docs/CLAUDE-LOTS.md.
 Les fichiers fictifs de recette restent séparés du code et ne sont pas une preuve de conformité. Consigner les tests physiques dans RECETTE-IPHONE.md.
 
 ## Priorités de la seconde version

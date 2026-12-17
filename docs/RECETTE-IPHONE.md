@@ -1,6 +1,6 @@
 # Recette iPhone avant présentation à la direction
 
-Version candidate 0.60.2 — données fictives uniquement. Ce document est une procédure d'essai, pas une attestation de conformité ou un relevé de tests réalisés.
+Version publiée 0.60.3 (versions de travail 0.60.3-claude.N sur branches distinctes) — données fictives uniquement. Ce document est une procédure d'essai, pas une attestation de conformité ou un relevé de tests réalisés.
 
 ## Conditions
 - Ouvrir la version candidate approuvée directement dans Safari sur iPhone, jamais un dossier réel.
@@ -23,12 +23,15 @@ Version candidate 0.60.2 — données fictives uniquement. Ce document est une p
 | M10 | Retrouver la visite ; tenter une création même élève/date | Historique et avertissement de doublon corrects | Non testé |
 | M11 | Recharger la page ; contrôler la bibliothèque | Aucune fiche de session restante ; fichiers téléchargés à supprimer manuellement | Non testé |
 | M12 | Zoom, grande taille de lecture, VoiceOver | Libellés compréhensibles, navigation possible, pas de contenu indispensable inaccessible | Non testé |
-
 | M13 | Accueil en lecture agrandie et consultation des réglages | Compteurs lisibles, outils avancés repliés, aucun chevauchement | Non testé |
 | M14 | Relecture des trois états de finalisation | Action principale après l’avertissement, avant la liste des rubriques ; actions secondaires accessibles | Non testé |
+| M15 | Sur un iPhone ayant déjà ouvert l’ancienne racine Cap Stage : ouvrir la démonstration en ligne, puis en mode avion | En ligne : démonstration PFMP ; hors connexion : jamais l’ancienne application Cap Stage (0.60.3-claude.2) | Non testé |
+| M16 | Fiche signée : choisir « Autre classe » puis « Autre métier », puis saisir une valeur libre | Aucune alerte au choix « Autre » ; alerte d’effacement dès la saisie (0.60.3-claude.3) | Non testé |
 
 ## Gestion des anomalies
 Consigner l'ID, le résultat observé, les étapes de reproduction, le modèle et la version iOS, sans donnée réelle. Une perte de saisie, une erreur de signature, un défaut de confidentialité ou un parcours bloqué empêche la validation. Le contrôle automatique WebKit ne remplace ni Safari sur iPhone physique, ni un audit RGAA, ni l'accord du responsable du traitement.
 
 ## État des preuves automatiques
 V0.60.1 : [CI 50163546942](https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/50163546942), 342 contrôles et les trois parcours WebKit réussis (320×568, 390×844, 430×932). Archive 17165754444 : 21 captures et 6 PDF fictifs. La revue de la capture compacte a révélé un recouvrement de formulaire par la barre de création ; V0.60.2 retire ce positionnement fixe au défilement et ajoute un contrôle de géométrie et d’accessibilité de la date. Vérifier le dernier CI avant publication. Aucun résultat de recette physique n'est déclaré acquis.
+
+V0.60.3 : [CI 50164986820](https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/50164986820), 342 contrôles et trois parcours WebKit réussis, rotation simulée incluse. Les preuves des versions de travail Claude sont consignées dans docs/CLAUDE-LOTS.md. Aucun essai sur iPhone physique n'est consigné à ce jour : le tableau ci-dessus reste à remplir lors d'un essai réel.
