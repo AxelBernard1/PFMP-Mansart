@@ -40,6 +40,9 @@ jobs:
       - name: Vérifier les calculs de progression et les signatures
         run: node tests/pfmp-progress.test.cjs
 
+      - name: Vérifier la confirmation avant insertion d’une appréciation sur fiche signée
+        run: node tests/pfmp-signature-draft.test.cjs
+
       - name: Vérifier la navigation et les transitions
         run: node tests/pfmp-navigation.test.cjs
 
