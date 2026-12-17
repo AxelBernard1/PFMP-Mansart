@@ -48,10 +48,14 @@ async function run(browser,origin,width,height){
   await page.goto(origin+'/',{waitUntil:'load'});
   await assertVisible(q('homeNew'));await noHorizontalOverflow('home');
   await click('homeNew');await assertVisible(q('quickStart'));assert.ok(await q('quickSubmit').isDisabled());
+  await checkText('quickReadyStatus',/Choisissez une formation/);
+  assert.ok(await page.getByRole('dialog',{name:'Nouvelle fiche',exact:true}).isVisible());
+  assert.equal(await q('quickSubmit').getAttribute('aria-describedby'),'quickReadyStatus quickError');
   await click('quickClassConfig');await assertVisible(q('rosterClassChooser'));
   await page.getByLabel('1C-MAC',{exact:true}).check();
   await click('rosterApplyClasses');await assertVisible(q('quickStart'));
   assert.equal(await q('quickMine').getAttribute('aria-pressed'),'true');
+  await checkText('quickReadyStatus',/Choisissez un élève/);
   await q('quickSearchPanel').locator('summary').click();
   await q('quickSearch').fill('02 eleve');
   const results=q('quickSearchResults').locator('button');
@@ -59,6 +63,7 @@ async function run(browser,origin,width,height){
   await results.first().click();
   assert.match(await q('quickStudentPicker').inputValue(),/FICTIF 02/);
   await q('quickDate').fill('2026-12-17');
+  await checkText('quickReadyStatus',/La fiche peut être créée/);
   assert.ok(await q('quickSubmit').isEnabled());await click('quickSubmit');
   await assertVisible(q('visitView'));assert.equal(await q('modeOverview').getAttribute('aria-pressed'),'true');
   assert.equal(await page.locator('#sections > .section[open]').count(),0);
@@ -71,6 +76,9 @@ async function run(browser,origin,width,height){
   assert.equal(await identity.locator('[data-field="company"]').inputValue(),'Entreprise fictive Alpha');
   await click('reviewVisit');await assertVisible(q('reviewDialog'));
   await click('reviewSign');await assertVisible(page.locator('[data-sign="sigTutor"]'));
+  assert.ok(await page.getByRole('button',{name:'Signer : Tuteur / employeur',exact:true}).isVisible());
+  assert.ok(await page.getByRole('button',{name:'Signer : Enseignant référent',exact:true}).isVisible());
+  assert.ok(await page.getByRole('button',{name:'Signer : Élève',exact:true}).isVisible());
   await page.locator('[data-sign="sigTutor"]').click();await assertVisible(q('signatureDialog'));
   assert.ok(await q('signatureSave').isDisabled());
   const canvas=q('signatureCanvas');await canvas.scrollIntoViewIfNeeded();
@@ -79,6 +87,7 @@ async function run(browser,origin,width,height){
   await page.mouse.move(box.x+box.width*.5,box.y+box.height*.65,{steps:6});await page.mouse.up();
   assert.ok(await q('signatureSave').isEnabled());await click('signatureSave');
   await checkText('state-sigTutor',/^Signée$/);
+  assert.ok(await page.getByRole('button',{name:'Remplacer la signature : Tuteur / employeur',exact:true}).isVisible());
   // Interrupt a replacement: the committed signature must survive.
   const signatureBefore=await page.evaluate(()=>d.sigTutor);
   await page.locator('[data-sign="sigTutor"]').click();await assertVisible(q('signatureDialog'));
