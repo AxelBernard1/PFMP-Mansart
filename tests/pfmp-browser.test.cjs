@@ -62,6 +62,9 @@ async function run(browser,origin,width,height){
   async function confirmAction(action,accept){let observed=null;const handler=async dialog=>{observed={type:dialog.type(),message:dialog.message()};if(accept)await dialog.accept();else await dialog.dismiss()};page.once('dialog',handler);try{await action()}finally{page.off('dialog',handler)}assert.equal(observed?.type,'confirm','confirmation présentée');assert.match(observed.message,/effacera les signatures/,'avertissement explicite')}
   await page.goto(origin+'/',{waitUntil:'load'});
   await assertVisible(q('homeNew'));await noHorizontalOverflow('home');await checkHomeTitle('home');
+  assert.equal(await q('homeView').locator('.privacy-notice').count(),0,'no home banner');
+  assert.match(await q('homeView').locator('.home-demo-note').textContent(),/Données fictives uniquement/);
+  assert.ok(await q('homeView').locator('.home-demo-note').isVisible(),'plain session note retained');
   const startup=await page.evaluate(()=>{
    const sheets=[...document.styleSheets].map(s=>({url:new URL(s.href).pathname,rules:s.cssRules.length}));
    const nav=performance.getEntriesByType('navigation')[0];
@@ -69,7 +72,7 @@ async function run(browser,origin,width,height){
    return {sheets,assets:assets.length,domReady:Math.round(nav.domContentLoadedEventEnd),load:Math.round(nav.loadEventEnd),rawResources:assets.reduce((sum,e)=>sum+e.decodedBodySize,0)};
   });
   assert.equal(startup.sheets.length,2,'two loaded stylesheets');
-  assert.match(startup.sheets[0].url,/v049-base\.css$/);assert.match(startup.sheets[1].url,/v0501-design\.css$/);
+  assert.match(startup.sheets[0].url,/v049-base\.css$/);assert.match(startup.sheets[1].url,/v0502-design\.css$/);
   assert.ok(startup.sheets.every(s=>s.rules>0),'styles parsed');
   console.log('MEASURE WebKit '+width+'×'+height+' local cold load '+JSON.stringify(startup));
   await checkText('homeAllNumber',/^0$/);await checkText('homePendingNumber',/^0$/);await checkText('homeDoneNumber',/^0$/);
@@ -83,7 +86,7 @@ async function run(browser,origin,width,height){
   await page.setViewportSize({width:1024,height:768});await checkHomeTitle('wide screen');await noHorizontalOverflow('wide screen');
   await page.setViewportSize({width,height});await checkHomeTitle('restored mobile');
   await click('homeAllVisits');await assertVisible(q('records'));await checkText('recordResultCount',/^0 fiches$/);
-  await assertVisible(q('recordCreate'));await click('recordCreate');await assertVisible(q('quickStart'));await click('quickClose');
+  await assertVisible(q('recordCreate'));await click('recordCreate');await assertVisible(q('quickStart'));assert.ok(await q('quickForm').getByText('Données fictives uniquement. N’utilisez aucun dossier réel.',{exact:true}).isVisible());await click('quickClose');
   await click('homeNew');await assertVisible(q('quickStart'));assert.ok(await q('quickSubmit').isDisabled());
   await checkText('quickReadyStatus',/Choisissez une formation|Renseignez la classe|Choisissez un élève/);
   assert.ok(await page.getByRole('dialog',{name:'Nouvelle fiche',exact:true}).isVisible());
