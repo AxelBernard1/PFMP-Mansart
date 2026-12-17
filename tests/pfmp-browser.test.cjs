@@ -51,6 +51,19 @@ async function run(browser,origin,width,height){
    const layout=await q(id).evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth}));
    assert.ok(layout.scroll<=layout.width+2,id+' horizontal overflow '+JSON.stringify(layout));
   }
+  async function checkDialogHeader(id){
+   await assertVisible(q(id));
+   const layout=await q(id).locator('.dialoghead').evaluate(el=>{
+    const title=el.querySelector('h2'),button=el.querySelector('button'),r=title.getBoundingClientRect(),b=button.getBoundingClientRect(),p=el.getBoundingClientRect();
+    const icon=button.querySelector('svg');
+    return {display:getComputedStyle(el).display,titleRight:r.right,titleLeft:r.left,buttonLeft:b.left,buttonRight:b.right,buttonWidth:b.width,buttonHeight:b.height,parentLeft:p.left,parentRight:p.right,icon:!!icon,hiddenIcon:icon?.getAttribute('aria-hidden'),name:button.getAttribute('aria-label')};
+   });
+   assert.equal(layout.display,'grid',id+' consistent header');
+   assert.ok(layout.titleRight<=layout.buttonLeft+1&&layout.titleLeft>=layout.parentLeft-1&&layout.buttonRight<=layout.parentRight+1,id+' title and action do not overlap');
+   assert.ok(layout.buttonWidth>=44&&layout.buttonHeight>=44,id+' close touch target');
+   assert.ok(layout.icon&&layout.hiddenIcon==='true'&&layout.name,id+' accessible close icon');
+   await checkPanelWidth(id);
+  }
   async function checkQuickGroups(){
    const layout=await q('quickForm').evaluate(form=>{
     const groups=[...form.querySelectorAll('.quick-group')];
@@ -61,14 +74,14 @@ async function run(browser,origin,width,height){
    assert.ok(layout.student&&layout.date,'fields grouped without changing native controls');
    const [identity,visit]=layout.rects;
    assert.ok(identity.bottom<=visit.top+1&&Math.abs(identity.left-visit.left)<=1,'quick groups stacked and aligned');
-   await checkPanelWidth('quickStart');
+   await checkPanelWidth('quickStart');await checkDialogHeader('quickStart');
   }
   async function checkReviewPhase(title,primary){
    await assertVisible(q('reviewDialog'));await checkText('reviewPhaseTitle',new RegExp('^'+title+'$'));
    assert.deepEqual(await q('reviewPrimary').locator('button:visible').evaluateAll(nodes=>nodes.map(b=>b.id)),[primary],'one primary action');
    assert.equal(await q('reviewOther').evaluate(e=>e.open),false,'secondary actions collapsed');
    assert.equal(await q('reviewDialog').locator('button.primary:visible').count(),1,'one prominent action');
-   await checkPanelWidth('reviewDialog');
+   await checkPanelWidth('reviewDialog');await checkDialogHeader('reviewDialog');
   }
   async function reviewSecondaryAction(id){
    if(!(await q(id).isVisible()))await q('reviewOther').locator('summary').click();
@@ -99,20 +112,20 @@ async function run(browser,origin,width,height){
    return {sheets,assets:assets.length,domReady:Math.round(nav.domContentLoadedEventEnd),load:Math.round(nav.loadEventEnd),rawResources:assets.reduce((sum,e)=>sum+e.decodedBodySize,0)};
   });
   assert.equal(startup.sheets.length,2,'two loaded stylesheets');
-  assert.match(startup.sheets[0].url,/v049-base\.css$/);assert.match(startup.sheets[1].url,/v057-design\.css$/);
+  assert.match(startup.sheets[0].url,/v049-base\.css$/);assert.match(startup.sheets[1].url,/v059-design\.css$/);
   assert.ok(startup.sheets.every(s=>s.rules>0),'styles parsed');
   console.log('MEASURE WebKit '+width+'×'+height+' local cold load '+JSON.stringify(startup));
   await checkText('homeAllNumber',/^0$/);await checkText('homePendingNumber',/^0$/);await checkText('homeDoneNumber',/^0$/);
   for(const id of ['homeNew','homeAllVisits','homePendingVisits','homeDoneVisits']){
    const rect=await q(id).boundingBox();assert.ok(rect&&rect.height>=44&&rect.width>=44,id+' touch target');
   }
-  await click('theme');await page.locator('[data-appearance="dark"]').click();await page.locator('[data-reading="large"]').click();await click('closeAppearance');
+  await click('theme');await checkDialogHeader('appearanceDialog');await page.locator('[data-appearance="dark"]').click();await page.locator('[data-reading="large"]').click();await checkDialogHeader('appearanceDialog');await click('closeAppearance');
   assert.ok(await page.locator('body').evaluate(e=>e.classList.contains('dark')&&e.classList.contains('reading-large')));
   await noHorizontalOverflow('home dark and large text');await checkHomeTitle('home dark and large text');
   await click('theme');await page.locator('[data-appearance="light"]').click();await page.locator('[data-reading="normal"]').click();await click('closeAppearance');
   await page.setViewportSize({width:1024,height:768});await checkHomeTitle('wide screen');await noHorizontalOverflow('wide screen');
   await page.setViewportSize({width,height});await checkHomeTitle('restored mobile');
-  await click('homeAllVisits');await assertVisible(q('records'));await checkText('recordResultCount',/^0 fiches$/);await checkPanelWidth('records');
+  await click('homeAllVisits');await assertVisible(q('records'));await checkText('recordResultCount',/^0 fiches$/);await checkDialogHeader('records');
   await assertVisible(q('recordCreate'));await click('recordCreate');await assertVisible(q('quickStart'));assert.ok(await q('quickForm').getByText('Données fictives uniquement. N’utilisez aucun dossier réel.',{exact:true}).isVisible());await click('quickClose');
   await click('homeNew');await assertVisible(q('quickStart'));assert.ok(await q('quickSubmit').isDisabled());
   await checkQuickGroups();
@@ -201,7 +214,7 @@ async function run(browser,origin,width,height){
   await click('theme');await page.locator('[data-reading="large"]').click();await click('closeAppearance');
   const large=await checkRatingLayout(true);assert.ok(large.every(r=>parseFloat(r.font)>=18),'large reading mode maintained when selected');
   await click('theme');await page.locator('[data-reading="normal"]').click();await click('closeAppearance');
-  await click('openGuideOptions');await click('guideOverview');await assertVisible(q('visitDashboard'));
+  await click('openGuideOptions');await checkDialogHeader('guideOptions');await click('guideOverview');await assertVisible(q('visitDashboard'));
   assert.equal(await page.evaluate(k=>d[k],ratingInfo.k),'Non observé','choice retained when changing modes');
   console.log('PASS '+width+'×'+height+' : réponses, indicateurs, progression et lecture agrandie');
   await click('reviewVisit');await assertVisible(q('reviewDialog'));
@@ -252,7 +265,7 @@ async function run(browser,origin,width,height){
   assert.equal(await page.locator('#sigTutor').evaluate(e=>e.parentElement.hidden),true,'invalidated preview hidden');
   assert.equal(await page.locator('[data-clear="sigTutor"]').evaluate(e=>e.hidden),true,'invalidated clear action hidden');
   console.log('PASS '+width+'×'+height+' : signature, refus et acceptation de la modification');
-  await click('reviewVisit');await assertVisible(q('reviewDialog'));await reviewSecondaryAction('reviewPDF');await assertVisible(q('finishDialog'));await assertVisible(q('finishDownload'));
+  await click('reviewVisit');await assertVisible(q('reviewDialog'));await reviewSecondaryAction('reviewPDF');await checkDialogHeader('finishDialog');await assertVisible(q('finishDownload'));
   await checkText('finishState',/PDF prêt/);
   const pdfLinks=await q('finishLinks').locator('a').evaluateAll(nodes=>nodes.map(e=>e.id));
   assert.deepEqual(pdfLinks,['finishDownload','finishOpen'],'download is first action');
@@ -271,7 +284,7 @@ async function run(browser,origin,width,height){
   assert.ok(await page.locator('html').evaluate(e=>e.classList.contains('privacy-paused')));
   await click('privacyResume');await q('privacyDialog').waitFor({state:'hidden'});
   await click('backHome');
-  await click('openHomeMore');await assertVisible(q('homeMoreDialog'));
+  await click('openHomeMore');await checkDialogHeader('homeMoreDialog');
   assert.ok(await q('moreSettings').isVisible(),'preferences visible');
   assert.equal(await q('homeAdvancedTools').evaluate(e=>e.open),false,'advanced tools initially collapsed');
   for(const id of ['openPlanning','openGrid','openFullBackup'])assert.ok(!(await q(id).isVisible()),id+' not shown in first level');
