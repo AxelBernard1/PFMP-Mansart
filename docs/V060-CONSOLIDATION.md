@@ -4,7 +4,7 @@
 Version cumulative V0.52–0.59 : réglages simplifiés, commandes de visite réduites, finalisation contextuelle, cartes de signature compactes, évaluations lisibles, progression guidée distincte de la complétude, bibliothèque réactive, en-têtes harmonisés. La priorité est Safari sur iPhone.
 
 ## Consolidation V0.60
-Les deux feuilles locales sont compactées (commentaires autonomes, lignes vides et indentation) : 113 113 → 108 995 octets bruts, soit 4 118 octets de moins. Les versions lisibles précédentes sont conservées dans le dépôt. La recette compare les listes de règles CSSOM sérialisées, dans leur ordre, avec celles de la V0.59 sur trois tailles. Aucun gain de temps physique n'est revendiqué.
+Les deux feuilles locales sont compactées (commentaires autonomes, lignes vides et indentation) : 113 113 → 109 892 octets bruts, soit 3 221 octets de moins. Les versions lisibles précédentes sont conservées dans le dépôt. Le premier essai de compactage a été rejeté par le contrôle CSSOM (13 règles de moins) et corrigé en limitant la suppression aux commentaires autonomes. La recette compare les listes de règles CSSOM sérialisées, dans leur ordre, avec celles de la V0.59 sur trois tailles. Aucun gain de temps physique n'est revendiqué.
 Le contrôle qualité conserve le budget de 40 Kio pour le HTML et 300 Kio pour les ressources initiales, sans dépendance de production supplémentaire.
 
 ## Preuves de recette
