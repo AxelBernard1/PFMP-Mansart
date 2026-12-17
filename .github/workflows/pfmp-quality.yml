@@ -46,6 +46,9 @@ jobs:
       - name: Vérifier le chiffrement et l’intégrité des sauvegardes
         run: node tests/pfmp-crypto.test.cjs
 
+      - name: Vérifier les budgets de ressources initiales
+        run: node tests/pfmp-assets.test.cjs
+
   browser:
     name: Parcours WebKit — iPhone simulé
     needs: quality
