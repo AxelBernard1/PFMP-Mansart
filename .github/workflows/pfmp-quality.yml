@@ -36,3 +36,6 @@ jobs:
 
       - name: Vérifier la saisie et la géométrie iPhone
         run: node tests/pfmp-iphone.test.cjs
+
+      - name: Vérifier les calculs de progression et les signatures
+        run: node tests/pfmp-progress.test.cjs
