@@ -54,9 +54,19 @@ async function run(browser,origin,width,height){
    return {sheets,assets:assets.length,domReady:Math.round(nav.domContentLoadedEventEnd),load:Math.round(nav.loadEventEnd),rawResources:assets.reduce((sum,e)=>sum+e.decodedBodySize,0)};
   });
   assert.equal(startup.sheets.length,2,'two loaded stylesheets');
-  assert.match(startup.sheets[0].url,/v049-base\.css$/);assert.match(startup.sheets[1].url,/v040-design\.css$/);
+  assert.match(startup.sheets[0].url,/v049-base\.css$/);assert.match(startup.sheets[1].url,/v050-design\.css$/);
   assert.ok(startup.sheets.every(s=>s.rules>0),'styles parsed');
   console.log('MEASURE WebKit '+width+'×'+height+' local cold load '+JSON.stringify(startup));
+  await checkText('homeAllNumber',/^0$/);await checkText('homePendingNumber',/^0$/);await checkText('homeDoneNumber',/^0$/);
+  for(const id of ['homeNew','homeAllVisits','homePendingVisits','homeDoneVisits']){
+   const rect=await q(id).boundingBox();assert.ok(rect&&rect.height>=44&&rect.width>=44,id+' touch target');
+  }
+  await click('theme');await page.locator('[data-appearance="dark"]').click();await page.locator('[data-reading="large"]').click();await click('closeAppearance');
+  assert.ok(await page.locator('body').evaluate(e=>e.classList.contains('dark')&&e.classList.contains('reading-large')));
+  await noHorizontalOverflow('home dark and large text');
+  await click('theme');await page.locator('[data-appearance="light"]').click();await page.locator('[data-reading="normal"]').click();await click('closeAppearance');
+  await click('homeAllVisits');await assertVisible(q('records'));await checkText('recordResultCount',/^0 fiches$/);
+  await assertVisible(q('recordCreate'));await click('recordCreate');await assertVisible(q('quickStart'));await click('quickClose');
   await click('homeNew');await assertVisible(q('quickStart'));assert.ok(await q('quickSubmit').isDisabled());
   await checkText('quickReadyStatus',/Choisissez une formation|Renseignez la classe|Choisissez un élève/);
   assert.ok(await page.getByRole('dialog',{name:'Nouvelle fiche',exact:true}).isVisible());
@@ -79,7 +89,9 @@ async function run(browser,origin,width,height){
   assert.equal(await page.locator('#sections > .section[open]').count(),0);
   await checkText('studentTitle',/FICTIF 02/);await noHorizontalOverflow('visit');
   const identity=page.locator('#sections > .section[data-index="0"]');
-  await identity.locator('summary').click();
+  await assertVisible(q('visitDashboard'));await checkText('visitDashboardTitle',/^À compléter$/);await checkText('visitNextTitle',/^Identification$/);
+  assert.equal(await q('visitDashboardPercent').textContent(),await q('progressText').textContent());
+  await click('visitDashboardNext');assert.ok(await identity.evaluate(e=>e.open),'next rubric opens without switching mode');
   await identity.locator('[data-field="company"]').fill('Entreprise fictive Alpha');
   const statusMutations=await page.evaluate(()=>{
    const elements=['status','storageMessage'].map(id=>document.getElementById(id));
@@ -89,8 +101,8 @@ async function run(browser,origin,width,height){
    const n=observer.takeRecords().length;observer.disconnect();return n;
   });
   assert.equal(statusMutations,0,'unchanged status not reannounced');
-  await click('modeGuide');await assertVisible(q('guideTitle'));
-  await click('modeOverview');assert.equal(await q('modeOverview').getAttribute('aria-pressed'),'true');
+  await click('visitDashboardGuide');await assertVisible(q('guideTitle'));assert.ok(!(await q('visitDashboard').isVisible()),'dashboard hidden in guide');
+  await click('modeOverview');assert.equal(await q('modeOverview').getAttribute('aria-pressed'),'true');await assertVisible(q('visitDashboard'));
   assert.equal(await identity.locator('[data-field="company"]').inputValue(),'Entreprise fictive Alpha');
   await click('reviewVisit');await assertVisible(q('reviewDialog'));
   await click('reviewSign');await assertVisible(page.locator('[data-sign="sigTutor"]'));
@@ -170,7 +182,13 @@ async function run(browser,origin,width,height){
   assert.equal(await q('exportPasswordConfirm').inputValue(),'','password confirmation cleared after export');
   await click('closeFullBackup');
   console.log('PASS '+width+'×'+height+' : interruptions et export chiffré vérifié');
-  await click('homeRecords');await assertVisible(q('records'));
+  await checkText('homeAllNumber',/^1$/);await checkText('homePendingNumber',/^1$/);await checkText('homeDoneNumber',/^0$/);
+  await click('homeDoneVisits');await assertVisible(q('records'));await checkText('recordResultCount',/^0 fiches$/);
+  assert.equal(await page.locator('[data-record-status="complete"]').getAttribute('aria-pressed'),'true');
+  await click('closeRecords');await click('homePendingVisits');await checkText('recordResultCount',/^1 fiche$/);
+  assert.equal(await page.locator('[data-record-status="pending"]').getAttribute('aria-pressed'),'true');
+  assert.equal(await page.locator('[data-record-scope="all"]').getAttribute('aria-pressed'),'true');
+  await click('closeRecords');await click('homeRecords');await assertVisible(q('records'));
   await q('recordSearch').fill('beta fictif 02');await checkText('recordResultCount',/^1 fiche$/);
   await q('recordList').locator('[data-open]').click();await assertVisible(q('visitView'));
   await checkText('studentTitle',/FICTIF 02/);
@@ -229,6 +247,16 @@ async function run(browser,origin,width,height){
   assert.equal(await q('quickError').textContent(),'','old error cleared on correction');
   await q('quickDate').fill('2026-12-17');await checkText('quickHistoryCount',/existe déjà/);
   await click('quickPrevious');await assertVisible(q('visitView'));
+  // Complete synthetic content via the same rendering path; no real signature created.
+  await page.evaluate(()=>{for(const section of cfg.slice(0,-1)){for(const [k,,type,required] of section.fields||[])if(required&&!done(k))d[k]=type==='date'?'2026-12-17':'Texte fictif';for(const [k] of section.ratings||[])d[k]='Non observé';for(const [k,,opts,multi,required] of section.groups||[])if(required)d[k]=multi?[opts[0]]:opts[0]}for(const [k] of sigs)delete d[k];render();persist();setMode('overview')});
+  await checkText('visitDashboardTitle',/^Prête à signer$/);await click('visitDashboardNext');await assertVisible(q('reviewDialog'));
+  await click('closeReview');
+  // Exercise the ready-state calculation with previously generated synthetic signature image.
+  await page.evaluate(image=>{for(const [k] of sigs)d[k]=image;render();persist()},signatureBefore);
+  await checkText('visitDashboardTitle',/^Prête à relire$/);await checkText('visitDashboardPercent',/^100 %$/);
+  await click('backHome');await checkText('homeDoneNumber',/^1$/);await checkText('homePendingNumber',/^0$/);
+  await click('homeDoneVisits');await checkText('recordResultCount',/^1 fiche$/);await click('closeRecords');
+  console.log('PASS '+width+'×'+height+' : nouvel accueil, filtres directs, étapes de finalisation et thèmes');
   await page.reload({waitUntil:'load'});await assertVisible(q('homeNew'));
   await click('homeRecords');await assertVisible(q('records'));await checkText('recordResultCount',/^0 fiches$/);
   assert.deepEqual(await page.evaluate(()=>[localStorage.length,sessionStorage.length]),[0,0],'no persistent browser storage');
