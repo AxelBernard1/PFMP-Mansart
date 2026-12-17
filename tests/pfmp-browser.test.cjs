@@ -1,0 +1,235 @@
+/* Browser smoke tests, synthetic data only. WebKit on CI is not physical iOS. */
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs/promises');
+const path=require('node:path');
+const http=require('node:http');
+const {webkit,devices}=require('playwright');
+const root=path.resolve(__dirname,'..','preview');
+const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.ico':'image/x-icon'};
+const server=http.createServer(async(req,res)=>{
+ try{
+  const pathname=new URL(req.url,'http://127.0.0.1').pathname;
+  const file=path.resolve(root,'.'+(pathname==='/'?'/index.html':decodeURIComponent(pathname)));
+  if(!file.startsWith(root+path.sep)||req.method!=='GET'){res.writeHead(403);res.end();return}
+  const data=await fs.readFile(file);res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream','Cache-Control':'no-store'});res.end(data);
+ }catch{res.writeHead(404);res.end()}
+});
+const assertVisible=async locator=>{await locator.waitFor({state:'visible'});assert.ok(await locator.isVisible())};
+async function run(browser,origin,width,height){
+ const context=await browser.newContext({...devices['iPhone 13'],viewport:{width,height},screen:{width,height},acceptDownloads:true,reducedMotion:'reduce'});
+ try{
+  const external=[],errors=[];
+  await context.route('**/*',route=>{
+   const url=route.request().url();
+   if(url.startsWith(origin+'/')||url.startsWith('data:')||url.startsWith('blob:'))return route.continue();
+   external.push(url);return route.abort();
+  });
+  const page=await context.newPage();page.setDefaultTimeout(12000);
+  page.on('pageerror',error=>errors.push(String(error)));
+  const q=id=>page.locator('#'+id),click=id=>q(id).click();
+  async function noHorizontalOverflow(stage){
+   const sizes=await page.evaluate(()=>({view:document.documentElement.clientWidth,content:document.documentElement.scrollWidth}));
+   assert.ok(sizes.content<=sizes.view+2,stage+' horizontal overflow '+JSON.stringify(sizes));
+  }
+  async function interruptAndResume(sensitiveId){
+   await assertVisible(q(sensitiveId));
+   // Simulated lifecycle event; real app switching is covered by physical acceptance tests.
+   await page.evaluate(()=>window.dispatchEvent(new Event('pagehide')));
+   await assertVisible(q('privacyDialog'));
+   assert.ok(await page.locator('html').evaluate(e=>e.classList.contains('privacy-paused')),'mask active');
+   assert.equal(await q(sensitiveId).evaluate(e=>e.open),false,'sensitive window closed');
+   assert.equal(await q('visitView').evaluate(e=>getComputedStyle(e).visibility),'hidden','underlying form masked');
+   await click('privacyResume');await q('privacyDialog').waitFor({state:'hidden'});
+   assert.ok(!(await page.locator('html').evaluate(e=>e.classList.contains('privacy-paused'))),'mask removed on explicit resume');
+  }
+  async function checkText(id,re){try{await page.waitForFunction(({id,source})=>new RegExp(source).test(document.getElementById(id).textContent),{id,source:re.source})}catch(err){throw Error('État inattendu '+id+' : '+JSON.stringify(await q(id).textContent())+' ; attendu '+re.source+' ; erreurs JS '+JSON.stringify(errors),{cause:err})}}
+  async function confirmAction(action,accept){let observed=null;const handler=async dialog=>{observed={type:dialog.type(),message:dialog.message()};if(accept)await dialog.accept();else await dialog.dismiss()};page.once('dialog',handler);try{await action()}finally{page.off('dialog',handler)}assert.equal(observed?.type,'confirm','confirmation présentée');assert.match(observed.message,/effacera les signatures/,'avertissement explicite')}
+  await page.goto(origin+'/',{waitUntil:'load'});
+  await assertVisible(q('homeNew'));await noHorizontalOverflow('home');
+  await click('homeNew');await assertVisible(q('quickStart'));assert.ok(await q('quickSubmit').isDisabled());
+  await checkText('quickReadyStatus',/Choisissez une formation|Renseignez la classe|Choisissez un élève/);
+  assert.ok(await page.getByRole('dialog',{name:'Nouvelle fiche',exact:true}).isVisible());
+  assert.equal(await q('quickSubmit').getAttribute('aria-describedby'),'quickReadyStatus quickError');
+  await click('quickClassConfig');await assertVisible(q('rosterClassChooser'));
+  await page.getByLabel('1C-MAC',{exact:true}).check();
+  await click('rosterApplyClasses');await assertVisible(q('quickStart'));
+  assert.equal(await q('quickMine').getAttribute('aria-pressed'),'true');
+  await checkText('quickReadyStatus',/Choisissez un élève/);
+  await q('quickSearchPanel').locator('summary').click();
+  await q('quickSearch').fill('02 eleve');
+  const results=q('quickSearchResults').locator('button');
+  await assertVisible(results.first());assert.equal(await results.count(),1);
+  await results.first().click();
+  assert.match(await q('quickStudentPicker').inputValue(),/FICTIF 02/);
+  await q('quickDate').fill('2026-12-17');
+  await checkText('quickReadyStatus',/La fiche peut être créée/);
+  assert.ok(await q('quickSubmit').isEnabled());await click('quickSubmit');
+  await assertVisible(q('visitView'));assert.equal(await q('modeOverview').getAttribute('aria-pressed'),'true');
+  assert.equal(await page.locator('#sections > .section[open]').count(),0);
+  await checkText('studentTitle',/FICTIF 02/);await noHorizontalOverflow('visit');
+  const identity=page.locator('#sections > .section[data-index="0"]');
+  await identity.locator('summary').click();
+  await identity.locator('[data-field="company"]').fill('Entreprise fictive Alpha');
+  const statusMutations=await page.evaluate(()=>{
+   const elements=['status','storageMessage'].map(id=>document.getElementById(id));
+   const observer=new MutationObserver(()=>{});
+   for(const el of elements)observer.observe(el,{childList:true,characterData:true,subtree:true});
+   showStorageState();showStorageState();
+   const n=observer.takeRecords().length;observer.disconnect();return n;
+  });
+  assert.equal(statusMutations,0,'unchanged status not reannounced');
+  await click('modeGuide');await assertVisible(q('guideTitle'));
+  await click('modeOverview');assert.equal(await q('modeOverview').getAttribute('aria-pressed'),'true');
+  assert.equal(await identity.locator('[data-field="company"]').inputValue(),'Entreprise fictive Alpha');
+  await click('reviewVisit');await assertVisible(q('reviewDialog'));
+  await click('reviewSign');await assertVisible(page.locator('[data-sign="sigTutor"]'));
+  assert.ok(await page.getByRole('button',{name:'Signer : Tuteur / employeur',exact:true}).isVisible());
+  assert.ok(await page.getByRole('button',{name:'Signer : Enseignant référent',exact:true}).isVisible());
+  assert.ok(await page.getByRole('button',{name:'Signer : Élève',exact:true}).isVisible());
+  await page.locator('[data-sign="sigTutor"]').click();await assertVisible(q('signatureDialog'));
+  assert.ok(await q('signatureSave').isDisabled());
+  const canvas=q('signatureCanvas');await canvas.scrollIntoViewIfNeeded();
+  const box=await canvas.boundingBox();assert.ok(box&&box.width>100&&box.height>50,'signature canvas');
+  await page.mouse.move(box.x+box.width*.2,box.y+box.height*.4);await page.mouse.down();
+  await page.mouse.move(box.x+box.width*.5,box.y+box.height*.65,{steps:6});await page.mouse.up();
+  assert.ok(await q('signatureSave').isEnabled());await click('signatureSave');
+  await checkText('state-sigTutor',/^Signée$/);
+  assert.ok(await page.getByRole('button',{name:'Remplacer la signature : Tuteur / employeur',exact:true}).isVisible());
+  // Interrupt a replacement: the committed signature must survive.
+  const signatureBefore=await page.evaluate(()=>d.sigTutor);
+  await page.locator('[data-sign="sigTutor"]').click();await assertVisible(q('signatureDialog'));
+  const replacement=await canvas.boundingBox();assert.ok(replacement,'replacement canvas');
+  await page.mouse.move(replacement.x+replacement.width*.2,replacement.y+replacement.height*.4);await page.mouse.down();
+  await page.mouse.move(replacement.x+replacement.width*.7,replacement.y+replacement.height*.6,{steps:5});await page.mouse.up();
+  assert.ok(await q('signatureSave').isEnabled());
+  await interruptAndResume('signatureDialog');
+  assert.equal(await page.evaluate(()=>d.sigTutor),signatureBefore,'previous validated signature preserved');
+  assert.ok(!(await page.locator('html').evaluate(e=>e.classList.contains('signature-locked'))),'signature scroll lock released');
+  await page.locator('[data-sign="sigTutor"]').click();await assertVisible(q('signatureDialog'));
+  assert.ok(await q('signatureSave').isDisabled(),'interrupted replacement stroke discarded');
+  await click('signatureCancel');
+  await checkText('state-sigTutor',/^Signée$/);
+  if(!await identity.getAttribute('open')&&!(await identity.evaluate(e=>e.open)))await identity.locator('summary').click();
+  const company=identity.locator('[data-field="company"]');
+  await confirmAction(()=>company.fill('Entreprise fictive Refus'),false);
+  assert.equal(await company.inputValue(),'Entreprise fictive Alpha','refusal preserves field');
+  await checkText('state-sigTutor',/^Signée$/);
+  await confirmAction(()=>company.fill('Entreprise fictive Beta'),true);
+  assert.equal(await company.inputValue(),'Entreprise fictive Beta','accepted change retained');
+  await checkText('state-sigTutor',/^Non signée$/);
+  console.log('PASS '+width+'×'+height+' : signature, refus et acceptation de la modification');
+  await click('pdf');await assertVisible(q('finishDialog'));await assertVisible(q('finishDownload'));
+  await checkText('finishState',/PDF prêt/);
+  const downloaded=page.waitForEvent('download');await click('finishDownload');const download=await downloaded;
+  assert.match(download.suggestedFilename(),/^visite-stage-demo-.*\.pdf$/);
+  const file=await download.path();const bytes=await fs.readFile(file);
+  assert.equal(bytes.subarray(0,8).toString(),'%PDF-1.4');
+  assert.ok(bytes.includes(Buffer.from('DÉMONSTRATION','latin1').toString('hex')),'demo warning');
+  await interruptAndResume('finishDialog');
+  assert.equal(await q('finishDownload').getAttribute('href'),null,'PDF download link removed');
+  assert.equal(await q('finishOpen').getAttribute('href'),null,'PDF opening link removed');
+  assert.equal(await q('finishPreviewContent').locator('h3').count(),0,'PDF preview cleared');
+  await click('pdf');await assertVisible(q('finishDownload'));await click('finishClose');
+  await click('concealVisit');await assertVisible(q('privacyDialog'));
+  assert.ok(await page.locator('html').evaluate(e=>e.classList.contains('privacy-paused')));
+  await click('privacyResume');await q('privacyDialog').waitFor({state:'hidden'});
+  await click('backHome');
+  await click('openHomeMore');await click('openFullBackup');await assertVisible(q('fullBackupDialog'));
+  await q('exportPassword').fill('Fictif-test-1234');await q('exportPasswordConfirm').fill('Fictif-test-1234');
+  await interruptAndResume('fullBackupDialog');
+  assert.equal(await q('exportPassword').inputValue(),'','password cleared');
+  assert.equal(await q('exportPasswordConfirm').inputValue(),'','confirmation cleared');
+  await click('openHomeMore');await click('openFullBackup');
+  assert.equal(await q('exportPassword').inputValue(),'','no password reused');
+  const password='Fictif-test-1234';
+  await q('exportPassword').fill(password);await q('exportPasswordConfirm').fill('Different-test-1234');
+  await click('fullExport');await checkText('fullBackupStatus',/ne correspondent pas/);
+  assert.equal(await q('exportPassword').inputValue(),'','password cleared after rejection');
+  await q('exportPassword').fill(password);await q('exportPasswordConfirm').fill(password);
+  const backupEvent=page.waitForEvent('download');await click('fullExport');const backup=await backupEvent;
+  assert.match(backup.suggestedFilename(),/^pfmp-demo-protege-.*\.json$/);
+  const envelope=JSON.parse(await fs.readFile(await backup.path(),'utf8'));
+  assert.equal(envelope.cipher,'AES-256-GCM');assert.equal(envelope.iterations,600000);
+  assert.ok(!JSON.stringify(envelope).includes('Entreprise fictive Beta'),'no plaintext in backup');
+  const roundTrip=await page.evaluate(async({envelope,password})=>{
+   const decoded=await backupCrypto().decrypt(envelope,password);
+   return {format:decoded.format,company:decoded.state.records[decoded.state.active].data.company};
+  },{envelope,password});
+  assert.deepEqual(roundTrip,{format:'mansart-2',company:'Entreprise fictive Beta'});
+  assert.equal(await q('exportPasswordConfirm').inputValue(),'','password confirmation cleared after export');
+  await click('closeFullBackup');
+  console.log('PASS '+width+'×'+height+' : interruptions et export chiffré vérifié');
+  await click('homeRecords');await assertVisible(q('records'));
+  await q('recordSearch').fill('beta fictif 02');await checkText('recordResultCount',/^1 fiche$/);
+  await q('recordList').locator('[data-open]').click();await assertVisible(q('visitView'));
+  await checkText('studentTitle',/FICTIF 02/);
+  const probe='<span id="pfmp-probe">Fictif</span> & "test"';
+  if(await q('modeOverview').getAttribute('aria-pressed')!=='true')await click('modeOverview');
+  if(!(await identity.evaluate(e=>e.open)))await identity.locator('summary').click();
+  assert.equal(await company.getAttribute('maxlength'),'50000','text limit');
+  assert.equal(await identity.locator('[data-field="student"]').getAttribute('maxlength'),'160','student limit');
+  await company.fill(probe);
+  const summarySection=page.locator('#sections > .section[data-index="6"]');
+  if(!(await summarySection.evaluate(e=>e.open)))await summarySection.locator('summary').click();
+  const summary=summarySection.locator('[data-field="summary"]');
+  assert.equal(await summary.getAttribute('maxlength'),'50000','textarea limit');
+  await summary.fill(probe);
+  await click('backHome');await click('homeRecords');await assertVisible(q('records'));
+  assert.ok((await q('recordList').textContent()).includes(probe),'literal text in record library');
+  assert.equal(await page.locator('#pfmp-probe').count(),0,'no HTML element created');
+  await q('recordList').locator('[data-open]').click();await assertVisible(q('visitView'));
+  if(await q('modeOverview').getAttribute('aria-pressed')!=='true')await click('modeOverview');
+  if(!(await identity.evaluate(e=>e.open)))await identity.locator('summary').click();
+  assert.equal(await company.inputValue(),probe,'attribute round trip');
+  if(!(await summarySection.evaluate(e=>e.open)))await summarySection.locator('summary').click();
+  assert.equal(await summary.inputValue(),probe,'textarea round trip');
+  assert.equal(await page.locator('#pfmp-probe').count(),0,'no HTML element after re-render');
+  await click('reviewVisit');await assertVisible(q('reviewDialog'));
+  assert.equal(await q('reviewSummary').textContent(),probe,'review renders plain text');
+  await click('reviewPDF');await assertVisible(q('finishDownload'));
+  assert.ok((await q('finishPreviewContent').textContent()).includes(probe),'PDF preview renders plain text');
+  assert.equal(await page.locator('#pfmp-probe').count(),0,'no HTML element in preview');
+  await click('finishClose');
+  const schema=await page.evaluate(()=>{
+   const V=validateBackupCore(),valid={format:'mansart-2',state:structuredClone(db)};
+   const record=x=>x.state.records[x.state.active].data;
+   const checks=[['unknown field',x=>record(x).unknownField='fictif'],['invalid rating',x=>record(x).punct='Inconnu'],['invalid level',x=>record(x).level='unknown'],['invalid signature',x=>record(x).sigTutor='data:text/plain;base64,AAAA'],['oversized text',x=>record(x).summary='x'.repeat(50001)],['missing active',x=>x.state.active='absent'],['invalid theme',x=>x.state.theme='unknown'],['invalid group',x=>record(x).epi=['Inconnu']],['invalid identifier',x=>{x.state.records.constructor=x.state.records[x.state.active]}],['invalid date metadata',x=>x.state.records[x.state.active].updated='invalid']];
+   V.state(valid);
+   const failures=[];
+   for(const [name,mutate] of checks){const x=structuredClone(valid);mutate(x);try{V.state(x);failures.push(name)}catch{}}
+   const boundary=structuredClone(valid);record(boundary).summary='x'.repeat(50000);V.state(boundary);
+   return {count:checks.length,failures};
+  });
+  assert.equal(schema.count,10);assert.deepEqual(schema.failures,[],'invalid backup states rejected');
+  console.log('PASS '+width+'×'+height+' : texte littéral, limites de saisie et 10 états invalides rejetés');
+  await click('backHome');await click('homeNew');await assertVisible(q('quickStart'));
+  await q('quickStudentPicker').selectOption({label:'ÉLÈVE FICTIF 02'});
+  await q('quickDate').fill('2026-12-17');await assertVisible(q('quickHistory'));
+  await checkText('quickHistoryCount',/existe déjà/);
+  const historyMutations=await page.evaluate(()=>{
+   const el=document.getElementById('quickHistoryCount');
+   const observer=new MutationObserver(()=>{});observer.observe(el,{childList:true,characterData:true,subtree:true});
+   document.getElementById('quickDate').dispatchEvent(new Event('input',{bubbles:true}));
+   const n=observer.takeRecords().length;observer.disconnect();return n;
+  });
+  assert.equal(historyMutations,0,'unchanged history not reannounced');
+  await page.evaluate(()=>document.getElementById('quickError').textContent='Erreur de test périmée');
+  await q('quickDate').fill('2026-12-18');
+  assert.equal(await q('quickError').textContent(),'','old error cleared on correction');
+  await q('quickDate').fill('2026-12-17');await checkText('quickHistoryCount',/existe déjà/);
+  await click('quickPrevious');await assertVisible(q('visitView'));
+  await page.reload({waitUntil:'load'});await assertVisible(q('homeNew'));
+  await click('homeRecords');await assertVisible(q('records'));await checkText('recordResultCount',/^0 fiches$/);
+  assert.deepEqual(await page.evaluate(()=>[localStorage.length,sessionStorage.length]),[0,0],'no persistent browser storage');
+  assert.deepEqual(external,[],'no external page requests');
+  assert.deepEqual(errors,[],'no uncaught browser errors');
+  console.log('PASS WebKit '+width+'×'+height+': creation, search, guide, signature, PDF, privacy, history, reload');
+ }finally{await context.close()}
+}
+(async()=>{
+ await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});
+ const browser=await webkit.launch({headless:true});
+ try{const origin='http://127.0.0.1:'+server.address().port;const failures=[];for(const [w,h] of [[320,568],[390,844],[430,932]]){try{await run(browser,origin,w,h)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err)}}assert.deepEqual(failures,[],'all screen sizes must pass')}
+ finally{await browser.close()}
+})().catch(err=>{console.error(err);process.exitCode=1}).finally(()=>server.close());
