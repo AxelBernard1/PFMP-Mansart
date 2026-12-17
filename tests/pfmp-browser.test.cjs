@@ -32,6 +32,17 @@ async function run(browser,origin,width,height){
    const sizes=await page.evaluate(()=>({view:document.documentElement.clientWidth,content:document.documentElement.scrollWidth}));
    assert.ok(sizes.content<=sizes.view+2,stage+' horizontal overflow '+JSON.stringify(sizes));
   }
+  async function interruptAndResume(sensitiveId){
+   await assertVisible(q(sensitiveId));
+   // Simulated lifecycle event; real app switching is covered by physical acceptance tests.
+   await page.evaluate(()=>window.dispatchEvent(new Event('pagehide')));
+   await assertVisible(q('privacyDialog'));
+   assert.ok(await page.locator('html').evaluate(e=>e.classList.contains('privacy-paused')),'mask active');
+   assert.equal(await q(sensitiveId).evaluate(e=>e.open),false,'sensitive window closed');
+   assert.equal(await q('visitView').evaluate(e=>getComputedStyle(e).visibility),'hidden','underlying form masked');
+   await click('privacyResume');await q('privacyDialog').waitFor({state:'hidden'});
+   assert.ok(!(await page.locator('html').evaluate(e=>e.classList.contains('privacy-paused'))),'mask removed on explicit resume');
+  }
   async function checkText(id,re){try{await page.waitForFunction(({id,source})=>new RegExp(source).test(document.getElementById(id).textContent),{id,source:re.source})}catch(err){throw Error('État inattendu '+id+' : '+JSON.stringify(await q(id).textContent())+' ; attendu '+re.source+' ; erreurs JS '+JSON.stringify(errors),{cause:err})}}
   async function confirmAction(action,accept){let observed=null;const handler=async dialog=>{observed={type:dialog.type(),message:dialog.message()};if(accept)await dialog.accept();else await dialog.dismiss()};page.once('dialog',handler);try{await action()}finally{page.off('dialog',handler)}assert.equal(observed?.type,'confirm','confirmation présentée');assert.match(observed.message,/effacera les signatures/,'avertissement explicite')}
   await page.goto(origin+'/',{waitUntil:'load'});
@@ -68,6 +79,20 @@ async function run(browser,origin,width,height){
   await page.mouse.move(box.x+box.width*.5,box.y+box.height*.65,{steps:6});await page.mouse.up();
   assert.ok(await q('signatureSave').isEnabled());await click('signatureSave');
   await checkText('state-sigTutor',/^Signée$/);
+  // Interrupt a replacement: the committed signature must survive.
+  const signatureBefore=await page.evaluate(()=>d.sigTutor);
+  await page.locator('[data-sign="sigTutor"]').click();await assertVisible(q('signatureDialog'));
+  const replacement=await canvas.boundingBox();assert.ok(replacement,'replacement canvas');
+  await page.mouse.move(replacement.x+replacement.width*.2,replacement.y+replacement.height*.4);await page.mouse.down();
+  await page.mouse.move(replacement.x+replacement.width*.7,replacement.y+replacement.height*.6,{steps:5});await page.mouse.up();
+  assert.ok(await q('signatureSave').isEnabled());
+  await interruptAndResume('signatureDialog');
+  assert.equal(await page.evaluate(()=>d.sigTutor),signatureBefore,'previous validated signature preserved');
+  assert.ok(!(await page.locator('html').evaluate(e=>e.classList.contains('signature-locked'))),'signature scroll lock released');
+  await page.locator('[data-sign="sigTutor"]').click();await assertVisible(q('signatureDialog'));
+  assert.ok(await q('signatureSave').isDisabled(),'interrupted replacement stroke discarded');
+  await click('signatureCancel');
+  await checkText('state-sigTutor',/^Signée$/);
   if(!await identity.getAttribute('open')&&!(await identity.evaluate(e=>e.open)))await identity.locator('summary').click();
   const company=identity.locator('[data-field="company"]');
   await confirmAction(()=>company.fill('Entreprise fictive Refus'),false);
@@ -84,11 +109,25 @@ async function run(browser,origin,width,height){
   const file=await download.path();const bytes=await fs.readFile(file);
   assert.equal(bytes.subarray(0,8).toString(),'%PDF-1.4');
   assert.ok(bytes.includes(Buffer.from('DÉMONSTRATION','latin1').toString('hex')),'demo warning');
-  await click('finishClose');
+  await interruptAndResume('finishDialog');
+  assert.equal(await q('finishDownload').getAttribute('href'),null,'PDF download link removed');
+  assert.equal(await q('finishOpen').getAttribute('href'),null,'PDF opening link removed');
+  assert.equal(await q('finishPreviewContent').locator('h3').count(),0,'PDF preview cleared');
+  await click('pdf');await assertVisible(q('finishDownload'));await click('finishClose');
   await click('concealVisit');await assertVisible(q('privacyDialog'));
   assert.ok(await page.locator('html').evaluate(e=>e.classList.contains('privacy-paused')));
   await click('privacyResume');await q('privacyDialog').waitFor({state:'hidden'});
-  await click('backHome');await click('homeRecords');await assertVisible(q('records'));
+  await click('backHome');
+  await click('openHomeMore');await click('openFullBackup');await assertVisible(q('fullBackupDialog'));
+  await q('exportPassword').fill('Fictif-test-1234');await q('exportPasswordConfirm').fill('Fictif-test-1234');
+  await interruptAndResume('fullBackupDialog');
+  assert.equal(await q('exportPassword').inputValue(),'','password cleared');
+  assert.equal(await q('exportPasswordConfirm').inputValue(),'','confirmation cleared');
+  await click('openHomeMore');await click('openFullBackup');
+  assert.equal(await q('exportPassword').inputValue(),'','no password reused');
+  await click('closeFullBackup');
+  console.log('PASS '+width+'×'+height+' : interruptions de signature, PDF et sauvegarde');
+  await click('homeRecords');await assertVisible(q('records'));
   await q('recordSearch').fill('beta fictif 02');await checkText('recordResultCount',/^1 fiche$/);
   await q('recordList').locator('[data-open]').click();await assertVisible(q('visitView'));
   await checkText('studentTitle',/FICTIF 02/);
