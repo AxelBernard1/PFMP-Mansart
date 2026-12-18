@@ -79,3 +79,6 @@ privacyController({doc:document,win:window,closeSensitive:()=>{if($('#fullBackup
 
 /* Avertir avant de quitter une session qui contient des fiches commencées : elles ne vivent qu'en mémoire. Rien n'est enregistré. Safari iOS n'affiche pas cette alerte. */
 (function(){addEventListener('beforeunload',e=>{if(Object.values(db.records).some(r=>metrics(r.data).started)){e.preventDefault();e.returnValue=''}})})();
+
+/* V0.61 — date du jour au-dessus du titre de l'accueil, comme les écrans de résumé d'iOS. */
+(function(){const el=document.getElementById('homeDate');if(!el)return;const show=()=>{const t=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});el.textContent=t.charAt(0).toUpperCase()+t.slice(1)};show();document.addEventListener('visibilitychange',()=>{if(!document.hidden)show()})})();
