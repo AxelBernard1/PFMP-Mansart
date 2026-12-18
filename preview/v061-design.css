@@ -624,3 +624,13 @@ body.guide-mode #visitRing{display:none}
 #signatureDialog .dialoghead button{min-width:44px;padding:0 4px;border:0;background:transparent;box-shadow:none;color:var(--primary);font-size:17px;font-weight:400}
 #signatureDialog .dialoghead #signatureSave{font-weight:600;background:transparent;color:var(--primary)}
 #signatureDialog .dialoghead #signatureSave:disabled{color:var(--muted);opacity:1}
+
+/* ===== V0.62 — dates du stage ===== */
+.period-field{grid-column:1/-1}
+.period-dates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.period-dates label{display:grid;gap:4px;margin:0}
+.period-dates label>span{font-size:13px;font-weight:400;color:var(--muted)}
+.period-dates label,.period-dates input{min-width:0}
+.period-dates input{box-sizing:border-box;min-height:44px;width:100%;max-width:100%}
+.period-field .period-error{color:var(--danger);font-weight:600}
+@media(max-width:360px){.period-dates{grid-template-columns:1fr}}

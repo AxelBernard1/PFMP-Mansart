@@ -41,6 +41,7 @@ const journeyCore=function journeyCore(){
   else if(picker.value==='__manual__'&&!student.value.trim())message='Renseignez un nom et un prénom fictifs.';
   else{try{C.validate(level.value,cls.value,other.value,student.value)}catch(e){message=e.message}}
   if(!message&&(!date.value||!date.validity.valid))message='Renseignez une date de visite valide.';
+  const ps=q('quickPeriodStart').value,pe=q('quickPeriodEnd').value;q('quickPeriodEnd').min=ps;if(!message&&ps&&pe&&pe<ps)message='La fin du stage doit suivre son début.';
   submit.disabled=!!message;
   const next=message||'La fiche peut être créée.';
   if(status.textContent!==next)status.textContent=next;
@@ -83,13 +84,13 @@ const journeyCore=function journeyCore(){
  q('quickSearchClear').onclick=()=>{search.value='';paintSearch();search.focus()};
  searchPanel.addEventListener('toggle',()=>{if(searchPanel.open)paintSearch()});
 
- q('quickClassConfig').onclick=()=>{const keep=currentIdentity(),date=q('quickDate').value,name=student.value,priorScope=scope,manual=picker.value==='__manual__',position=modal.scrollTop;modal.close();globalThis.pfmpConfigureClasses(applied=>{showScope(C.restoredScope(applied,priorScope),keep);q('quickDate').value=date;if(keep.level===level.value&&keep.class===selectedClass()&&(name||manual)){student.value=name;updateStudents(false);if(manual){picker.value='__manual__';manualWrap.hidden=false;student.disabled=false;student.required=true}}paintSearch();check();modal.showModal();modal.scrollTop=position;q('quickClassConfig').focus({preventScroll:true})})};
+ q('quickClassConfig').onclick=()=>{const keep=currentIdentity(),date=q('quickDate').value,ps=q('quickPeriodStart').value,pe=q('quickPeriodEnd').value,name=student.value,priorScope=scope,manual=picker.value==='__manual__',position=modal.scrollTop;modal.close();globalThis.pfmpConfigureClasses(applied=>{showScope(C.restoredScope(applied,priorScope),keep);q('quickDate').value=date;q('quickPeriodStart').value=ps;q('quickPeriodEnd').value=pe;if(keep.level===level.value&&keep.class===selectedClass()&&(name||manual)){student.value=name;updateStudents(false);if(manual){picker.value='__manual__';manualWrap.hidden=false;student.disabled=false;student.required=true}}paintSearch();check();modal.showModal();modal.scrollTop=position;q('quickClassConfig').focus({preventScroll:true})})};
  level.onchange=()=>updateClasses();
  cls.onchange=()=>{other.value='';q('quickOtherWrap').hidden=cls.value!=='__custom__';other.required=cls.value==='__custom__';other.disabled=!other.required;updateStudents();if(other.required)other.focus()};
  other.oninput=()=>updateStudents();
  picker.onchange=()=>{const manual=picker.value==='__manual__';student.value=manual?'':picker.value;manualWrap.hidden=!manual;student.disabled=!manual;student.required=manual;if(manual)student.focus();check()};
  student.oninput=()=>{error.textContent='';check()};
- q('quickClose').onclick=()=>modal.close();q('quickDate').oninput=check;q('quickDate').onchange=check;
+ q('quickClose').onclick=()=>modal.close();q('quickDate').oninput=check;q('quickDate').onchange=check;for(const id of ['quickPeriodStart','quickPeriodEnd'])q(id).oninput=q(id).onchange=check;
  function localDate(){const now=new Date();return [now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-')}
  let previousId=null,lastClass=null;function refreshHistory(){const identity={...currentIdentity(),student:student.value,visit:q('quickDate').value},matches=identity.student.trim()&&identity.class?Object.values(db.records).filter(r=>C.sameIdentity(r.data,identity)&&metrics(r.data).started).sort((a,b)=>String(b.data.visit||'').localeCompare(String(a.data.visit||''))||String(b.updated).localeCompare(String(a.updated))):[];const duplicate=C.duplicateVisit(db.records,identity);previousId=duplicate?.id||matches[0]?.id||null;q('quickHistory').hidden=!matches.length;setText(q('quickHistoryCount'),duplicate?'Une fiche existe déjà pour cet élève à cette date.':matches.length+' visite'+(matches.length>1?'s':'')+' précédente'+(matches.length>1?'s':'')+' dans cette session');setText(q('quickPrevious'),duplicate?'Ouvrir la fiche existante':'Consulter la dernière visite')}q('quickPrevious').onclick=()=>{if(previousId){modal.close();switchRecord(previousId,'overview')}};
  function open(){
@@ -99,7 +100,7 @@ const journeyCore=function journeyCore(){
  }
  form.onsubmit=e=>{
   e.preventDefault();if(!modal.open||submit.disabled)return;try{
-   if(picker.disabled||!picker.value)throw Error('Choisissez un élève.');const identity=C.validate(level.value,cls.value,other.value,student.value);if(!q('quickDate').value||!q('quickDate').validity.valid)throw Error('Renseignez une date de visite valide.');identity.visit=q('quickDate').value;
+   if(picker.disabled||!picker.value)throw Error('Choisissez un élève.');const identity=C.validate(level.value,cls.value,other.value,student.value);if(!q('quickDate').value||!q('quickDate').validity.valid)throw Error('Renseignez une date de visite valide.');identity.visit=q('quickDate').value;const ps=q('quickPeriodStart').value,pe=q('quickPeriodEnd').value;if(ps&&pe&&pe<ps)throw Error('La fin du stage doit suivre son début.');if(ps)identity.periodStart=ps;if(pe)identity.periodEnd=pe;const pt=periodText(ps,pe);if(pt)identity.period=pt;
    if(C.duplicateVisit(db.records,identity)&&!confirm('Une fiche existe déjà pour cet élève à cette date. Créer une autre fiche distincte ?'))return;
    if(!storageOK&&!confirm('Le stockage local est indisponible. Créer une fiche en mémoire ? Exportez vos données avant de fermer l’application.'))return;
    const r=fresh();delete r.data.customGrid;Object.assign(r.data,identity);adoptDefaultGrid(r.data);
