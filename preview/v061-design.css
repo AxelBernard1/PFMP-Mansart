@@ -202,3 +202,11 @@ html body.guide-mode header #openSectionJump{grid-template-columns:fit-content(c
 html body.guide-mode header #openSectionJump .eyebrow{justify-self:stretch;width:auto;max-width:100%;min-width:0}
 html body.guide-mode.identity-step #sections .guide-current .grid>.field>input[type=date],html body.guide-mode.identity-step #sections .guide-current .period-dates input[type=date]{flex:none;box-sizing:border-box;width:7.6em;min-width:0;max-width:60%;height:34px;min-height:34px;padding:0 10px;line-height:34px;border-radius:8px;text-align:center;-webkit-appearance:none;appearance:none}
 html body.guide-mode.identity-step #sections .guide-current input[type=date]::-webkit-date-and-time-value{text-align:center;margin:0 auto}
+/* V0.68 — pastilles de date compactes et centrées (maquette) */
+html body.guide-mode.identity-step #sections .guide-current :is(.grid>.field,.period-dates)>input[type=date],html body.guide-mode.identity-step #sections .guide-current .period-dates>label>input[type=date]{flex:none;box-sizing:border-box;width:8em;min-width:0;max-width:60%;height:34px;min-height:34px;margin:0 0 0 auto;padding:0 10px;border:0;border-radius:8px;background:var(--track);color:var(--ink);font-size:17px;line-height:34px;text-align:center;display:block;align-self:center}
+html body.guide-mode.identity-step #sections .guide-current input[type=date]::-webkit-date-and-time-value{margin:0;text-align:center;line-height:34px}
+html body.guide-mode.identity-step #sections .guide-current input[type=date]::-webkit-datetime-edit{padding:0;line-height:34px}
+html body.guide-mode.identity-step #sections .guide-current input[type=date]::-webkit-calendar-picker-indicator{display:none}
+html body.guide-mode.identity-step #sections .guide-current input[type=date]::-webkit-datetime-edit{display:flex;justify-content:center;width:100%}
+html body.guide-mode.identity-step #sections .guide-current .grid>.field:has([data-field=school])+.field{box-shadow:inset 0 .5px var(--separator)}
+html body.guide-mode.identity-step #sections .guide-current input[type=date]{width:7.4em;padding:0 8px}

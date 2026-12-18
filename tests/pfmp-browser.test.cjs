@@ -301,6 +301,10 @@ async function run(browser,origin,width,height){
   await page.evaluate(pos=>setMode('guide',pos),flow.last);await page.locator('.guide-criterion .rating label').nth(1).click();await page.waitForTimeout(700);
   assert.equal(await page.evaluate(()=>guidePos),flow.last,'changing an existing answer does not move on');
   assert.equal(await page.evaluate(()=>document.querySelectorAll('#guideSegments span').length),8,'one segment per rubric');
+  await page.evaluate(()=>setMode('guide',0));
+  const pills=await page.evaluate(()=>[...document.querySelectorAll('#sections .guide-current input[type=date]')].filter(e=>e.offsetParent).map(e=>{const r=e.getBoundingClientRect(),row=(e.closest('.period-dates>label')||e.closest('.field')).getBoundingClientRect();return {w:r.width,h:r.height,align:getComputedStyle(e).textAlign,mid:Math.abs((r.top+r.bottom)/2-(row.top+row.bottom)/2),right:row.right-r.right}}));
+  assert.equal(pills.length,3,'three date pills in guided identification');
+  assert.ok(pills.every(p=>p.w<=140&&p.h>=34&&p.align==='center'&&p.mid<=1&&p.right>=0),'compact centred date pills '+JSON.stringify(pills));
   await click('openGuideOptions');await checkDialogHeader('guideOptions');await audit('a6-options-visite');await click('guideOverview');await assertVisible(q('visitRing'));
   assert.equal(await page.evaluate(k=>d[k],ratingInfo.k),'Non observé','choice retained when changing modes');
   console.log('PASS '+width+'×'+height+' : réponses, indicateurs, progression et lecture agrandie');
