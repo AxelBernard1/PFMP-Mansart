@@ -219,3 +219,17 @@ done
 - Correctif global dans v061-design.css : tous les `input[type=date]` en pleine largeur bornée, `min-width:0`, apparence native neutralisée, texte aligné à gauche ; lignes de Nouvelle fiche conservées alignées à droite.
 - Test : le parcours navigateur vérifie que chaque date visible de la fiche reste dans sa case et dans la rubrique, texte à gauche.
 - Recette Node, parcours Chromium 3 tailles et axe (0 violation) réussis localement ; débordement propre à Safari iOS non reproductible sous Chromium : preuve WebKit CI attendue, test iPhone physique non réalisé.
+
+## 0.60.3-claude.22 — V0.68 : saisie guidée (branche claude/v068-saisie-guidee)
+- Maquette validée par le propriétaire (canvas « PFMP Mansart — refonte V0.61 », rangée V0.68).
+- Haut compact en parcours guidé : bandeau élève, pourcentage, sélecteur de mode et barre de progression masqués ; « ‹ Fiche » ramène à la vue d'ensemble ; nom de l'élève et « rubrique · critère n sur N » au centre (ouvre la liste des rubriques) ; options en icône ; huit segments (rubriques complètes, rubrique en cours).
+- Évaluation en liste groupée iOS : coche à droite, « Non observé » séparé. Enchaînement automatique activé par défaut (désactivable dans Options), uniquement après une première réponse ; corriger une réponse ne fait pas avancer.
+- Bilan de fin de rubrique notée : coche, nombre de critères renseignés, réponses touchables pour corriger, « Continuer ».
+- Identification en lignes groupées ; pied de page « ‹ Précédent · n sur N · Passer/Suivant › ».
+- Titres : #guideTitle et « Informations complémentaires » passés au niveau 2 et 3 (ordre des titres). Version affichée : 0.68.
+- Remarque par critère proposée dans la maquette, non réalisée (modification des données, du PDF et de la sauvegarde).
+- Tests : recette Node, parcours Chromium 3 tailles, axe 0 violation sur 26 états ; nouveaux contrôles (enchaînement, bilan, retour, correction sans saut, segments). Pas de test iPhone physique.
+- Alignement strict demandé sur les maquettes « Guidé — identification » et « Guidé — rubrique terminée » : barre de navigation unique (‹ Fiche, élève et « Identification · étape 1 sur 22 » / « Savoir-être · terminé », « … ») ; masquage de l'écran et apparence déplacés dans Options pendant le parcours guidé ; identification en trois groupes Élève / Stage / Visite (aussi en vue d'ensemble), libellés courts, valeurs grises, chevrons, dates en pastilles, établissement masqué en guidé ; « Suivant » sur les étapes non notées ; bilan avec un seul bouton « Continuer : Savoir-faire », segments (rubriques faites, suivante en clair).
+- Pastilles de date du parcours guidé : largeur fixe compacte (7,4 em), date centrée horizontalement et verticalement (hauteur 34 px), séparateur rétabli au-dessus d'« Enseignant référent » ; contrôle ajouté au parcours navigateur.
+- Nouvelle fiche : sur iPhone (capture du propriétaire, V0.67 en ligne), les dates étaient collées en haut de la ligne. Même pastille grise compacte et centrée que le parcours guidé, ligne centrée verticalement ; contrôle ajouté au parcours navigateur.
+- Format des dates vérifié : PDF (« Du 07/12/2026 au 18/12/2026 », « 17/12/2026 »), écrans Nouvelle fiche, visite, vérification, guidé, accueil, Mes fiches sans date ISO ; correction de l'historique d'un élève dans Mes classes (date de visite affichée en aaaa-mm-jj → jj/mm/aaaa). Les champs de date natifs suivent la langue de l'appareil (page en lang=fr ; capture iPhone du propriétaire : « 18 déc. 2026 »).

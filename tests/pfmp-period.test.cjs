@@ -25,4 +25,7 @@ ok(/if\(k==='periodStart'\|\|k==='periodEnd'\)syncPeriod\(\)/.test(app),'périod
 ok(/\['period','Période de stage','text',1\]/.test(app),'période toujours attendue : décompte et PDF inchangés');
 const org=read(/-organisation\.js$/);
 ok(/k==='periodStart'\|\|k==='periodEnd'\)\{if\(v!==''&&!\(typeof v==='string'&&\/\^\\d\{4\}-\\d\{2\}-\\d\{2\}\$\/\.test\(v\)\)\)throw Error\('Date de stage invalide\.'\)/.test(org),'sauvegarde chiffrée : dates du stage acceptées, format strict');
+// V0.68 : dates affichées au format français (jj/mm/aaaa) dans l'historique d'un élève de Mes classes.
+const classes=read(/-classes\.js$/);
+ok(!/esc\(r\.data\.visit\|\|'Date non renseignée'\)/.test(classes)&&/r\.data\.visit\.split\('-'\)\.reverse\(\)\.join\('\/'\)/.test(classes),'historique Mes classes : date de visite en jj/mm/aaaa');
 console.log(n+' internship period assertions passed (real function; no browser run).');

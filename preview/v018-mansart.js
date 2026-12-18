@@ -21,4 +21,4 @@ function suggestedJobs(level,cls){
  if(c==='2BTP')return all(['CO','MAC','AFB','TOR']);if(c==='2TMA')return all(['MEN','TMA']);if(c==='2TNE')return all(['MIS','ICCER','M2E']);
  return all(({cap:['CO','MAC','MEN','MIS','PAR'],bac:['AFB','ICCER','M2E','TMA','TOR'],cs:['METI','SO'],tp:['PLAQUISTE','ENERGIE'],'3e':['CO','MAC','MEN','MIS','PAR','ICCER','M2E','TMA','TOR']})[level]||[]);
 }
-function jobOptions(level,cls,current=''){const jobs=suggestedJobs(level,cls),custom=!!current&&!jobs.includes(current);return '<option value="">Choisir un métier…</option>'+jobs.map(v=>'<option value="'+esc(v)+'"'+(v===current?' selected':'')+'>'+esc(v)+'</option>').join('')+'<option value="__custom_job__"'+(custom?' selected':'')+'>Autre métier — saisie libre</option>'}
+function jobOptions(level,cls,current=''){const jobs=suggestedJobs(level,cls),custom=!!current&&!jobs.includes(current);return '<option value="">Choisir</option>'+jobs.map(v=>'<option value="'+esc(v)+'"'+(v===current?' selected':'')+'>'+esc(v)+'</option>').join('')+'<option value="__custom_job__"'+(custom?' selected':'')+'>Autre métier — saisie libre</option>'}
