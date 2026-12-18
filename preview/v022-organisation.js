@@ -28,6 +28,7 @@ function validateBackupCore(){
    else if(sigs.some(([id])=>id===k)){if(v!==''&&!img(v,'png',2000000))throw Error('Signature invalide.')}
    else if(groups.has(k)){const g=groups.get(k);if(g[3]?!Array.isArray(v)||v.length>g[2].length||v.some(x=>!g[2].includes(x)):v!==''&&!g[2].includes(v))throw Error('Choix invalide : '+k)}
    else if(ratingKeys.has(k)||/^customRating(?:[0-9]|1[01])$/.test(k)){if(k.startsWith('customRating')&&Number(k.slice(12))>=custom.length)throw Error('Critère personnalisé absent.');if(v!==''&&!scales.includes(v))throw Error('Évaluation invalide.')}
+   else if(k==='periodStart'||k==='periodEnd'){if(v!==''&&!(typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)))throw Error('Date de stage invalide.')}
    else if(knownFields.has(k)){if(!textValue(v,50000))throw Error('Champ invalide : '+k)}
    else throw Error('Champ de fiche inconnu : '+k);
    y[k]=v;

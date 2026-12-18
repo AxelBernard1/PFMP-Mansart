@@ -200,6 +200,10 @@ async function run(browser,origin,width,height){
   await results.first().click();
   assert.match(await q('quickStudentPicker').inputValue(),/FICTIF 02/);
   await q('quickDate').fill('2026-12-17');
+  // V0.62 : dates du stage par calendrier ; une fin antérieure au début bloque la création.
+  await q('quickPeriodStart').fill('2026-12-07');await q('quickPeriodEnd').fill('2026-12-01');
+  await checkText('quickReadyStatus',/La fin du stage doit suivre son début/);assert.ok(await q('quickSubmit').isDisabled(),'invalid period blocks creation');
+  await q('quickPeriodEnd').fill('2026-12-18');
   await checkText('quickReadyStatus',/La fiche peut être créée/);
   assert.ok(await q('quickSubmit').isEnabled());await checkQuickActionFlow();
   await q('quickDate').scrollIntoViewIfNeeded();
@@ -210,6 +214,7 @@ async function run(browser,origin,width,height){
   await assertVisible(q('visitView'));assert.equal(await q('modeOverview').getAttribute('aria-pressed'),'true');
   assert.equal(await page.locator('#sections > .section[open]').count(),0);
   await checkText('studentTitle',/FICTIF 02/);await noHorizontalOverflow('visit');
+  assert.deepEqual(await page.evaluate(()=>[d.periodStart,d.periodEnd,d.period]),['2026-12-07','2026-12-18','Du 07/12/2026 au 18/12/2026'],'internship dates stored with the fiche');
   const footerActions=await q('visitActions').locator('button:visible').evaluateAll(nodes=>nodes.map(b=>b.id));
   assert.deepEqual(footerActions,['myRecords','reviewVisit'],'only relevant visit actions visible');
   assert.ok(!(await q('settingsBtn').isVisible()),'settings kept out of visit header');

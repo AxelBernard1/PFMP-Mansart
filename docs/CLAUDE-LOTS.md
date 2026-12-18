@@ -140,6 +140,15 @@ Version ChatGPT mise de côté depuis le 18/12/2026 ; les lots 1 à 9 sont publi
 
 **Reste à faire.** Parcours guidé, PDF, essai sur iPhone physique.
 
+## V0.62 — dates du stage par calendrier (branche `claude/v062-dates-stage`)
+
+Demande du propriétaire : indiquer les dates du stage dès la création, avec un bouton qui ouvre un petit calendrier.
+- Nouvelle fiche : lignes « Début du stage » et « Fin du stage » (champs date natifs : calendrier iOS au toucher), facultatives ; la création est bloquée si la fin précède le début. « Date » devient « Date de visite ». Les dates sont conservées après « Modifier mes classes ».
+- Fiche, rubrique Identification : « Période de stage » devient deux champs date, Début et Fin, qui passent par le circuit commun des champs (protection des signatures incluse). La donnée `period` reste la même clé attendue, remplie en « Du JJ/MM/AAAA au JJ/MM/AAAA » : décompte et PDF inchangés. Une fin antérieure au début vide la période et affiche une erreur. Une ancienne saisie texte reste affichée tant qu'aucune date n'est choisie.
+- Sauvegarde chiffrée : `periodStart` et `periodEnd` acceptés, au format strict AAAA-MM-JJ (le validateur refusait tout champ inconnu, ce qui bloquait l'export).
+- Tests : `pfmp-period` (15 contrôles, fonction réelle) ; parcours navigateur : fin antérieure refusée, dates enregistrées avec la fiche, aller-retour de la sauvegarde. 462 contrôles ; 0 violation axe. Ressources initiales : 305 889 octets sur 307 200, la marge est désormais faible.
+- Limite : le calendrier affiché dépend du navigateur (calendrier iOS sur iPhone) ; non essayé sur iPhone physique.
+
 ## Méthode de reprise
 
 - Chaque lot part du dernier lot validé (lots empilés) sur une branche `claude/lotN-…`, avec la numérotation `0.60.3-claude.N`. La version affichée dans l'application reste 0.60.3.

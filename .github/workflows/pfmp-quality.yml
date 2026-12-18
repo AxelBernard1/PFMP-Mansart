@@ -59,6 +59,9 @@ jobs:
       - name: Vérifier l’avertissement avant de quitter une session contenant des fiches
         run: node tests/pfmp-leave-guard.test.cjs
 
+      - name: Vérifier les dates du stage (calendrier, cohérence)
+        run: node tests/pfmp-period.test.cjs
+
       - name: Vérifier la navigation et les transitions
         run: node tests/pfmp-navigation.test.cjs
 
