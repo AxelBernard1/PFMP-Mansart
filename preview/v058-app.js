@@ -303,3 +303,9 @@ $('#reviewVisit').onclick=$('#guideReview').onclick=showReview;$('#closeReview')
 /* switchRecord sélectionne déjà le mode de lecture adapté. */
 uiReady=true;applyTheme();render();persist(false);displayScreen('home');$('#startupDiagnostic').hidden=true;
 /* Démonstration : aucun service worker installé par cette version. */
+/* V0.68c — pastilles de date ajustées à la date affichée (format français de l'appareil). */
+const datePillSelector='#quickForm input[type=date],#sections .section[data-index="0"] input[type=date]';let datePillCanvas;
+function sizeDatePills(){const list=document.querySelectorAll(datePillSelector);if(!list.length)return;datePillCanvas=datePillCanvas||document.createElement('canvas');const ctx=datePillCanvas.getContext('2d');for(const el of list){const cs=getComputedStyle(el);ctx.font=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;const v=/^\d{4}-\d{2}-\d{2}$/.test(el.value)?el.value:'2026-12-17',t=new Date(v+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'});const w=Math.ceil(ctx.measureText(t).width+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+6);if(el.style.width!==w+'px')el.style.width=w+'px'}}
+document.addEventListener('input',e=>{if(e.target.matches?.(datePillSelector))sizeDatePills()},true);document.addEventListener('change',e=>{if(e.target.matches?.(datePillSelector))sizeDatePills()},true);
+if($('#quickStart'))new MutationObserver(()=>{if($('#quickStart').open)requestAnimationFrame(sizeDatePills)}).observe($('#quickStart'),{attributes:true,attributeFilter:['open']});
+{const r=render;render=function(...a){const out=r.apply(this,a);sizeDatePills();return out};const m=setMode;setMode=function(...a){const out=m.apply(this,a);sizeDatePills();return out}}

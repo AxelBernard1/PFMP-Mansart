@@ -300,3 +300,11 @@ html body:not(.guide-mode) #sections .criterion .rating label:nth-child(n+2):nth
 html body:not(.guide-mode) #sections .criterion{margin-bottom:22px}
 html body:not(.guide-mode) #sections .criterion .legend{margin:0 4px 8px;font-size:17px;font-weight:600}
 html body:not(.guide-mode) #sections .section:has(.criterion .rating)>.content{background:var(--bg)}
+/* V0.68c — barre « Mes fiches / Vérifier la fiche » épurée : une seule barre, deux boutons de même hauteur */
+html body:not(.home-mode) footer #visitActions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:10px;margin:0;padding:0;border:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+html body:not(.home-mode) footer #visitActions>button:not([hidden]){display:inline-flex;align-items:center;justify-content:center;gap:7px;height:50px;min-height:50px;margin:0;padding:0 14px;border:0;border-radius:14px;box-shadow:none;font-size:17px;font-weight:600;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body:not(.home-mode) footer #visitActions>#myRecords{background:var(--track);color:var(--primary)}
+html body:not(.home-mode) footer #visitActions>#myRecords .ico{display:block;width:20px;height:20px;flex:none;margin:0}
+html body:not(.home-mode) footer #visitActions>button:active{opacity:.75}
+html body:not(.home-mode) footer .footerinfo{margin:0 0 8px;font-size:12px;line-height:16px;color:var(--muted);text-align:center}
+@media (max-width:360px){html body:not(.home-mode) footer #visitActions>#myRecords .ico{display:none}}
