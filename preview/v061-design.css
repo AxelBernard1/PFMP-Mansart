@@ -308,3 +308,12 @@ html body:not(.home-mode) footer #visitActions>#myRecords .ico{display:block;wid
 html body:not(.home-mode) footer #visitActions>button:active{opacity:.75}
 html body:not(.home-mode) footer .footerinfo{margin:0 0 8px;font-size:12px;line-height:16px;color:var(--muted);text-align:center}
 @media (max-width:360px){html body:not(.home-mode) footer #visitActions>#myRecords .ico{display:none}}
+/* V0.68d — Document de visite : relecture en sous-page avec retour « ‹ Document de visite » */
+body dialog#finishDialog:not(#signatureDialog):not(#privacyDialog):not(#rosterClassChooser) .dialoghead #finishBack:not([hidden]){grid-column:1/-1;justify-self:start;display:inline-flex;align-items:center;gap:6px;width:auto;height:auto;min-width:0;min-height:44px;margin:0 0 -4px -4px;padding:0 8px 0 4px;border:0;border-radius:10px;background:none;box-shadow:none;color:var(--primary);font-size:17px;font-weight:400}
+body dialog#finishDialog .dialoghead #finishBack::before{content:"";width:10px;height:10px;border-left:2.6px solid currentColor;border-bottom:2.6px solid currentColor;transform:rotate(45deg);margin-left:4px}
+#finishDialog.finish-reading>:not(.dialoghead):not(#finishPreview){display:none}
+#finishDialog.finish-reading #finishPreview{margin:12px 0 0;padding:0;border:0;background:none}
+#finishDialog.finish-reading #finishPreview>summary{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#finishDialog #finishPreview>summary{display:flex;align-items:center;justify-content:space-between;list-style:none}
+#finishDialog #finishPreview>summary::-webkit-details-marker{display:none}
+#finishDialog #finishPreview>summary::after{content:"";width:8px;height:8px;margin-right:4px;border-top:2px solid var(--chevron);border-right:2px solid var(--chevron);transform:rotate(45deg)}
