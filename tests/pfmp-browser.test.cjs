@@ -224,6 +224,10 @@ async function run(browser,origin,width,height){
   // V0.65 : plus de carte « À compléter / Prochaine rubrique » ; l'anneau et la liste suffisent.
   assert.equal(await page.locator('#visitDashboard').count(),0,'no dashboard card');await assertVisible(q('visitRing'));await capture('04-vue-ensemble');
   await identity.locator('summary').click();assert.ok(await identity.evaluate(e=>e.open),'rubric opens without switching mode');
+  // V0.67 : aucun champ de date ne déborde de sa case ni de la fiche (défaut constaté sur Safari iOS).
+  const dateBoxes=await page.evaluate(()=>[...document.querySelectorAll('#sections input[type=date]')].filter(e=>e.offsetParent).map(e=>{const r=e.getBoundingClientRect(),box=(e.closest('.period-dates label')||e.closest('.field')).getBoundingClientRect(),sec=e.closest('.section').getBoundingClientRect();return {f:e.dataset.field,right:r.right,boxRight:box.right,secRight:sec.right,left:r.left,boxLeft:box.left,align:getComputedStyle(e).textAlign}}));
+  assert.ok(dateBoxes.length>=3,'date fields shown in Identification');
+  for(const d of dateBoxes)assert.ok(d.right<=d.boxRight+1&&d.right<=d.secRight+1&&d.left>=d.boxLeft-1&&/^(left|start)$/.test(d.align),'date field '+d.f+' fits its box '+JSON.stringify(d));
   await identity.locator('[data-field="company"]').fill('Entreprise fictive Alpha');
   const statusMutations=await page.evaluate(()=>{
    const elements=['status','storageMessage'].map(id=>document.getElementById(id));
