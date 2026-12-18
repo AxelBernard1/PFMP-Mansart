@@ -274,3 +274,11 @@ done
 - Mes classes et fiche élève : « Classes suivies » en ligne avec nombre, élèves groupés par classe, formulaire de préparation en lignes, date en pastille.
 - CSS : règles anciennes ciblant ces cinq écrans et sélecteurs morts retirés (base : 767 → 719 règles) ; contrôle par captures avant/après. Budget des ressources initiales relevé de 350 à 370 Kio sur décision du propriétaire (373 087 octets).
 - Tests : recette Node, parcours Chromium 3 tailles, racine Chromium, axe 0 violation sur 27 états. CI WebKit 50400994887 réussie (3 parcours, axe 0 violation). Aucun test sur iPhone physique.
+
+## 0.60.3-claude.28 — V0.70b : autres feuilles au même style (branche claude/v070b-feuilles)
+- Planning et bilan, Grilles d’évaluation, Sauvegarde chiffrée, Ajouter des élèves, Apparence et choix des classes reprennent le langage des écrans V0.70 : « ‹ Réglages » (ou « ‹ Mes classes ») et titre dans la barre, lignes groupées libellé / valeur, bouton principal pleine largeur, textes d’aide courts en bas.
+- Une feuille ouverte depuis Réglages y ramène à la fermeture ; depuis l’accueil (Apparence), elle affiche « Fermer ».
+- Choix des classes : « Annuler / Mes classes / Valider » en liens, classes en lignes groupées par formation avec coche ronde à droite.
+- Ajout d’élèves : champ de fichier désactivé (« Choose File ») masqué ; « Confirmer l’import » n’apparaît que lorsqu’une liste est prête.
+- CSS : sélecteurs regroupés par classes (ios-sheet, ios-form, ios-sub, ios-x) pour tenir le budget (370 Kio) ; captures identiques au pixel avant/après, en clair et en sombre, à 320 et 390 px. Base : 715 règles.
+- Tests : recette Node, parcours Chromium 3 tailles (retour vers Réglages après la sauvegarde ajouté), racine Chromium, axe 0 violation sur 27 états. Aucun test sur iPhone physique.

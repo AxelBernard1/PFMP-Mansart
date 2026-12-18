@@ -96,3 +96,7 @@ q('moreSettings').addEventListener('click',()=>{fromMore=true});
 q('settings').addEventListener('close',()=>{if(!fromMore)return;fromMore=false;setTimeout(()=>{if(!document.querySelector('dialog[open]'))q('openHomeMore').click()},0)});
 const count=()=>{const n=window.pfmpClassCount?window.pfmpClassCount():0;q('recordsClassesCount').textContent=n?n+' classe'+(n>1?'s':''):'Aucune'};
 q('records').addEventListener('toggle',count);new MutationObserver(count).observe(q('records'),{attributes:true,attributeFilter:['open']});})();
+/* V0.70b — feuilles ouvertes depuis Réglages : « ‹ Réglages » y ramène. */
+(function(){const q=id=>document.getElementById(id);const pairs=[['openPlanning','planningDialog'],['openGrid','gridDialog'],['openFullBackup','fullBackupDialog'],['moreAppearance','appearanceDialog']];
+for(const [b,d] of pairs){q(b).addEventListener('click',()=>{q(d).dataset.from='more'},true);q(d).addEventListener('close',()=>{if(q(d).dataset.from!=='more')return;delete q(d).dataset.from;setTimeout(()=>{if(!document.querySelector('dialog[open]'))q('openHomeMore').click()},0)})}
+q('closeAppearance').setAttribute('aria-label','Fermer l’apparence');})();
