@@ -200,8 +200,8 @@ async function run(browser,origin,width,height){
   await checkText('quickReadyStatus',/La fiche peut être créée/);
   assert.ok(await q('quickSubmit').isEnabled());await checkQuickActionFlow();
   await q('quickDate').scrollIntoViewIfNeeded();
-  const quickPills=await page.evaluate(()=>['quickPeriodStart','quickPeriodEnd','quickDate'].map(id=>{const e=document.getElementById(id),r=e.getBoundingClientRect(),row=e.closest('.field').getBoundingClientRect();return {w:r.width,h:r.height,align:getComputedStyle(e).textAlign,mid:Math.abs((r.top+r.bottom)/2-(row.top+row.bottom)/2),right:row.right-r.right}}));
-  assert.ok(quickPills.every(p=>p.w<=140&&p.h>=34&&p.align==='center'&&p.mid<=1&&p.right>=0),'Nouvelle fiche: compact centred date pills '+JSON.stringify(quickPills));
+  const quickPills=await page.evaluate(()=>['quickPeriodStart','quickPeriodEnd','quickDate'].map(id=>{const e=document.getElementById(id),r=e.getBoundingClientRect(),row=e.closest('.field').getBoundingClientRect();const v=getComputedStyle(e,'::-webkit-date-and-time-value');return {w:r.width,h:r.height,align:getComputedStyle(e).textAlign,last:getComputedStyle(e).textAlignLast,value:v.textAlign,mid:Math.abs((r.top+r.bottom)/2-(row.top+row.bottom)/2),right:row.right-r.right}}));
+  assert.ok(quickPills.every(p=>p.w<=140&&p.h>=34&&p.align==='center'&&/^(center|auto|start)$/.test(p.last)&&p.last!=='right'&&/^(center|-webkit-center)$/.test(p.value)&&p.mid<=1&&p.right>=0),'Nouvelle fiche: compact centred date pills '+JSON.stringify(quickPills));
   const reachable=await q('quickDate').evaluate(el=>{const r=el.getBoundingClientRect(),at=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return at===el||el.contains(at)});
   assert.ok(reachable,'date field remains reachable without action overlay');
   await q('quickSubmit').scrollIntoViewIfNeeded();await capture('03b-fiche-prete-a-creer');
@@ -307,9 +307,9 @@ async function run(browser,origin,width,height){
   assert.equal(await page.evaluate(()=>guidePos),flow.last,'changing an existing answer does not move on');
   assert.equal(await page.evaluate(()=>document.querySelectorAll('#guideSegments span').length),8,'one segment per rubric');
   await page.evaluate(()=>setMode('guide',0));
-  const pills=await page.evaluate(()=>[...document.querySelectorAll('#sections .guide-current input[type=date]')].filter(e=>e.offsetParent).map(e=>{const r=e.getBoundingClientRect(),row=(e.closest('.period-dates>label')||e.closest('.field')).getBoundingClientRect();return {w:r.width,h:r.height,align:getComputedStyle(e).textAlign,mid:Math.abs((r.top+r.bottom)/2-(row.top+row.bottom)/2),right:row.right-r.right}}));
+  const pills=await page.evaluate(()=>[...document.querySelectorAll('#sections .guide-current input[type=date]')].filter(e=>e.offsetParent).map(e=>{const r=e.getBoundingClientRect(),row=(e.closest('.period-dates>label')||e.closest('.field')).getBoundingClientRect();const v=getComputedStyle(e,'::-webkit-date-and-time-value');return {w:r.width,h:r.height,align:getComputedStyle(e).textAlign,last:getComputedStyle(e).textAlignLast,value:v.textAlign,mid:Math.abs((r.top+r.bottom)/2-(row.top+row.bottom)/2),right:row.right-r.right}}));
   assert.equal(pills.length,3,'three date pills in guided identification');
-  assert.ok(pills.every(p=>p.w<=140&&p.h>=34&&p.align==='center'&&p.mid<=1&&p.right>=0),'compact centred date pills '+JSON.stringify(pills));
+  assert.ok(pills.every(p=>p.w<=140&&p.h>=34&&p.align==='center'&&p.last==='center'&&/^(center|-webkit-center)$/.test(p.value)&&p.mid<=1&&p.right>=0),'compact centred date pills '+JSON.stringify(pills));
   await click('openGuideOptions');await checkDialogHeader('guideOptions');await audit('a6-options-visite');await click('guideOverview');await assertVisible(q('visitRing'));
   assert.equal(await page.evaluate(k=>d[k],ratingInfo.k),'Non observé','choice retained when changing modes');
   console.log('PASS '+width+'×'+height+' : réponses, indicateurs, progression et lecture agrandie');

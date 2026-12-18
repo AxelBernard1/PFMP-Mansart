@@ -240,3 +240,9 @@ done
 - Dates : valeur centrée dans la pastille (display:block et ::-webkit-date-and-time-value pleine largeur, centré) dans Nouvelle fiche, le parcours guidé et la vue d'ensemble.
 - Tests : recette Node, parcours Chromium 3 tailles, axe 0 violation sur 26 états ; contrôle V0.67 adapté (date centrée admise). Centrage iOS à confirmer sur iPhone physique.
 - Correction demandée par le propriétaire (« garde bien la distinction du mode guidé et de l'autre mode ») : la vue d'ensemble retrouve exactement son formulaire d'avant la V0.68 (libellés longs, « Informations complémentaires », « Choisir un métier… », classe sans formation, pas d'espaces réservés, établissement visible). Seul le parcours guidé affiche l'identification de la maquette. Le bloc d'identification est reconstruit à chaque changement de mode (refreshIdentityLayout). La fiche s'ouvre toujours en vue d'ensemble. Dates centrées dans les pastilles de Nouvelle fiche et du parcours guidé.
+
+## 0.60.3-claude.24 — V0.68c : dates centrées partout (branche claude/v068c-dates-centrees)
+- Retour iPhone (V0.68b en ligne) : date de visite du parcours guidé et trois dates de Nouvelle fiche alignées à droite ; dates de stage du guidé centrées.
+- Causes : `text-align-last:right` d'une règle plus spécifique sur la date de visite ; anciennes règles `text-align:right` combinées avec `::-webkit-date-and-time-value` (ignorées par Chromium, donc invisibles dans les captures locales, mais appliquées par Safari).
+- Correctif : règles obsolètes retirées ; centrage imposé (text-align, text-align-last, valeur interne) dans Nouvelle fiche et l'identification guidée.
+- Test : le parcours navigateur vérifie aussi text-align-last et l'alignement de la valeur interne (contrôlé par WebKit en CI).
