@@ -249,3 +249,9 @@ done
 - Demande du propriétaire : en vue d'ensemble, les rubriques dépliées reprennent le design du parcours guidé. Identification : même rendu que la maquette (groupes Élève / Stage / Visite, libellés courts, dates en pastilles, établissement masqué), fond gris dans la carte. Rubriques notées : chaque critère en liste groupée avec coche, « Non observé » séparé, fond gris. Règles générées depuis celles du guidé (css-tree : 0 erreur). Tests adaptés (une colonne, une seule coche).
 - Pastilles de date : largeur calculée sur la date affichée au format français (« 19 déc. 2026 », mesure de la police réelle + marges), recalculée à l'ouverture de Nouvelle fiche, au rendu, au changement de mode et à chaque saisie. Le format suit la langue de l'appareil (page en français).
 - Barre « Mes fiches / Vérifier la fiche » : bande et trait intermédiaires supprimés, deux boutons de 50 px de haut, rayon 14 px, « Mes fiches » sur fond gris avec icône dossier alignée, légende « Brouillon · … » en 12 px au-dessus.
+
+## 0.60.3-claude.25 — V0.68d : Document de visite, retour simple (branche claude/v068d-document-retour)
+- Retour iPhone : après « Relire le contenu », « Ouvrir le PDF » ou « Télécharger le PDF », la fermeture ramenait aux signatures. Cause : quitter la page (onglet PDF, aperçu Safari) déclenche le masque de confidentialité, qui ferme le Document de visite et libère le PDF.
+- « Relire le contenu de la fiche » s'ouvre en sous-page : titre « Contenu de la fiche », bouton « ‹ Document de visite » en haut, les autres actions masquées ; ligne de relecture avec chevron iOS.
+- Après le masquage, « Reprendre » rouvre le Document de visite avec un PDF préparé de nouveau (l'ancien reste libéré : pas de lien conservé pendant l'absence).
+- Tests : sous-page et retour, réouverture après masquage, lien PDF renouvelé ; en-tête de dialogue testé sur le premier bouton visible.

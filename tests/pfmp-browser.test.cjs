@@ -75,7 +75,7 @@ async function run(browser,origin,width,height){
   async function checkDialogHeader(id){
    await assertVisible(q(id));
    const layout=await q(id).locator('.dialoghead').evaluate(el=>{
-    const title=el.querySelector('h2'),button=el.querySelector('button'),r=title.getBoundingClientRect(),b=button.getBoundingClientRect(),p=el.getBoundingClientRect();
+    const title=el.querySelector('h2'),button=el.querySelector('button:not([hidden])'),r=title.getBoundingClientRect(),b=button.getBoundingClientRect(),p=el.getBoundingClientRect();
     const icon=button.querySelector('svg');
     return {display:getComputedStyle(el).display,titleRight:r.right,titleLeft:r.left,buttonLeft:b.left,buttonRight:b.right,buttonWidth:b.width,buttonHeight:b.height,parentLeft:p.left,parentRight:p.right,icon:!!icon,hiddenIcon:icon?.getAttribute('aria-hidden'),name:button.getAttribute('aria-label')};
    });
@@ -387,13 +387,21 @@ async function run(browser,origin,width,height){
   const pdfLinks=await q('finishLinks').locator('a').evaluateAll(nodes=>nodes.map(e=>e.id));
   assert.deepEqual(pdfLinks,['finishDownload','finishOpen'],'download is first action');
   await checkPanelWidth('finishDialog');
+  // V0.68d : relecture en sous-page avec retour, puis retour au Document de visite après le masquage de confidentialité.
+  await page.locator('#finishPreview > summary').click();await assertVisible(q('finishBack'));await checkText('finishTitle',/^Contenu de la fiche$/);assert.ok(!(await q('finishDownload').isVisible()),'review sub-page shows only the content');
+  await click('finishBack');await checkText('finishTitle',/^Document de visite$/);await assertVisible(q('finishDownload'));assert.ok(!(await q('finishBack').isVisible()));
+  await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'));delete document.hidden;document.dispatchEvent(new Event('visibilitychange'))});
+  await assertVisible(q('privacyDialog'));assert.ok(!(await page.evaluate(()=>document.getElementById('finishDialog').open)),'document closed while hidden');
+  await click('privacyResume');await assertVisible(q('finishDownload'));await checkText('finishTitle',/^Document de visite$/);
   const downloaded=page.waitForEvent('download');await click('finishDownload');const download=await downloaded;
   assert.match(download.suggestedFilename(),/^visite-stage-demo-.*\.pdf$/);
   const file=await download.path();const bytes=await fs.readFile(file);
   assert.equal(bytes.subarray(0,8).toString(),'%PDF-1.4');
   assert.ok(bytes.includes(Buffer.from('DÉMONSTRATION','latin1').toString('hex')),'demo warning');
   if(evidenceDir)await download.saveAs(path.join(evidenceDir,'07-fiche-provisoire-fictive.pdf'));
+  const previousPdf=await q('finishDownload').getAttribute('href');
   await interruptAndResume('finishDialog');
+  await assertVisible(q('finishDownload'));assert.notEqual(await q('finishDownload').getAttribute('href'),previousPdf,'document reopened with a freshly prepared PDF');await click('finishClose');
   assert.equal(await q('finishDownload').getAttribute('href'),null,'PDF download link removed');
   assert.equal(await q('finishOpen').getAttribute('href'),null,'PDF opening link removed');
   assert.equal(await q('finishPreviewContent').locator('h3').count(),0,'PDF preview cleared');
