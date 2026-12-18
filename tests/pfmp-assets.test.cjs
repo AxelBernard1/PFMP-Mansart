@@ -17,6 +17,6 @@ const sizes=Object.fromEntries(files.map(f=>[f,Buffer.byteLength(read(f),'utf8')
 check(sizes['index.html']<=48*1024,'HTML budget 48 KiB (relevé de 40 Kio en V0.64, décision du propriétaire)');
 check(styles.every(f=>!/@import\b|url\s*\(/i.test(read(f))),'no stylesheet asset dependencies');
 const total=Object.values(sizes).reduce((a,b)=>a+b,0);
-check(total<=350*1024,'uncompressed initial resource budget 350 KiB (relevé de 300 Kio en V0.64, décision du propriétaire)');
+check(total<=370*1024,'uncompressed initial resource budget 370 KiB (300 Kio jusqu’en V0.64, 350 Kio jusqu’en V0.69, relevé en V0.70 : décision du propriétaire)');
 check(html.includes("connect-src 'none'")&&html.includes("form-action 'none'"),'network protections retained');
 console.log(n+' asset budget checks passed; raw UTF-8 bytes: '+JSON.stringify(sizes)+'; total '+total+' (not transfer or timing measurement).');

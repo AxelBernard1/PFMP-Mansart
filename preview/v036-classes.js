@@ -59,7 +59,7 @@ const rosterCore = function rosterCore(){
  try{list=(Array.isArray(db.roster)?db.roster:[]).map(C.sanitize)}catch(e){toast('La liste de classe enregistrée ne peut pas être lue. Elle n’a pas été modifiée.')}
  if(DEMO_MODE&&!Array.isArray(db.roster)){list=C.demoList(MANSART_CLASSES);db.roster=list}
  let pending=[],selection=null,importToken=0;
- let selected=new Set(),draft=new Set(),scope='mine',chooserReturn=null;
+ let selected=new Set(),draft=new Set(),scope='mine',chooserReturn=null;window.pfmpClassCount=()=>selected.size;
  globalThis.pfmpPreferredClasses=()=>new Set(selected);
  const q=id=>document.getElementById(id);
  const keyOf=x=>C.identity(x.name,x.class);
@@ -71,8 +71,8 @@ const rosterCore = function rosterCore(){
  function updateHomeCount(){q('rosterCount').textContent=selected.size?selected.size+' classe'+(selected.size===1?'':'s')+' sélectionnée'+(selected.size===1?'':'s'):'Choisir mes classes'}
  function paint(){
   const query=C.norm(q('rosterSearch').value),rows=current().sort((a,b)=>a.class.localeCompare(b.class,'fr',{numeric:true})||a.name.localeCompare(b.name,'fr'));
-  q('rosterSelectionCount').textContent=selected.size?selected.size+' classe'+(selected.size===1?'':'s')+' sélectionnée'+(selected.size===1?'':'s'):'Aucune classe sélectionnée';
-  q('rosterChooseClasses').textContent=selected.size?'Modifier mes classes':'Choisir mes classes';
+  q('rosterSelectionCount').textContent=selected.size?selected.size+' classe'+(selected.size===1?'':'s'):'Aucune';
+  
   q('rosterMine').setAttribute('aria-pressed',String(scope==='mine'));q('rosterAll').setAttribute('aria-pressed',String(scope==='all'));
   q('rosterScope').hidden=!!query;
   q('rosterResultsTitle').textContent=query?'Résultats de recherche · toutes les classes':scope==='all'?'Toutes les classes':'Mes élèves';
