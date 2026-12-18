@@ -149,6 +149,10 @@ Demande du propriétaire : indiquer les dates du stage dès la création, avec u
 - Tests : `pfmp-period` (15 contrôles, fonction réelle) ; parcours navigateur : fin antérieure refusée, dates enregistrées avec la fiche, aller-retour de la sauvegarde. 462 contrôles ; 0 violation axe. Ressources initiales : 305 889 octets sur 307 200, la marge est désormais faible.
 - Limite : le calendrier affiché dépend du navigateur (calendrier iOS sur iPhone) ; non essayé sur iPhone physique.
 
+## V0.63 — rubriques comme la maquette (branche `claude/v063-rubriques-maquette`)
+
+Demande du propriétaire. Liste des rubriques : pastille verte avec coche pour une rubrique complète, cercle vide sinon ; numéros masqués visuellement mais toujours lus par VoiceOver ; intitulés en graisse normale (17 px) ; décompte gris « 8/8 » sans « ✓ » bleu redondant (`v058-app.js`). Repli en contraste forcé. 462 contrôles ; 0 violation axe. **Budget : 306 652 octets sur 307 200 ; il reste 548 octets, à libérer avant toute nouvelle évolution** (piste : retirer des règles mortes de `v0602-design.css`, prouvées par `tools/compare-styles.cjs`).
+
 ## Méthode de reprise
 
 - Chaque lot part du dernier lot validé (lots empilés) sur une branche `claude/lotN-…`, avec la numérotation `0.60.3-claude.N`. La version affichée dans l'application reste 0.60.3.

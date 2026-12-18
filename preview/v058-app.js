@@ -52,7 +52,7 @@ function setAttributeIfChanged(el,name,value){if(el&&el.getAttribute(name)!==Str
 function setDisabledIfChanged(el,value){if(el&&el.disabled!==value)el.disabled=value}
 function updateProgress(){
  updateIdentity();const p=activeProgress(),sections=[...document.querySelectorAll('.section')];
- p.counts.forEach((c,i)=>{const el=$('#count'+i);if(el){setText(el,(c.complete?'✓ ':'')+c.n+' / '+c.total);const color=c.complete?'var(--primary)':'';if(el.style.color!==color)el.style.color=color}sections[i]?.classList.toggle('complete',c.complete)});
+ p.counts.forEach((c,i)=>{const el=$('#count'+i);if(el){setText(el,c.n+'/'+c.total);if(el.style.color)el.style.color=''}sections[i]?.classList.toggle('complete',c.complete)});
  setText($('#sectionProgress'),p.completeSections+' / '+cfg.length+' rubriques complètes');setText($('#progressText'),p.pct+' %');
  const bar=$('#progressBar');if(bar.style.width!==p.pct+'%')bar.style.width=p.pct+'%';setAttributeIfChanged($('.track'),'aria-valuenow',p.pct);
  setText($('#progressCount'),p.n+' / '+p.total);setText($('#studentTitle'),d.student?.trim()||'Nouvelle visite');
