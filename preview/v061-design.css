@@ -576,3 +576,22 @@ body .home-session-stat span{overflow-wrap:normal;word-break:normal}
 #signatureDialog #signatureErase:not(:disabled){color:var(--danger)}
 #signatureDialog #signatureStatus{text-align:center}
 @media(max-width:600px){dialog:not(#signatureDialog):not(#privacyDialog)[open]::before{content:'';display:block;width:36px;height:5px;margin:0 auto 6px;border-radius:3px;background:var(--chevron)}}
+
+/* ===== V0.61 — Nouvelle fiche en lignes groupées ===== */
+#quickStart,#quickStart :is(.dialoghead,.quick-action-bar){background:var(--bg)}
+#quickForm .quick-group>h3{margin:18px 0 7px 4px;font-size:13px;line-height:18px;font-weight:400;color:var(--muted)}
+#quickForm .quick-group>.field:not([hidden]){position:relative;display:flex;align-items:center;gap:12px;min-height:48px;margin:0;padding:0 16px;background:var(--paper);border-radius:0}
+#quickForm .quick-group>.field:not([hidden])>span{flex:none;max-width:45%;font-size:17px;font-weight:400;color:var(--ink)}
+#quickForm .quick-group>.field:not([hidden]) :is(select,input){flex:1;min-width:0;min-height:46px;margin:0;padding:0 18px 0 0;border:0;border-radius:0;background:transparent;box-shadow:none;color:var(--muted);font-size:17px;text-align:right;text-align-last:right;-webkit-appearance:none;appearance:none}
+#quickForm .quick-group>.field:not([hidden]) input[type=date]{padding-right:0}
+#quickForm .quick-group>.field:not([hidden]):has(select)::after{content:'';position:absolute;right:18px;top:50%;width:7px;height:7px;margin-top:-5px;border:solid var(--chevron);border-width:0 2px 2px 0;transform:rotate(-45deg);pointer-events:none}
+#quickForm .quick-group>.field:not([hidden])~.field:not([hidden]){border-top:.5px solid var(--separator)}
+#quickForm .quick-group>.field:not([hidden]):not(.field:not([hidden])~.field){border-top-left-radius:12px;border-top-right-radius:12px}
+#quickForm .quick-group>.field:not([hidden]):not(:has(~.field:not([hidden]))){border-bottom-left-radius:12px;border-bottom-right-radius:12px}
+#quickForm .quick-group>.field :is(select,input):focus-visible{outline:3px solid var(--focus-ring);outline-offset:-3px}
+#quickForm .quick-group>.field :is(select,input):disabled{color:var(--muted);opacity:.7}
+body.reading-large #quickForm .quick-group>.field:not([hidden]){flex-wrap:wrap;padding:8px 16px}
+body.reading-large #quickForm .quick-group>.field:not([hidden])>span{max-width:none}
+#quickStart #quickForm .quick-group>h3{margin:18px 0 7px 4px;font-size:13px;line-height:18px;font-weight:400;letter-spacing:0;color:var(--muted)}
+#quickStart #quickForm .quick-action-bar,#quickStart #quickForm .quick-action-bar>p{background:var(--bg)}
+#quickForm .quick-group>.field:not([hidden])>span{margin:0;line-height:22px}

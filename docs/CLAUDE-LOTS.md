@@ -134,7 +134,9 @@ Version ChatGPT mise de côté depuis le 18/12/2026 ; les lots 1 à 9 sont publi
 
 **Mesures.** 446 contrôles Node ; parcours Chromium local aux 3 tailles ; 0 violation axe sur 25 états × 3 apparences × 3 tailles ; HTML 39 832 octets ; ressources initiales 297 361 octets (budget 307 200). Captures avant/après : Chromium en émulation iPhone, données fictives.
 
-**Reste à faire.** « Nouvelle fiche » en lignes groupées façon Réglages (le formulaire doit être restructuré), parcours guidé, PDF. Essai sur iPhone physique.
+**Étape 3 — Nouvelle fiche.** Lignes groupées façon Réglages, en CSS seulement (aucun changement de comportement) : intitulé à gauche, valeur et chevron à droite, séparateurs fins, bloc arrondi, fond gris sur cette feuille. Intitulés raccourcis : « Formation », « Classe », « Élève », « Date », « Élève fictif ». Ressources initiales : 299 604 octets ; HTML : 39 770 octets.
+
+**Reste à faire.** Parcours guidé, PDF, essai sur iPhone physique.
 
 ## Méthode de reprise
 
