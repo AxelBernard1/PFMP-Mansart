@@ -126,3 +126,77 @@ html body.guide-mode .guidehead #openSectionJump .guide-student{grid-column:1/-1
 html body.guide-mode .guidehead #openSectionJump .eyebrow{max-width:none}
 html body.guide-mode.identity-step #sections .guide-current .identity-heading{border:0;padding:0;background:none}
 html body.guide-mode #guideTitle:focus,.guide-summary h2:focus{outline:none}
+/* V0.68 — alignement strict sur les maquettes « Guidé — identification » et « Guidé — rubrique terminée » */
+.guide-nav-slot,.guide-only{display:none}
+html body.guide-mode .guide-only{display:inline}
+html body.guide-mode header .top{display:grid;grid-template-columns:92px minmax(0,1fr) 92px;align-items:center;position:relative;min-height:52px}
+html body.guide-mode header .headtools{display:contents}
+html body.guide-mode header #concealVisit,html body.guide-mode header #settingsBtn,html body.guide-mode header #openHomeMore,html body.guide-mode header #theme{display:none}
+html body.guide-mode header #backHome{grid-column:1;grid-row:1;justify-self:start}
+html body.guide-mode header .guide-nav-slot{display:block;grid-column:2;grid-row:1;min-width:0}
+html body.guide-mode header .guidejump{display:flex;justify-content:center;margin:0;padding:0;min-height:44px}
+html body.guide-mode header #openSectionJump{display:grid;grid-template-columns:minmax(0,auto) auto;justify-content:center;align-items:center;column-gap:3px;max-width:100%;min-height:44px;margin:0;padding:0 4px;border:0;background:none;box-shadow:none;color:var(--ink);text-align:center}
+html body.guide-mode header #openSectionJump .guide-student{grid-column:1/-1;font-size:15px;line-height:19px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body.guide-mode header #openSectionJump .eyebrow{min-width:0;font-size:12px;line-height:16px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body.guide-mode header #openSectionJump .ico{width:10px;height:10px;stroke-width:3;color:var(--muted)}
+html body.guide-mode header #openGuideOptions{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;min-height:44px;padding:0;border:0;background:none;box-shadow:none;font-size:0;color:var(--primary);display:grid;place-items:center}
+html body.guide-mode header #openGuideOptions .ico{width:24px;height:24px;stroke-width:3.2}
+html body.guide-mode .guide-segments{margin:6px 4px 0}
+.guide-segments span.is-current{background:#9dbee3}
+body.dark .guide-segments span.is-current{background:#2f5579}
+html body.guide-mode #guideTitle{margin:22px 4px 0}
+html body.guide-mode.identity-step #sections .guide-current .identity-heading{display:block;margin:22px 16px 7px;font-size:13px;line-height:18px;font-weight:400;letter-spacing:0;color:var(--muted)}
+html body.guide-mode.identity-step #sections .guide-current .identity-heading:first-child{margin-top:16px}
+html body.guide-mode.identity-step #sections .guide-current .grid>.field{min-height:46px;padding:0 16px;column-gap:10px;box-shadow:inset 0 .5px var(--separator)}
+html body.guide-mode.identity-step #sections .guide-current .grid>.field:first-child{box-shadow:none}
+html body.guide-mode.identity-step #sections .guide-current .grid>.field:has([data-field=school]){display:none}
+html body.guide-mode.identity-step #sections .guide-current .grid>.field:has([data-field=school])+.field{box-shadow:none}
+html body.guide-mode.identity-step #sections .guide-current .grid>.field>label,html body.guide-mode.identity-step #sections .guide-current .grid>.field>span{flex:none;max-width:60%;font-size:17px}
+html body.guide-mode.identity-step #sections .guide-current .grid>.field>input,html body.guide-mode.identity-step #sections .guide-current .grid>.field>select{color:var(--muted);font-size:17px}
+html body.guide-mode.identity-step #sections .guide-current .grid>.field>input::placeholder{color:#aeaeb2;opacity:1}
+html body.guide-mode.identity-step #sections .guide-current .grid>.field:is(:has(#visitClassPicker),:has([data-field=student]),:has(#visitJobPicker))::after{content:"";flex:none;width:9px;height:9px;margin:0 3px 0 -2px;border-top:2px solid var(--chevron);border-right:2px solid var(--chevron);transform:rotate(45deg)}
+html body.guide-mode.identity-step #sections .guide-current .grid>.field:is(:has(#visitClassPicker),:has(#visitJobPicker))>.field:not([hidden]){order:3}
+html body.guide-mode.identity-step #sections .guide-current .grid>.field>input[type=date]{flex:none;width:auto;min-height:34px;height:34px;padding:0 11px;border-radius:7px;background:var(--track);color:var(--ink);text-align:center}
+html body.guide-mode.identity-step #sections .guide-current .grid>.field>input[type=date]::-webkit-date-and-time-value{text-align:center}
+html body.guide-mode.identity-step #sections .guide-current .grid>.field>label:has(+input[type=date]),html body.guide-mode.identity-step #sections .guide-current .grid>.field>span:has(+input[type=date]){flex:1}
+html body.guide-mode.identity-step #sections .guide-current .period-field{display:block;padding:0}
+html body.guide-mode.identity-step #sections .guide-current .period-field>#lbl-period{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+html body.guide-mode.identity-step #sections .guide-current .period-dates{display:block;margin:0;padding:0}
+html body.guide-mode.identity-step #sections .guide-current .period-dates>label{display:flex;align-items:center;gap:10px;min-height:46px;margin:0;padding:0 16px;box-shadow:inset 0 .5px var(--separator)}
+html body.guide-mode.identity-step #sections .guide-current .period-dates>label>span{flex:1;font-size:17px;line-height:1.3;color:var(--ink)}
+html body.guide-mode.identity-step #sections .guide-current .period-dates input{flex:none;width:auto;min-height:34px;height:34px;margin:0;padding:0 11px;border:0;border-radius:7px;background:var(--track);font-size:17px;color:var(--ink);text-align:center}
+html body.guide-mode.identity-step #sections .guide-current .period-dates input::-webkit-date-and-time-value{text-align:center}
+html body.guide-mode.identity-step #sections .guide-current .period-field>small{display:block;padding:0 16px 10px}
+html body.guide-mode #sections .criterion .rating label:nth-child(n+2):nth-child(-n+4),html body.guide-mode #sections .criterion .rating label:nth-child(n+2):nth-child(-n+4):has(input:checked){box-shadow:inset 0 .5px var(--separator)}
+.guide-summary .summary-row{min-height:44px;padding:0 16px;box-shadow:inset 0 .5px var(--separator)}
+.guide-summary .summary-row:first-child{box-shadow:none}
+html body.guide-mode.rubric-summary .guide-summary:not([hidden]){padding:30px 8px 0}
+.guide-summary .summary-mark.is-done{background:#1f7a3d}
+.guide-summary h2{margin:14px 0 0;font-size:26px;line-height:31px;letter-spacing:-.3px}
+.guide-summary .summary-sub{margin:4px 0 0;font-size:15px;line-height:20px}
+.guide-summary .summary-list{margin:22px 0 0}
+.guide-summary .summary-note{margin:8px 16px 0;font-size:13px;line-height:18px}
+html body.guide-mode #guideFooter #guidePrev::before,html body.guide-mode #guideFooter #guideNext::after{content:"";display:inline-block;flex:none;width:10px;height:10px;margin:0;border-left:2.6px solid currentColor;border-bottom:2.6px solid currentColor;font-size:0}
+html body.guide-mode #guideFooter #guidePrev::before{transform:rotate(45deg);margin:0 4px 0 4px}
+html body.guide-mode #guideFooter #guideNext::after{transform:rotate(-135deg);margin:0 4px 0 4px}
+html body.guide-mode #guideFooter #guidePrev:disabled{color:#aeaeb2;opacity:1}
+html body.guide-mode #guideFooter .guide-actions>button{display:flex;align-items:center}
+html body.guide-mode.rubric-summary #guideFooter #guidePrev,html body.guide-mode.rubric-summary .guide-count{display:none}
+html body.guide-mode.rubric-summary #guideFooter #guideNext{flex:1 1 100%;margin:6px 8px 0;min-height:50px;border-radius:14px;justify-content:center;font-size:17px;font-weight:600}
+html body.guide-mode.rubric-summary #guideFooter #guideNext::after{content:none}
+html body.guide-mode .guide-hide{display:none}
+html body.guide-mode header #openSectionJump{grid-template-columns:auto auto}
+html body.guide-mode header #openSectionJump .eyebrow{max-width:calc(100vw - 210px)}
+html body.guide-mode.identity-step #sections .guide-current .grid>.field.period-field{display:block;padding:0;box-shadow:none}
+.guide-summary .summary-row span{font-weight:400}
+html body.guide-mode header #openSectionJump{grid-template-columns:fit-content(calc(100vw - 210px)) auto}
+html body.guide-mode header #openSectionJump .eyebrow{max-width:none}
+html body.guide-mode header{padding-bottom:2px}
+html body.guide-mode main{padding-top:0}
+.guide-summary .summary-row small{font-weight:400}
+html body.guide-mode header #openSectionJump{width:auto;min-width:0;height:auto;flex:0 1 auto}
+html body.guide-mode header #openSectionJump{max-width:100%}
+html body.guide-mode header .top{grid-template-columns:80px minmax(0,1fr) 80px}
+html body.guide-mode header .guidejump{padding:0;margin:0;width:100%;min-width:0}
+html body.guide-mode header #openSectionJump{grid-template-columns:fit-content(calc(100% - 13px)) auto;padding:0}
+html body.guide-mode header #openSectionJump .eyebrow{justify-self:stretch;width:auto;max-width:100%;min-width:0}

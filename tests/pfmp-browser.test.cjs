@@ -280,21 +280,21 @@ async function run(browser,origin,width,height){
   assert.equal(await q('guideDetail').textContent(),initialPosition,'return to answered criterion');
   await checkRatingLayout(true);await capture('05-evaluation');
   await choices.nth(4).click();assert.ok(await choices.nth(4).locator('input').isChecked());
-  await click('theme');await page.locator('[data-reading="large"]').click();await click('closeAppearance');
+  await click('openGuideOptions');await click('guideAppearance');await page.locator('[data-reading="large"]').click();await click('closeAppearance');
   const large=await checkRatingLayout(true);assert.ok(large.every(r=>parseFloat(r.font)>=18),'large reading mode maintained when selected');
-  await click('theme');await page.locator('[data-reading="normal"]').click();await click('closeAppearance');
+  await click('openGuideOptions');await click('guideAppearance');await page.locator('[data-reading="normal"]').click();await click('closeAppearance');
   // V0.68 : enchaînement automatique après une première réponse, bilan de fin de rubrique, correction sans saut.
   const flow=await page.evaluate(i=>{const s=steps(),last=s.reduce((a,x,j)=>x.i===i&&x.k?j:a,-1);return {last,k:s[last].k,n:cfg[i].ratings.length}},ratingInfo.i);
   assert.equal(await page.evaluate(k=>d[k]||'',flow.k),'','last criterion of the rubric still empty');
   await page.evaluate(pos=>setMode('guide',pos),flow.last);
   await page.locator('.guide-criterion .rating label').first().click();
   await page.waitForFunction(()=>document.body.classList.contains('rubric-summary'),null,{timeout:5000});
-  await assertVisible(q('guideSummary'));await checkText('guideNext',/^Continuer$/);
+  await assertVisible(q('guideSummary'));await checkText('guideNext',/^Continuer : Savoir-faire$/);assert.ok(!(await q('guidePrev').isVisible()),'summary shows a single action');
   assert.equal(await page.locator('#guideSummary .summary-row').count(),flow.n,'one summary row per criterion');
   assert.equal(await page.evaluate(()=>document.activeElement?.id),'guideSummaryTitle','focus on the summary title');
   await capture('05b-bilan-rubrique');
-  await click('guidePrev');assert.ok(!(await page.evaluate(()=>document.body.classList.contains('rubric-summary'))),'previous leaves the summary');
-  assert.equal(await page.evaluate(()=>guidePos),flow.last,'previous returns to the last criterion');
+  await page.locator('#guideSummary .summary-row').last().click();assert.ok(!(await page.evaluate(()=>document.body.classList.contains('rubric-summary'))),'a summary row leaves the summary');
+  assert.equal(await page.evaluate(()=>guidePos),flow.last,'a summary row opens its criterion');
   await click('guideNext');await page.waitForFunction(()=>document.body.classList.contains('rubric-summary'));
   await click('guideNext');assert.equal(await page.evaluate(()=>guidePos),flow.last+1,'continue opens the next rubric');
   assert.ok(!(await page.evaluate(()=>document.body.classList.contains('rubric-summary'))),'summary closed after continue');
