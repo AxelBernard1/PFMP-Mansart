@@ -27,21 +27,24 @@ async function inspect(data){
  check(raw.slice(xref,xref+4)==='xref','xref location');
  const lines=raw.slice(xref).split('\n'),size=Number(lines[1].split(' ')[1]);
  for(let i=1;i<size;i++){const offset=Number(lines[i+2].slice(0,10));check(raw.slice(offset).startsWith(i+' 0 obj\n'),'xref object '+i)}
- check(raw.includes(hex('Fiche de visite en entreprise')),'document title');
+ check(raw.includes(hex('Fiche de visite de stage ')),'document title');
  check(raw.includes(hex('17/12/2026')),'French date');
  check(raw.includes(hex('ÉLÈVE FICTIF 03')),'accented text');
  check(raw.split(warning).length-1>=2*n,'demo notice in header and footer');
- for(let i=1;i<=n;i++)check(raw.includes(hex('Page '+i+' / '+n)),'page number '+i);
+ for(let i=1;i<=n;i++)check(raw.includes(hex(i+' / '+n)),'page number '+i);check(raw.includes(hex('Page 1 sur '+n)),'page count in header');
  return {raw,n};
 }
 (async()=>{
  const short=await inspect({...input,missingCount:0});
  check(short.n===1,'short file fits one page');
- check(short.raw.includes(hex('Fiche de test complète')),'complete status');
+ check(short.raw.includes(hex('Fiche complète')),'complete status');
  const long=await inspect({...input,missingCount:3,sections:[...input.sections,{title:'Appréciation',rows:[['Observations',Array(180).fill('Exemple fictif d’évaluation.').join(' ')],['Mot long','X'.repeat(800)]]}]});
  check(long.n>=2,'long content paginated');
  check(long.raw.includes(hex('Document provisoire')),'provisional status');
  check(long.raw.includes(hex('1C-MAC')),'class on continuation');
+ const rated=await inspect({...input,missingCount:0,sections:[...input.sections,{title:'Savoir-être',scale:['Très satisfaisant','Satisfaisant','À renforcer','Insuffisant','Non observé'],rows:[['Ponctualité','Satisfaisant',false,true],['Politesse','',false,true]]}]});
+ check(rated.raw.includes(hex('Insuffisant'))&&rated.raw.includes(hex('Non observ')),'rating scale header');
+ check((rated.raw.match(/ c f\n/g)||[]).length===1,'one dot per answered criterion');
  const signature=await inspect({...input,missingCount:3,sections:[...input.sections,...Array.from({length:6},(_,i)=>({title:'Rubrique '+i,rows:[]})),{title:'Signatures',rows:[['Tuteur','',true],['Enseignant','',true],['Élève','',true]]}]});
  check(signature.raw.split(hex('Non signée')).length-1===3,'unsigned signatures correctly marked');
  console.log(count+' PDF structure assertions passed (synthetic input; no visual rendering).');

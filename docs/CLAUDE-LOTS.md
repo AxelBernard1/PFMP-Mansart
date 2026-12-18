@@ -255,3 +255,12 @@ done
 - « Relire le contenu de la fiche » s'ouvre en sous-page : titre « Contenu de la fiche », bouton « ‹ Document de visite » en haut, les autres actions masquées ; ligne de relecture avec chevron iOS.
 - Après le masquage, « Reprendre » rouvre le Document de visite avec un PDF préparé de nouveau (l'ancien reste libéré : pas de lien conservé pendant l'absence).
 - Tests : sous-page et retour, réouverture après masquage, lien PDF renouvelé ; en-tête de dialogue testé sur le premier bouton visible.
+
+## 0.60.3-claude.26 — V0.69 : fin de visite (branche claude/v069-fin-de-visite)
+- Maquettes validées par le propriétaire (canvas, rangée « V0.69 — fin de visite »), réalisées à l'identique.
+- Vérifier la fiche : barre « Fermer / Vérifier la fiche », carte avec anneau d'avancement, nombre d'éléments à compléter et signatures ; listes groupées Contenu (7 rubriques, coche verte ou cercle, compteur) et Signatures (3 signataires) ; barre d'action unique (« Compléter : rubrique », « Recueillir les signatures » ou « Préparer le PDF ») et lien « Préparer un PDF provisoire ». Appréciation et « Autres actions » retirées de ce dialogue.
+- Feuille Signatures (nouvelle) : « ‹ Vérifier », trois signataires, état Signé avec aperçu, heure de signature de la session et « Remplacer », ou bouton « Signer » ; « Préparer le PDF » grisé tant qu'il manque des signatures (PDF provisoire toujours possible). S'appuie sur openSignature sans modifier le contrôleur de signature ; la rubrique Signatures de la vue d'ensemble reste inchangée.
+- Document de visite : miniature du document, nom, « Fiche complète · n signatures · n pages », « Télécharger le PDF », lignes « Ouvrir le PDF » et « Relire le contenu », « Terminer et revenir à l'accueil ».
+- PDF : en-tête logo + lycée + « Fiche de visite de stage — PFMP », date et « Page 1 sur n » ; bandeau Démonstration avec statut sur chaque page ; rubriques numérotées soulignées ; identification sur deux colonnes (libellés courts, classe avec formation) ; critères notés en tableau à une colonne par niveau avec un point bleu ; cadres de signature ; pied de page « PFMP Mansart · DÉMONSTRATION · document non chiffré » et pagination.
+- CSS : règles de la vue d'ensemble fusionnées avec celles du parcours guidé puis dédoublonnées (styles calculés identiques sur 75 états) ; ressources initiales 355 204 octets / 358 400.
+- Tests : PDF (79 contrôles dont tableau à points), parcours navigateur adapté (nouvelle vérification, feuille Signatures, statut du document), axe 0 violation sur 27 états. Version affichée 0.69.
