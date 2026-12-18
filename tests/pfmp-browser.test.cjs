@@ -200,8 +200,8 @@ async function run(browser,origin,width,height){
   await checkText('quickReadyStatus',/La fiche peut être créée/);
   assert.ok(await q('quickSubmit').isEnabled());await checkQuickActionFlow();
   await q('quickDate').scrollIntoViewIfNeeded();
-  const quickPills=await page.evaluate(()=>['quickPeriodStart','quickPeriodEnd','quickDate'].map(id=>{const e=document.getElementById(id),r=e.getBoundingClientRect(),row=e.closest('.field').getBoundingClientRect();return {w:r.width,h:r.height,align:getComputedStyle(e).textAlign,mid:Math.abs((r.top+r.bottom)/2-(row.top+row.bottom)/2),right:row.right-r.right}}));
-  assert.ok(quickPills.every(p=>p.w<=140&&p.h>=34&&p.align==='center'&&p.mid<=1&&p.right>=0),'Nouvelle fiche: compact centred date pills '+JSON.stringify(quickPills));
+  const quickPills=await page.evaluate(()=>['quickPeriodStart','quickPeriodEnd','quickDate'].map(id=>{const e=document.getElementById(id),r=e.getBoundingClientRect(),row=e.closest('.field').getBoundingClientRect();const v=getComputedStyle(e,'::-webkit-date-and-time-value');return {w:r.width,h:r.height,align:getComputedStyle(e).textAlign,last:getComputedStyle(e).textAlignLast,value:v.textAlign,mid:Math.abs((r.top+r.bottom)/2-(row.top+row.bottom)/2),right:row.right-r.right}}));
+  assert.ok(quickPills.every(p=>p.w<=140&&p.h>=34&&p.align==='center'&&/^(center|auto|start)$/.test(p.last)&&p.last!=='right'&&/^(center|-webkit-center|)$/.test(p.value)&&p.mid<=1&&p.right>=0),'Nouvelle fiche: compact centred date pills '+JSON.stringify(quickPills));
   const reachable=await q('quickDate').evaluate(el=>{const r=el.getBoundingClientRect(),at=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return at===el||el.contains(at)});
   assert.ok(reachable,'date field remains reachable without action overlay');
   await q('quickSubmit').scrollIntoViewIfNeeded();await capture('03b-fiche-prete-a-creer');
@@ -242,9 +242,9 @@ async function run(browser,origin,width,height){
   await click('modeGuide');await assertVisible(q('guideTitle'));await audit('a4-guide');await click('openSectionJump');await assertVisible(q('sectionJumpDialog'));await audit('a9-rubriques');await click('closeSectionJump');await q('sectionJumpDialog').waitFor({state:'hidden'});assert.ok(!(await q('visitRing').isVisible()),'progress ring hidden in guide');
   assert.equal(await q('backHome').getAttribute('aria-label'),'Revenir à la fiche','back returns to the record in guide');await click('backHome');assert.equal(await q('modeOverview').getAttribute('aria-pressed'),'true');assert.equal(await q('backHome').getAttribute('aria-label'),'Accueil');await assertVisible(q('visitRing'));
   assert.equal(await identity.locator('[data-field="company"]').inputValue(),'Entreprise fictive Alpha');
-  // V0.68b : la vue d'ensemble garde son formulaire ; seule l'identification du parcours guidé suit la maquette.
-  assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll('#sections .section[data-index="0"] .identity-heading')].map(e=>e.textContent)),['Informations complémentaires'],'overview identification unchanged');
-  assert.equal(await page.evaluate(()=>document.querySelector('#visitJobPicker option').textContent),'Choisir un métier…','overview job placeholder unchanged');
+  // V0.68c : en vue d'ensemble, l'identification dépliée reprend le design du parcours guidé (maquette de référence).
+  assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll('#sections .section[data-index="0"] .identity-heading')].map(e=>e.textContent)),['Élève','Stage','Visite'],'overview identification groups');
+  assert.equal(await page.evaluate(()=>document.querySelector('#visitJobPicker option').textContent),'Choisir','short job placeholder');
   const ratingInfo=await page.evaluate(()=>{const i=cfg.findIndex(s=>s.ratings?.length);return {i,k:cfg[i].ratings[0][0],pos:steps().findIndex(s=>s.i===i)}});
   await page.locator('#sections > .section[data-index="'+ratingInfo.i+'"] > summary').click();
   const rating=page.locator('.criterion').filter({has:page.locator('input[data-choice="'+ratingInfo.k+'"]')});
@@ -256,7 +256,7 @@ async function run(browser,origin,width,height){
    else {assert.ok(Math.abs(rows[0].y-rows[1].y)<=1&&rows[1].x>rows[0].x,'two columns');assert.ok(rows[4].w>rows[0].w&&rows[4].y>=rows[3].y+rows[3].h-1,'neutral response full width');}
    return rows;
   }
-  await checkRatingLayout(false);
+  await checkRatingLayout(true);
   const before=await page.evaluate(()=>activeProgress().n);
   await choices.nth(4).click();assert.ok(await choices.nth(4).locator('input').isChecked());
   assert.equal(await page.evaluate(k=>d[k],ratingInfo.k),'Non observé');
@@ -264,7 +264,7 @@ async function run(browser,origin,width,height){
   await choices.nth(1).click();assert.ok(await choices.nth(1).locator('input').isChecked());
   await page.evaluate(()=>generate());await assertVisible(q('draftDialog'));await audit('a10-proposition');await page.keyboard.press('Escape');await q('draftDialog').waitFor({state:'hidden'});
   assert.equal(await page.evaluate(()=>activeProgress().n),before+1,'replacing a choice does not double-count');
-  assert.equal((await checkRatingLayout(false)).filter(r=>r.selected&&parseFloat(r.border)>=5).length,1,'single explicit selected marker');
+  assert.equal((await checkRatingLayout(true)).filter(r=>r.selected).length,1,'single explicit selected answer');assert.equal(await page.evaluate(k=>[...document.querySelectorAll('input[data-choice="'+k+'"]')].filter(i=>i.checked&&getComputedStyle(i.closest('label'),'::after').borderLeftWidth!=='0px').length,ratingInfo.k),1,'check mark on the selected answer only');
   await page.evaluate(pos=>setMode('guide',pos),ratingInfo.pos);
   await checkText('guideAnswerStatus',/^Renseigné$/);
   assert.equal(await q('guideAnswerStatus').getAttribute('data-complete'),'true');
@@ -307,9 +307,9 @@ async function run(browser,origin,width,height){
   assert.equal(await page.evaluate(()=>guidePos),flow.last,'changing an existing answer does not move on');
   assert.equal(await page.evaluate(()=>document.querySelectorAll('#guideSegments span').length),8,'one segment per rubric');
   await page.evaluate(()=>setMode('guide',0));
-  const pills=await page.evaluate(()=>[...document.querySelectorAll('#sections .guide-current input[type=date]')].filter(e=>e.offsetParent).map(e=>{const r=e.getBoundingClientRect(),row=(e.closest('.period-dates>label')||e.closest('.field')).getBoundingClientRect();return {w:r.width,h:r.height,align:getComputedStyle(e).textAlign,mid:Math.abs((r.top+r.bottom)/2-(row.top+row.bottom)/2),right:row.right-r.right}}));
+  const pills=await page.evaluate(()=>[...document.querySelectorAll('#sections .guide-current input[type=date]')].filter(e=>e.offsetParent).map(e=>{const r=e.getBoundingClientRect(),row=(e.closest('.period-dates>label')||e.closest('.field')).getBoundingClientRect();const v=getComputedStyle(e,'::-webkit-date-and-time-value');return {w:r.width,h:r.height,align:getComputedStyle(e).textAlign,last:getComputedStyle(e).textAlignLast,value:v.textAlign,mid:Math.abs((r.top+r.bottom)/2-(row.top+row.bottom)/2),right:row.right-r.right}}));
   assert.equal(pills.length,3,'three date pills in guided identification');
-  assert.ok(pills.every(p=>p.w<=140&&p.h>=34&&p.align==='center'&&p.mid<=1&&p.right>=0),'compact centred date pills '+JSON.stringify(pills));
+  assert.ok(pills.every(p=>p.w<=140&&p.h>=34&&p.align==='center'&&p.last==='center'&&/^(center|-webkit-center|)$/.test(p.value)&&p.mid<=1&&p.right>=0),'compact centred date pills '+JSON.stringify(pills));
   await click('openGuideOptions');await checkDialogHeader('guideOptions');await audit('a6-options-visite');await click('guideOverview');await assertVisible(q('visitRing'));
   assert.equal(await page.evaluate(k=>d[k],ratingInfo.k),'Non observé','choice retained when changing modes');
   console.log('PASS '+width+'×'+height+' : réponses, indicateurs, progression et lecture agrandie');
