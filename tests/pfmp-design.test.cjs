@@ -5,7 +5,7 @@ const root=path.join(__dirname,'..','preview'),html=fs.readFileSync(path.join(ro
 const active=html.match(/<link rel="stylesheet" href="\.\/(v\d+-design\.css)">/)?.[1];
 assert.ok(active,'active local design stylesheet');
 const css=fs.readFileSync(path.join(root,active),'utf8');
-function tokens(selector){const block=css.split(selector+' {')[1]?.split('}')[0];assert.ok(block,'palette '+selector);return Object.fromEntries([...block.matchAll(/--([\w-]+):\s*(#[\da-fA-F]{6})\s*;/g)].map(m=>[m[1],m[2]]))}
+function tokens(selector){const block=css.split(new RegExp('(?:^|[}\\s])'+selector.replace('.','\\.')+' ?\\{'))[1]?.split('}')[0];assert.ok(block,'palette '+selector);return Object.fromEntries([...block.matchAll(/--([\w-]+):\s*(#[\da-fA-F]{6})\s*(?:;|$)/g)].map(m=>[m[1],m[2]]))}
 const light=tokens(':root'),dark={...light,...tokens('body.dark')};
 function lum(color){assert.match(color,/^#[0-9a-f]{6}$/i);return color.slice(1).match(/../g).map(s=>parseInt(s,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0)}
 function ratio(a,b){const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}

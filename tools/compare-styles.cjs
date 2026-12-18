@@ -24,7 +24,13 @@ async function run(origin,width,height){
  await theme('dark','large');await take('visite-sombre-agrandi');await theme('light','normal');
  await pg.click('#visitDashboardGuide');await take('guide');await pg.click('#modeOverview');
  await pg.click('#reviewVisit');await take('verification');await pg.keyboard.press('Escape');
+ await pg.click('#visitDashboardGuide');await pg.click('#openGuideOptions');await take('options-visite');await pg.keyboard.press('Escape');await pg.click('#modeOverview');
+ await pg.click('#sections > .section:last-child > summary');await pg.locator('[data-sign="sigTutor"]').first().click();await take('signature');await pg.click('#signatureCancel');
+ await pg.evaluate(()=>scrollTo(0,0));await pg.click('#concealVisit');await take('confidentialite');await pg.click('#privacyResume');
  await pg.click('#backHome');await pg.evaluate(()=>{const e=document.getElementById('homeDate');if(e)e.textContent='Date figée'});await take('accueil-en-cours');
+ for(const [opener,name] of [['moreSettings','preferences'],['openPlanning','planning'],['openGrid','grilles'],['openFullBackup','sauvegarde']]){await pg.click('#openHomeMore');if(!(await pg.locator('#'+opener).isVisible()))await pg.locator('#homeAdvancedTools summary').click();await pg.click('#'+opener);await take(name);for(let i=0;i<3;i++)await pg.keyboard.press('Escape')}
+ await pg.click('#homeClasses');await pg.click('#rosterAll');await take('mes-classes');await pg.locator('#rosterDialog .roster-row').first().click();await take('fiche-eleve');for(let i=0;i<3;i++)await pg.keyboard.press('Escape');
+ await pg.click('#homeClasses');await pg.click('#openRosterImport');await take('ajout-eleve');for(let i=0;i<3;i++)await pg.keyboard.press('Escape');
  await b.close();return states;
 }
 (async()=>{

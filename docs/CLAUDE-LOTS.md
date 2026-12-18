@@ -149,6 +149,21 @@ Demande du propriétaire : indiquer les dates du stage dès la création, avec u
 - Tests : `pfmp-period` (15 contrôles, fonction réelle) ; parcours navigateur : fin antérieure refusée, dates enregistrées avec la fiche, aller-retour de la sauvegarde. 462 contrôles ; 0 violation axe. Ressources initiales : 305 889 octets sur 307 200, la marge est désormais faible.
 - Limite : le calendrier affiché dépend du navigateur (calendrier iOS sur iPhone) ; non essayé sur iPhone physique.
 
+## V0.63 — rubriques comme la maquette (branche `claude/v063-rubriques-maquette`)
+
+Demande du propriétaire. Liste des rubriques : pastille verte avec coche pour une rubrique complète, cercle vide sinon ; numéros masqués visuellement mais toujours lus par VoiceOver ; intitulés en graisse normale (17 px) ; décompte gris « 8/8 » sans « ✓ » bleu redondant (`v058-app.js`). Repli en contraste forcé. 462 contrôles ; 0 violation axe. **Budget : 306 652 octets sur 307 200 ; il reste 548 octets, à libérer avant toute nouvelle évolution** (piste : retirer des règles mortes de `v0602-design.css`, prouvées par `tools/compare-styles.cjs`).
+
+## V0.64 — allègement sans perte de fonctionnalité, budgets relevés (branche `claude/v064-allegement`, partie de V0.63)
+
+Demande du propriétaire : alléger l'application sans perte de fonctionnalité, et relever la limite de taille.
+- `tools/prune-dead-selectors.cjs` (nouveau) : retire les sélecteurs dont une classe ou un identifiant (hors `:not`, `:is`, `:where`, `:has`) n'apparaît nulle part dans le HTML ni dans les scripts actifs ; préfixes dynamiques protégés (`home-recent-state`, `record-state`). Résultat : 120 sélecteurs et 106 règles retirés, visant 24 éléments disparus (`homecard`, `profilebar`, `privacy-notice`, `quicklinks`, etc.).
+- `tools/dedupe-css.cjs` sur les deux feuilles : 58 déclarations toujours écrasées retirées.
+- Résultat : ressources initiales 306 652 → 296 510 octets ; base 881 → 767 règles ; feuilles réécrites en forme compacte (commentaires retirés).
+- Preuve : `tools/compare-styles.cjs`, étendu à 25 états par taille (signature, confidentialité, options, planning, grilles, sauvegarde, Mes classes, fiche élève, ajout d'élève), donne des styles calculés identiques sur 75 états, comparés à V0.63. L'outil détecte une modification volontaire d'une seule taille de police. Limite : survol et focus non comparés.
+- Budgets relevés à la demande du propriétaire : HTML 40 → 48 Kio, ressources initiales 300 → 350 Kio (`pfmp-assets`, `CLAUDE.md`). Marge actuelle : 9 115 octets de HTML, 61 890 octets de ressources.
+- Tests de forme rendus indépendants de la mise en page du texte CSS (`@media (…)`, `:root{`, dernière déclaration sans `;`). Test navigateur : nombres de règles 767 / 390 au lieu de la comparaison règle par règle avec `v0602-design.css`.
+- 462 contrôles ; 3 parcours ; 0 violation axe ; contrôle racine (Chromium) réussi.
+
 ## Méthode de reprise
 
 - Chaque lot part du dernier lot validé (lots empilés) sur une branche `claude/lotN-…`, avec la numérotation `0.60.3-claude.N`. La version affichée dans l'application reste 0.60.3.
