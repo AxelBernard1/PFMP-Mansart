@@ -242,9 +242,9 @@ async function run(browser,origin,width,height){
   await click('modeGuide');await assertVisible(q('guideTitle'));await audit('a4-guide');await click('openSectionJump');await assertVisible(q('sectionJumpDialog'));await audit('a9-rubriques');await click('closeSectionJump');await q('sectionJumpDialog').waitFor({state:'hidden'});assert.ok(!(await q('visitRing').isVisible()),'progress ring hidden in guide');
   assert.equal(await q('backHome').getAttribute('aria-label'),'Revenir à la fiche','back returns to the record in guide');await click('backHome');assert.equal(await q('modeOverview').getAttribute('aria-pressed'),'true');assert.equal(await q('backHome').getAttribute('aria-label'),'Accueil');await assertVisible(q('visitRing'));
   assert.equal(await identity.locator('[data-field="company"]').inputValue(),'Entreprise fictive Alpha');
-  // V0.68b : identification identique à la maquette de référence, aussi en vue d'ensemble.
-  const overviewIdentity=await page.evaluate(()=>{const sec=document.querySelector('#sections .section[data-index="0"]');return {labels:[...sec.querySelectorAll('.guide-only')].filter(e=>e.offsetParent).map(e=>e.textContent.trim()),groups:[...sec.querySelectorAll('.identity-heading')].map(e=>e.textContent),school:!!sec.querySelector('[data-field=school]')?.offsetParent}});
-  if(await identity.evaluate(e=>e.open)){assert.deepEqual(overviewIdentity.groups,['Élève','Stage','Visite'],'three identity groups');assert.ok(overviewIdentity.labels.includes('Date de visite')&&overviewIdentity.labels.includes('Tuteur'),'short labels in overview');assert.ok(!overviewIdentity.school,'school row hidden as in the reference');}
+  // V0.68b : la vue d'ensemble garde son formulaire ; seule l'identification du parcours guidé suit la maquette.
+  assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll('#sections .section[data-index="0"] .identity-heading')].map(e=>e.textContent)),['Informations complémentaires'],'overview identification unchanged');
+  assert.equal(await page.evaluate(()=>document.querySelector('#visitJobPicker option').textContent),'Choisir un métier…','overview job placeholder unchanged');
   const ratingInfo=await page.evaluate(()=>{const i=cfg.findIndex(s=>s.ratings?.length);return {i,k:cfg[i].ratings[0][0],pos:steps().findIndex(s=>s.i===i)}});
   await page.locator('#sections > .section[data-index="'+ratingInfo.i+'"] > summary').click();
   const rating=page.locator('.criterion').filter({has:page.locator('input[data-choice="'+ratingInfo.k+'"]')});
