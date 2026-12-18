@@ -231,7 +231,7 @@ function refreshVisitDashboard(p){
  if(panel.dataset.phase!==stage.phase)panel.dataset.phase=stage.phase;
  setText($('#visitDashboardTitle'),stage.phase==='content'?'À compléter':stage.phase==='signatures'?'Prête à signer':'Prête à relire');
  setText($('#visitDashboardPercent'),p.pct+' %');setText($('#visitDashboardSections'),p.completeSections+'/'+cfg.length);setText($('#visitDashboardSignatures'),signed+'/'+sigs.length);
- const bar=$('#visitDashboardBar');if(bar.style.width!==p.pct+'%')bar.style.width=p.pct+'%';panel.style.setProperty('--p',p.pct);
+ const bar=$('#visitDashboardBar');if(bar.style.width!==p.pct+'%')bar.style.width=p.pct+'%';$('#visitView').style.setProperty('--p',p.pct);
  setAttributeIfChanged(panel.querySelector('[role=progressbar]'),'aria-valuenow',p.pct);
  setText($('#visitNextLabel'),stage.phase==='content'?'Prochaine rubrique · '+stage.missing+' attendu(s)':stage.phase==='signatures'?'Finalisation · '+stage.missing+' signature(s)':'Finalisation');
  setText($('#visitNextTitle'),stage.phase==='content'?cfg[stage.index].title:stage.phase==='signatures'?'Vérifier avant de signer':'Relire et préparer le PDF');
