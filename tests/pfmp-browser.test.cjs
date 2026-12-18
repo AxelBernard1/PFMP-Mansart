@@ -242,9 +242,9 @@ async function run(browser,origin,width,height){
   await click('modeGuide');await assertVisible(q('guideTitle'));await audit('a4-guide');await click('openSectionJump');await assertVisible(q('sectionJumpDialog'));await audit('a9-rubriques');await click('closeSectionJump');await q('sectionJumpDialog').waitFor({state:'hidden'});assert.ok(!(await q('visitRing').isVisible()),'progress ring hidden in guide');
   assert.equal(await q('backHome').getAttribute('aria-label'),'Revenir à la fiche','back returns to the record in guide');await click('backHome');assert.equal(await q('modeOverview').getAttribute('aria-pressed'),'true');assert.equal(await q('backHome').getAttribute('aria-label'),'Accueil');await assertVisible(q('visitRing'));
   assert.equal(await identity.locator('[data-field="company"]').inputValue(),'Entreprise fictive Alpha');
-  // V0.68b : la vue d'ensemble garde son formulaire ; seule l'identification du parcours guidé suit la maquette.
-  assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll('#sections .section[data-index="0"] .identity-heading')].map(e=>e.textContent)),['Informations complémentaires'],'overview identification unchanged');
-  assert.equal(await page.evaluate(()=>document.querySelector('#visitJobPicker option').textContent),'Choisir un métier…','overview job placeholder unchanged');
+  // V0.68c : en vue d'ensemble, l'identification dépliée reprend le design du parcours guidé (maquette de référence).
+  assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll('#sections .section[data-index="0"] .identity-heading')].map(e=>e.textContent)),['Élève','Stage','Visite'],'overview identification groups');
+  assert.equal(await page.evaluate(()=>document.querySelector('#visitJobPicker option').textContent),'Choisir','short job placeholder');
   const ratingInfo=await page.evaluate(()=>{const i=cfg.findIndex(s=>s.ratings?.length);return {i,k:cfg[i].ratings[0][0],pos:steps().findIndex(s=>s.i===i)}});
   await page.locator('#sections > .section[data-index="'+ratingInfo.i+'"] > summary').click();
   const rating=page.locator('.criterion').filter({has:page.locator('input[data-choice="'+ratingInfo.k+'"]')});
@@ -256,7 +256,7 @@ async function run(browser,origin,width,height){
    else {assert.ok(Math.abs(rows[0].y-rows[1].y)<=1&&rows[1].x>rows[0].x,'two columns');assert.ok(rows[4].w>rows[0].w&&rows[4].y>=rows[3].y+rows[3].h-1,'neutral response full width');}
    return rows;
   }
-  await checkRatingLayout(false);
+  await checkRatingLayout(true);
   const before=await page.evaluate(()=>activeProgress().n);
   await choices.nth(4).click();assert.ok(await choices.nth(4).locator('input').isChecked());
   assert.equal(await page.evaluate(k=>d[k],ratingInfo.k),'Non observé');
@@ -264,7 +264,7 @@ async function run(browser,origin,width,height){
   await choices.nth(1).click();assert.ok(await choices.nth(1).locator('input').isChecked());
   await page.evaluate(()=>generate());await assertVisible(q('draftDialog'));await audit('a10-proposition');await page.keyboard.press('Escape');await q('draftDialog').waitFor({state:'hidden'});
   assert.equal(await page.evaluate(()=>activeProgress().n),before+1,'replacing a choice does not double-count');
-  assert.equal((await checkRatingLayout(false)).filter(r=>r.selected&&parseFloat(r.border)>=5).length,1,'single explicit selected marker');
+  assert.equal((await checkRatingLayout(true)).filter(r=>r.selected).length,1,'single explicit selected answer');assert.equal(await page.evaluate(k=>[...document.querySelectorAll('input[data-choice="'+k+'"]')].filter(i=>i.checked&&getComputedStyle(i.closest('label'),'::after').borderLeftWidth!=='0px').length,ratingInfo.k),1,'check mark on the selected answer only');
   await page.evaluate(pos=>setMode('guide',pos),ratingInfo.pos);
   await checkText('guideAnswerStatus',/^Renseigné$/);
   assert.equal(await q('guideAnswerStatus').getAttribute('data-complete'),'true');
