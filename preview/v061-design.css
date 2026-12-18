@@ -595,3 +595,32 @@ body.reading-large #quickForm .quick-group>.field:not([hidden])>span{max-width:n
 #quickStart #quickForm .quick-group>h3{margin:18px 0 7px 4px;font-size:13px;line-height:18px;font-weight:400;letter-spacing:0;color:var(--muted)}
 #quickStart #quickForm .quick-action-bar,#quickStart #quickForm .quick-action-bar>p{background:var(--bg)}
 #quickForm .quick-group>.field:not([hidden])>span{margin:0;line-height:22px}
+
+/* ===== V0.61b — écran de visite conforme à la maquette : sans bandeau ===== */
+body:not(.home-mode):not(.guide-mode) header .progressrow{display:none}
+body:not(.home-mode) header .headidentity{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+body:not(.home-mode) header{background:var(--bg);border:0;box-shadow:none}
+body:not(.home-mode) header .top{width:100%}
+body:not(.home-mode) header .headtools{flex:1;display:flex;align-items:center;justify-content:flex-end}
+body:not(.home-mode) #backHome{order:-1;margin-right:auto;width:auto;padding:0 8px 0 4px;gap:4px;display:flex;align-items:center;font-size:17px;font-weight:400;color:var(--primary)}
+body:not(.home-mode) #backHome .ico{display:none}
+body:not(.home-mode) #backHome::before{content:'';width:10px;height:10px;border:solid currentColor;border-width:0 0 2.5px 2.5px;transform:rotate(45deg);margin-right:2px}
+body:not(.home-mode) #backHome::after{content:'Accueil'}
+body:not(.guide-mode) #visitView>.intro{display:grid;grid-template-columns:104px minmax(0,1fr);column-gap:18px;align-items:center}
+#visitView .intro .eyebrow{display:none}
+body:not(.guide-mode) #visitView>.intro>.status{grid-column:2;margin-top:6px}
+#visitRing.visit-ring{display:block;grid-row:1/span 2;position:relative;width:104px;height:104px;counter-reset:pct var(--p,0)}
+.visit-ring::before{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--primary) calc(var(--p,0)*1%),var(--track) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 11px),#000 calc(100% - 10.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 11px),#000 calc(100% - 10.5px))}
+.visit-ring::after{content:counter(pct) '\00a0%';position:absolute;inset:0;display:grid;place-items:center;font-size:24px;font-weight:700;letter-spacing:-.3px;color:var(--ink)}
+body #visitDashboardPercent,body .visit-dashboard-kicker{display:none}
+#visitView>.viewtabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;margin:20px 0;padding:2px;border:0;border-radius:9px;background:var(--track)}
+#visitView>.viewtabs button{min-height:36px;margin:0;border:0;border-radius:7px;background:transparent;box-shadow:none;color:var(--ink);font-size:15px;font-weight:500}
+#visitView>.viewtabs button[aria-pressed=true]{background:var(--paper);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+@media(max-width:360px){body:not(.guide-mode) #visitView>.intro{grid-template-columns:84px minmax(0,1fr);column-gap:14px}#visitRing.visit-ring{width:84px;height:84px}.visit-ring::after{font-size:20px}}
+@media(forced-colors:active){.visit-ring::before{forced-color-adjust:none;border:3px solid CanvasText;background:none}}
+html body:not(.home-mode):not(.guide-mode) #visitView>.intro{display:grid;grid-template-columns:104px minmax(0,1fr);column-gap:18px;align-items:center;margin:8px 0 0}
+body.guide-mode #visitRing{display:none}
+@media(max-width:360px){html body:not(.home-mode):not(.guide-mode) #visitView>.intro{grid-template-columns:84px minmax(0,1fr);column-gap:14px}}
+#signatureDialog .dialoghead button{min-width:44px;padding:0 4px;border:0;background:transparent;box-shadow:none;color:var(--primary);font-size:17px;font-weight:400}
+#signatureDialog .dialoghead #signatureSave{font-weight:600;background:transparent;color:var(--primary)}
+#signatureDialog .dialoghead #signatureSave:disabled{color:var(--muted);opacity:1}

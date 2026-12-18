@@ -215,8 +215,13 @@ async function run(browser,origin,width,height){
   assert.ok(!(await q('settingsBtn').isVisible()),'settings kept out of visit header');
   assert.ok(await q('concealVisit').isVisible(),'privacy control remains visible');
   for(const id of footerActions){const rect=await q(id).boundingBox();assert.ok(rect&&rect.height>=44&&rect.width>=44,id+' touch target')}
-  const introLayout=await q('visitView').locator('.intro').evaluate(el=>{const title=el.firstElementChild.getBoundingClientRect(),status=el.querySelector('.status').getBoundingClientRect();return {display:getComputedStyle(el).display,titleBottom:title.bottom,statusTop:status.top,titleLeft:title.left,statusLeft:status.left}});
-  assert.equal(introLayout.display,'block');assert.ok(introLayout.titleBottom<=introLayout.statusTop+1&&Math.abs(introLayout.titleLeft-introLayout.statusLeft)<=1,'visit identity and status vertically aligned');
+  // V0.61b : anneau d'avancement à gauche, identité et statut alignés à sa droite (pas de bandeau).
+  const introLayout=await q('visitView').locator('.intro').evaluate(el=>{const ring=el.querySelector('#visitRing').getBoundingClientRect(),title=el.querySelector(':scope>div').getBoundingClientRect(),status=el.querySelector('.status').getBoundingClientRect();return {display:getComputedStyle(el).display,ringRight:ring.right,ringWidth:ring.width,titleBottom:title.bottom,statusTop:status.top,titleLeft:title.left,statusLeft:status.left,pct:getComputedStyle(el.querySelector('#visitRing')).getPropertyValue('--p').trim()}});
+  assert.equal(introLayout.display,'grid');assert.ok(introLayout.ringWidth>=80&&introLayout.ringRight<=introLayout.titleLeft-8,'progress ring beside identity');
+  assert.ok(introLayout.titleBottom<=introLayout.statusTop+1&&Math.abs(introLayout.titleLeft-introLayout.statusLeft)<=1,'visit identity and status vertically aligned');
+  assert.equal(introLayout.pct+' %',await q('progressText').textContent(),'ring shows real progress');
+  const band=await page.locator('header .headidentity').boundingBox();
+  assert.ok(band.width<=1&&band.height<=1&&!(await page.locator('header .progressrow').isVisible()),'no header band in overview (title kept for screen readers)');
   const identity=page.locator('#sections > .section[data-index="0"]');
   await assertVisible(q('visitDashboard'));await checkText('visitDashboardTitle',/^À compléter$/);await checkText('visitNextTitle',/^Identification$/);await capture('04-vue-ensemble');
   assert.equal(await q('visitDashboardPercent').textContent(),await q('progressText').textContent());

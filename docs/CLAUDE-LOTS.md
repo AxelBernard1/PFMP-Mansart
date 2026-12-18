@@ -136,6 +136,8 @@ Version ChatGPT mise de côté depuis le 18/12/2026 ; les lots 1 à 9 sont publi
 
 **Étape 3 — Nouvelle fiche.** Lignes groupées façon Réglages, en CSS seulement (aucun changement de comportement) : intitulé à gauche, valeur et chevron à droite, séparateurs fins, bloc arrondi, fond gris sur cette feuille. Intitulés raccourcis : « Formation », « Classe », « Élève », « Date », « Élève fictif ». Ressources initiales : 299 604 octets ; HTML : 39 770 octets.
 
+**V0.61b — vue d'ensemble conforme à la maquette** (demande du propriétaire : retirer le bandeau). Bandeau de visite supprimé (logo, « Visite de stage », barre de progression) : le titre de niveau 1 reste lisible par VoiceOver, et la barre reste en parcours guidé. En haut : « ‹ Accueil » et les icônes. Anneau d'avancement à côté du nom (pourcentage issu de la progression réelle). Sélecteur « Vue d'ensemble / Parcours guidé » déplacé sous l'identité, en contrôle segmenté iOS. Signature : « Annuler » et « Valider » en liens texte. Test navigateur adapté : anneau à côté de l'identité, même pourcentage que la progression, bandeau absent. 446 contrôles ; 0 violation axe ; ressources initiales 303 121 octets.
+
 **Reste à faire.** Parcours guidé, PDF, essai sur iPhone physique.
 
 ## Méthode de reprise
