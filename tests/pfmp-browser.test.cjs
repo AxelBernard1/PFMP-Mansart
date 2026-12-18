@@ -107,16 +107,16 @@ async function run(browser,origin,width,height){
    assert.ok(geometry.barTop>=geometry.lastBottom-1,'action follows all fields');
   }
   async function checkReviewPhase(title,primary){
-   await assertVisible(q('reviewDialog'));await checkText('reviewPhaseTitle',new RegExp('^'+title+'$'));
+   await assertVisible(q('reviewDialog'));await checkText('reviewPhaseTitle',title instanceof RegExp?title:new RegExp('^'+title+'$'));
    assert.deepEqual(await q('reviewPrimary').locator('button:visible').evaluateAll(nodes=>nodes.map(b=>b.id)),[primary],'one primary action');
-   assert.equal(await q('reviewOther').evaluate(e=>e.open),false,'secondary actions collapsed');
+   assert.ok(await q('reviewSecondary').locator('button:visible').count()<=1,'at most one discreet secondary action');
    assert.equal(await q('reviewDialog').locator('button.primary:visible').count(),1,'one prominent action');
    await checkPanelWidth('reviewDialog');await checkDialogHeader('reviewDialog');
-   const actionOrder=await q('reviewDialog').evaluate(el=>{const list=el.querySelector('#reviewList'),action=el.querySelector('#reviewPrimary'),warning=el.querySelector('.review-alert');return !!(warning.compareDocumentPosition(action)&Node.DOCUMENT_POSITION_FOLLOWING)&&!!(action.compareDocumentPosition(list)&Node.DOCUMENT_POSITION_FOLLOWING)});
-   assert.ok(actionOrder,'warning then primary action then review list');
+   const actionOrder=await q('reviewDialog').evaluate(el=>{const list=el.querySelector('#reviewList'),sigsList=el.querySelector('#reviewSigList'),action=el.querySelector('#reviewPrimary');return !!(list.compareDocumentPosition(sigsList)&Node.DOCUMENT_POSITION_FOLLOWING)&&!!(sigsList.compareDocumentPosition(action)&Node.DOCUMENT_POSITION_FOLLOWING)});
+   assert.ok(actionOrder,'content, then signatures, then the action bar');
+   assert.equal(await q('reviewList').locator('.reviewrow').count(),7,'seven content rubrics');assert.equal(await q('reviewSigList').locator('.reviewrow').count(),3,'three signatories');
   }
   async function reviewSecondaryAction(id){
-   if(!(await q(id).isVisible()))await q('reviewOther').locator('summary').click();
    await click(id);
   }
   async function interruptAndResume(sensitiveId){
@@ -314,8 +314,12 @@ async function run(browser,origin,width,height){
   assert.equal(await page.evaluate(k=>d[k],ratingInfo.k),'Non observé','choice retained when changing modes');
   console.log('PASS '+width+'×'+height+' : réponses, indicateurs, progression et lecture agrandie');
   await click('reviewVisit');await assertVisible(q('reviewDialog'));
-  await checkReviewPhase('Contenu à compléter','reviewMissing');await capture('06-relecture');
-  await reviewSecondaryAction('reviewSign');await assertVisible(page.locator('[data-sign="sigTutor"]'));
+  await checkReviewPhase(/^\d+ éléments? à compléter$/,'reviewMissing');assert.match(await q('reviewMissing').textContent(),/^Compléter : /);await capture('06-relecture');
+  // V0.69 : feuille Signatures depuis la vérification.
+  await q('reviewSigList').locator('.reviewrow').first().click();await assertVisible(q('signSheet'));await checkDialogHeader('signSheet');await audit('a11-signatures');
+  for(const role of ['Tuteur / employeur','Enseignant référent','Élève'])assert.ok(await q('signSheet').getByRole('button',{name:'Signer : '+role,exact:true}).isVisible(),'sheet signer '+role);
+  await checkText('signSheetCount',/^Signataires · 0 sur 3$/);
+  await click('closeSignSheet');await click('closeReview');await page.evaluate(()=>gotoSection(7));await assertVisible(page.locator('[data-sign="sigTutor"]'));
   assert.equal(await page.locator('#sections .sig-pad:visible').count(),0,'unsigned signature previews hidden');
   assert.equal(await page.locator('#sections [data-clear]:visible').count(),0,'no clear action for unsigned cards');
   assert.ok(await page.getByRole('button',{name:'Signer : Tuteur / employeur',exact:true}).isVisible());
@@ -353,6 +357,9 @@ async function run(browser,origin,width,height){
   assert.equal(await page.locator('#sigTutor').evaluate(e=>e.parentElement.hidden),false,'validated signature preview shown');
   assert.equal(await page.locator('[data-clear="sigTutor"]').evaluate(e=>e.hidden),false,'clear action available for signed card');
   assert.ok(await page.getByRole('button',{name:'Remplacer la signature : Tuteur / employeur',exact:true}).isVisible());
+  await click('reviewVisit');await q('reviewSigList').locator('.reviewrow').first().click();await assertVisible(q('signSheet'));
+  await checkText('signSheetCount',/^Signataires · 1 sur 3$/);assert.equal(await q('signSheet').locator('.sign-row.is-signed img.sign-preview').count(),1,'signed preview in sheet');assert.match(await q('signSheet').locator('.sign-row.is-signed .sign-sub').textContent(),/^Signé le /,'signature time shown');
+  await click('closeSignSheet');await click('closeReview');
   // Interrupt a replacement: the committed signature must survive.
   const signatureBefore=await page.evaluate(()=>d.sigTutor);
   await page.locator('[data-sign="sigTutor"]').click();await assertVisible(q('signatureDialog'));
@@ -383,7 +390,7 @@ async function run(browser,origin,width,height){
   assert.equal(await page.locator('[data-clear="sigTutor"]').evaluate(e=>e.hidden),true,'invalidated clear action hidden');
   console.log('PASS '+width+'×'+height+' : signature, refus et acceptation de la modification');
   await click('reviewVisit');await assertVisible(q('reviewDialog'));await reviewSecondaryAction('reviewPDF');await checkDialogHeader('finishDialog');await assertVisible(q('finishDownload'));
-  await checkText('finishState',/PDF prêt/);
+  await checkText('finishState',/^Document provisoire · \d+ signatures? · \d+ pages?$/);
   const pdfLinks=await q('finishLinks').locator('a').evaluateAll(nodes=>nodes.map(e=>e.id));
   assert.deepEqual(pdfLinks,['finishDownload','finishOpen'],'download is first action');
   await checkPanelWidth('finishDialog');
@@ -490,7 +497,6 @@ async function run(browser,origin,width,height){
   assert.equal(await summary.inputValue(),probe,'textarea round trip');
   assert.equal(await page.locator('#pfmp-probe').count(),0,'no HTML element after re-render');
   await click('reviewVisit');await assertVisible(q('reviewDialog'));
-  assert.equal(await q('reviewSummary').textContent(),probe,'review renders plain text');
   await reviewSecondaryAction('reviewPDF');await assertVisible(q('finishDownload'));
   assert.ok((await q('finishPreviewContent').textContent()).includes(probe),'PDF preview renders plain text');
   assert.equal(await page.locator('#pfmp-probe').count(),0,'no HTML element in preview');
@@ -525,7 +531,7 @@ async function run(browser,origin,width,height){
   await click('quickPrevious');await assertVisible(q('visitView'));
   // Complete synthetic content via the same rendering path; no real signature created.
   await page.evaluate(()=>{for(const section of cfg.slice(0,-1)){for(const [k,,type,required] of section.fields||[])if(required&&!done(k))d[k]=type==='date'?'2026-12-17':'Texte fictif';for(const [k] of section.ratings||[])d[k]='Non observé';for(const [k,,opts,multi,required] of section.groups||[])if(required)d[k]=multi?[opts[0]]:opts[0]}d.company='Entreprise fictive Alpha';d.summary='Exemple fictif : l’élève respecte les consignes et progresse dans les tâches confiées.';for(const [k] of sigs)delete d[k];render();persist();setMode('overview')});
-  await click('reviewVisit');await checkReviewPhase('Signatures à recueillir','reviewSign');
+  await click('reviewVisit');await checkReviewPhase('Contenu complet','reviewSign');
   assert.ok(!(await q('reviewMissing').isVisible()),'completed content requires no correction');
   await click('closeReview');
   // Exercise the ready-state calculation with previously generated synthetic signature image.

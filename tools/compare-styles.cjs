@@ -22,9 +22,9 @@ async function run(origin,width,height){
  await pg.fill('#quickDate','2026-12-17');await take('nouvelle-fiche-prete');await pg.click('#quickSubmit');await pg.waitForSelector('#visitView:not([hidden])');
  await take('visite');await pg.click('#sections > .section:first-child > summary');await take('rubrique-ouverte');
  await theme('dark','large');await take('visite-sombre-agrandi');await theme('light','normal');
- await pg.click('#modeGuide');await take('guide');await pg.click('#modeOverview');
+ await pg.click('#modeGuide');await take('guide');await pg.evaluate(()=>setMode('overview'));
  await pg.click('#reviewVisit');await take('verification');await pg.keyboard.press('Escape');
- await pg.click('#modeGuide');await pg.click('#openGuideOptions');await take('options-visite');await pg.keyboard.press('Escape');await pg.click('#modeOverview');
+ await pg.click('#modeGuide');await pg.click('#openGuideOptions');await take('options-visite');await pg.keyboard.press('Escape');await pg.evaluate(()=>setMode('overview'));
  await pg.click('#sections > .section:last-child > summary');await pg.locator('[data-sign="sigTutor"]').first().click();await take('signature');await pg.click('#signatureCancel');
  await pg.evaluate(()=>scrollTo(0,0));await pg.click('#concealVisit');await take('confidentialite');await pg.click('#privacyResume');
  await pg.click('#backHome');await pg.evaluate(()=>{const e=document.getElementById('homeDate');if(e)e.textContent='Date figée'});await take('accueil-en-cours');
