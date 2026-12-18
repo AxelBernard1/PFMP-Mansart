@@ -30,3 +30,8 @@ body #quickStart #quickForm .quick-visit-group,body #quickStart #quickForm .quic
 #quickForm .quick-scope{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:2px;border:0;border-radius:9px;background:var(--track)}
 #quickForm .quick-scope button{min-height:36px;margin:0;border:0;border-radius:7px;background:transparent;box-shadow:none;color:var(--ink);font-size:15px;font-weight:500}
 #quickForm .quick-scope button[aria-pressed=true]{background:var(--paper);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+/* V0.67 — champs de date propres partout (Safari iOS : largeur minimale imposée et date centrée) */
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100%;max-width:100%;min-width:0;min-inline-size:0;box-sizing:border-box;text-align:left}
+input[type=date]::-webkit-date-and-time-value{min-width:0;margin:0;text-align:left}
+input[type=date]::-webkit-datetime-edit{padding:0}
+#quickForm .quick-group>.field:not([hidden]) input[type=date],#quickForm .quick-group>.field:not([hidden]) input[type=date]::-webkit-date-and-time-value{text-align:right}

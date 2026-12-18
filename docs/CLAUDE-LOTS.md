@@ -212,3 +212,10 @@ done
 | 12 | P2 | HTML à 207 octets du budget | Corrigé, 0.60.3-claude.7 (marge 1 159 octets) |
 | 13 | P0 | Perte silencieuse de la session au rechargement | Corrigé sur ordinateur, 0.60.3-claude.9 ; iPhone : M17 |
 | 14 | P3 | Libellés sur deux lignes à 320 px | « Annuler le trait » corrigé en V0.61 ; « Démonstration · mémoire temporaire » à revoir |
+
+## 0.60.3-claude.21 — V0.67 : champs de date propres (branche claude/v067-dates-propres)
+- Défaut signalé sur iPhone : dans Identification, « Date de la visite » et « Période de stage » débordaient de leur case, date centrée (largeur minimale imposée par Safari iOS ; correctif auparavant limité à la feuille Nouvelle fiche).
+- Inventaire : quickPeriodStart, quickPeriodEnd, quickDate, prepDate (index.html), visit, periodStart, periodEnd (fiche, v058-app.js).
+- Correctif global dans v061-design.css : tous les `input[type=date]` en pleine largeur bornée, `min-width:0`, apparence native neutralisée, texte aligné à gauche ; lignes de Nouvelle fiche conservées alignées à droite.
+- Test : le parcours navigateur vérifie que chaque date visible de la fiche reste dans sa case et dans la rubrique, texte à gauche.
+- Recette Node, parcours Chromium 3 tailles et axe (0 violation) réussis localement ; débordement propre à Safari iOS non reproductible sous Chromium : preuve WebKit CI attendue, test iPhone physique non réalisé.
