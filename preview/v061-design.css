@@ -149,3 +149,4 @@ html body dialog:is(#rosterStudent,#settings) :is(.roster-form,.form-group)>.fie
 #records .record-empty{grid-column:1/-1}
 body.reading-large #records :is(#recordSearch,.record-copy strong,.sheet-row),body.reading-large #rosterDialog :is(#rosterSearch,.roster-row strong,.sheet-row),body.reading-large :is(#rosterStudent,#settings) .field>:is(span,label,input,select),body.reading-large #homeMoreDialog .set-row strong{font-size:19px}
 body.reading-large :is(#records,#rosterDialog) :is(.record-line,.stat span,.roster-row small,.note),body.reading-large :is(#homeMoreDialog,#rosterStudent,#settings) :is(small,.note){font-size:15px}
+body dialog#rosterStudent:not(#signatureDialog):not(#privacyDialog):not(#rosterClassChooser):not(#records) .dialoghead{grid-template-columns:auto minmax(0,1fr) 28px;column-gap:6px}
