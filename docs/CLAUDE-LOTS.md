@@ -164,6 +164,14 @@ Demande du propriétaire : alléger l'application sans perte de fonctionnalité,
 - Tests de forme rendus indépendants de la mise en page du texte CSS (`@media (…)`, `:root{`, dernière déclaration sans `;`). Test navigateur : nombres de règles 767 / 390 au lieu de la comparaison règle par règle avec `v0602-design.css`.
 - 462 contrôles ; 3 parcours ; 0 violation axe ; contrôle racine (Chromium) réussi.
 
+## V0.65 — vue d'ensemble simplifiée : carte de suivi supprimée (branche `claude/v065-sans-tableau-de-bord`)
+
+Demande du propriétaire : supprimer la carte « À compléter / rubriques, signatures / Prochaine rubrique / Continuer en parcours guidé » et son code, pour une page la plus simple possible.
+- Retirés : la section `#visitDashboard` (1 044 octets de HTML), les fonctions `visitStage` et `refreshVisitDashboard`, les gestionnaires `visitDashboardNext` et `visitDashboardGuide`, et 27 règles CSS (élaguées par `tools/prune-dead-selectors.cjs`).
+- Conservés autrement : l'avancement, par l'anneau (nouvelle fonction `refreshVisitRing`, deux lignes) ; le parcours guidé, par le sélecteur ; la finalisation, par « Vérifier la fiche » (même relecture, mêmes étapes).
+- Tests adaptés : parcours navigateur (rubrique ouverte directement ; sélecteur ; « Vérifier la fiche » pour les étapes Signatures et Finalisation ; anneau à 100 %) ; `pfmp-workspace` (tests de `visitStage` retirés ; anneau alimenté par la progression réelle ; absence de la carte et de son code).
+- 452 contrôles ; 3 parcours ; 0 violation axe. HTML 38 990 octets ; ressources initiales 290 221 octets.
+
 ## Méthode de reprise
 
 - Chaque lot part du dernier lot validé (lots empilés) sur une branche `claude/lotN-…`, avec la numérotation `0.60.3-claude.N`. La version affichée dans l'application reste 0.60.3.

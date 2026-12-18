@@ -56,7 +56,7 @@ ok(!/ form="/.test(html),'aucun bouton rattaché à distance à un formulaire');
 const design=read('preview/'+[...html.matchAll(/<link rel="stylesheet" href="\.\/([^"]+)">/g)].map(m=>m[1]).find(f=>/-design\.css$/.test(f)));
 ok(/href="\.\/v061-design\.css"/.test(html),'feuille de design V0.61 active');
 ok(!/@import|url\s*\(/i.test(design),'feuille de design locale, sans ressource externe');
-ok(/\.resume-ring\{/.test(design)&&/#visitDashboardPercent::before\{/.test(design)&&/forced-colors: ?active\) ?\{\.resume-ring/.test(design),'anneaux d’avancement, avec repli en contraste forcé');
+ok(/\.resume-ring\{/.test(design)&&/\.visit-ring::before\{/.test(design)&&/forced-colors: ?active\) ?\{\.resume-ring/.test(design),'anneaux d’avancement, avec repli en contraste forcé');
 ok(/class="resume-ring" style="--p:\$\{m\.pct\}"/.test(sources[active.find(f=>/-app\.js$/.test(f))]),'anneau de la visite en cours alimenté par la progression réelle');
 ok(/toLocaleDateString\('fr-FR',\{weekday:'long',day:'numeric',month:'long'\}\)/.test(sources[active.find(f=>/-interface\.js$/.test(f))]),'date du jour en français');
 ok(/<button id="signatureUndo" disabled>Annuler le trait<\/button>/.test(html),'libellé de signature court (une ligne à 320 px)');
