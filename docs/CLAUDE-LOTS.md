@@ -272,5 +272,5 @@ done
 - Préférences : lignes libellé / valeur, OK enregistre, « ‹ Réglages » revient aux Réglages ; logo du lycée avec « Retirer ».
 - Mes fiches : « + » crée une fiche, compteurs en une bande, lignes avec anneau d'avancement ou coche verte, « Mes classes » et « Sauvegarde chiffrée » en bas.
 - Mes classes et fiche élève : « Classes suivies » en ligne avec nombre, élèves groupés par classe, formulaire de préparation en lignes, date en pastille.
-- CSS : règles anciennes ciblant ces cinq écrans et sélecteurs morts retirés (base : 767 → 719 règles) ; contrôle par captures avant/après. Budget des ressources initiales dépassé : 373 087 octets pour 358 400 (décision du propriétaire attendue).
-- Tests : recette Node (hors budget), parcours Chromium 3 tailles, racine Chromium, axe 0 violation sur 27 états. CI WebKit non lancée tant que le budget n'est pas tranché. Aucun test sur iPhone physique.
+- CSS : règles anciennes ciblant ces cinq écrans et sélecteurs morts retirés (base : 767 → 719 règles) ; contrôle par captures avant/après. Budget des ressources initiales relevé de 350 à 370 Kio sur décision du propriétaire (373 087 octets).
+- Tests : recette Node (hors budget), parcours Chromium 3 tailles, racine Chromium, axe 0 violation sur 27 états. CI WebKit : voir ci-dessous. Aucun test sur iPhone physique.
