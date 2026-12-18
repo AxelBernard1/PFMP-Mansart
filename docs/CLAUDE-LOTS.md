@@ -172,6 +172,15 @@ Demande du propriétaire : supprimer la carte « À compléter / rubriques, sign
 - Tests adaptés : parcours navigateur (rubrique ouverte directement ; sélecteur ; « Vérifier la fiche » pour les étapes Signatures et Finalisation ; anneau à 100 %) ; `pfmp-workspace` (tests de `visitStage` retirés ; anneau alimenté par la progression réelle ; absence de la carte et de son code).
 - 452 contrôles ; 3 parcours ; 0 violation axe. HTML 38 990 octets ; ressources initiales 290 221 octets.
 
+## V0.66 — Nouvelle fiche : haut de feuille clarifié, appui iOS sur les lignes (branche `claude/v066-nouvelle-fiche-ios`)
+
+Demandes du propriétaire : clarifier le haut de la feuille ; un appui sur toute la ligne (Formation, Classe…) avec un vrai rendu Apple.
+- Barre iOS : « Annuler » en texte à gauche, titre « Nouvelle fiche » centré (17 px), sans trait. Le focus d'ouverture va au titre (`tabindex="-1" autofocus`), ce qui supprime l'anneau bleu autour de la croix ; VoiceOver annonce le titre.
+- « Élève et classe » et « Configurer / Modifier mes classes » sur la même ligne (en-tête de section). Sélecteur « Mes classes / Toutes les classes » en contrôle segmenté iOS, masqué quand il n'offre qu'une option (aucune classe configurée : c'était l'espace vide). Recherche : champ gris arrondi avec loupe, « Rechercher un élève ». Traits de séparation entre groupes retirés.
+- Lignes : appui sur toute la cellule (gris iOS `#d1d1d6`, `#3a3a3c` en sombre), effacement en 0,35 s au relâchement ; plus de cadre bleu sur la valeur. Focus clavier : contour intérieur de la ligne entière sur pointeur fin. `:active` activé sur Safari iOS par un écouteur `touchstart` passif.
+- Test d'en-tête : le bouton peut être à gauche ou à droite du titre, sans chevauchement. Test de la feuille de design : toutes les règles du fichier chargées par le navigateur, au lieu d'un nombre figé.
+- 452 contrôles ; 3 parcours ; 0 violation axe ; ressources initiales 294 042 octets.
+
 ## Méthode de reprise
 
 - Chaque lot part du dernier lot validé (lots empilés) sur une branche `claude/lotN-…`, avec la numérotation `0.60.3-claude.N`. La version affichée dans l'application reste 0.60.3.

@@ -82,3 +82,6 @@ privacyController({doc:document,win:window,closeSensitive:()=>{if($('#fullBackup
 
 /* V0.61 — date du jour au-dessus du titre de l'accueil, comme les écrans de résumé d'iOS. */
 (function(){const el=document.getElementById('homeDate');if(!el)return;const show=()=>{const t=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});el.textContent=t.charAt(0).toUpperCase()+t.slice(1)};show();document.addEventListener('visibilitychange',()=>{if(!document.hidden)show()})})();
+
+/* V0.66 — état « appuyé » des lignes (Safari iOS n'applique :active qu'avec un écouteur tactile). */
+document.addEventListener('touchstart',()=>{},{passive:true});
