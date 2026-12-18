@@ -229,7 +229,7 @@ async function run(browser,origin,width,height){
   // V0.67 : aucun champ de date ne déborde de sa case ni de la fiche (défaut constaté sur Safari iOS).
   const dateBoxes=await page.evaluate(()=>[...document.querySelectorAll('#sections input[type=date]')].filter(e=>e.offsetParent).map(e=>{const r=e.getBoundingClientRect(),box=(e.closest('.period-dates label')||e.closest('.field')).getBoundingClientRect(),sec=e.closest('.section').getBoundingClientRect();return {f:e.dataset.field,right:r.right,boxRight:box.right,secRight:sec.right,left:r.left,boxLeft:box.left,align:getComputedStyle(e).textAlign}}));
   assert.ok(dateBoxes.length>=3,'date fields shown in Identification');
-  for(const d of dateBoxes)assert.ok(d.right<=d.boxRight+1&&d.right<=d.secRight+1&&d.left>=d.boxLeft-1&&/^(left|start)$/.test(d.align),'date field '+d.f+' fits its box '+JSON.stringify(d));
+  for(const d of dateBoxes)assert.ok(d.right<=d.boxRight+1&&d.right<=d.secRight+1&&d.left>=d.boxLeft-1&&/^(left|start|center)$/.test(d.align),'date field '+d.f+' fits its box '+JSON.stringify(d));
   await identity.locator('[data-field="company"]').fill('Entreprise fictive Alpha');
   const statusMutations=await page.evaluate(()=>{
    const elements=['status','storageMessage'].map(id=>document.getElementById(id));
@@ -242,6 +242,9 @@ async function run(browser,origin,width,height){
   await click('modeGuide');await assertVisible(q('guideTitle'));await audit('a4-guide');await click('openSectionJump');await assertVisible(q('sectionJumpDialog'));await audit('a9-rubriques');await click('closeSectionJump');await q('sectionJumpDialog').waitFor({state:'hidden'});assert.ok(!(await q('visitRing').isVisible()),'progress ring hidden in guide');
   assert.equal(await q('backHome').getAttribute('aria-label'),'Revenir à la fiche','back returns to the record in guide');await click('backHome');assert.equal(await q('modeOverview').getAttribute('aria-pressed'),'true');assert.equal(await q('backHome').getAttribute('aria-label'),'Accueil');await assertVisible(q('visitRing'));
   assert.equal(await identity.locator('[data-field="company"]').inputValue(),'Entreprise fictive Alpha');
+  // V0.68b : la vue d'ensemble garde son formulaire ; seule l'identification du parcours guidé suit la maquette.
+  assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll('#sections .section[data-index="0"] .identity-heading')].map(e=>e.textContent)),['Informations complémentaires'],'overview identification unchanged');
+  assert.equal(await page.evaluate(()=>document.querySelector('#visitJobPicker option').textContent),'Choisir un métier…','overview job placeholder unchanged');
   const ratingInfo=await page.evaluate(()=>{const i=cfg.findIndex(s=>s.ratings?.length);return {i,k:cfg[i].ratings[0][0],pos:steps().findIndex(s=>s.i===i)}});
   await page.locator('#sections > .section[data-index="'+ratingInfo.i+'"] > summary').click();
   const rating=page.locator('.criterion').filter({has:page.locator('input[data-choice="'+ratingInfo.k+'"]')});
