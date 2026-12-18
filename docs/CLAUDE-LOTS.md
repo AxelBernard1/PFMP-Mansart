@@ -264,3 +264,13 @@ done
 - PDF : en-tête logo + lycée + « Fiche de visite de stage — PFMP », date et « Page 1 sur n » ; bandeau Démonstration avec statut sur chaque page ; rubriques numérotées soulignées ; identification sur deux colonnes (libellés courts, classe avec formation) ; critères notés en tableau à une colonne par niveau avec un point bleu ; cadres de signature ; pied de page « PFMP Mansart · DÉMONSTRATION · document non chiffré » et pagination.
 - CSS : règles de la vue d'ensemble fusionnées avec celles du parcours guidé puis dédoublonnées (styles calculés identiques sur 75 états) ; ressources initiales 355 204 octets / 358 400.
 - Tests : PDF (79 contrôles dont tableau à points), parcours navigateur adapté (nouvelle vérification, feuille Signatures, statut du document), axe 0 violation sur 27 états. Version affichée 0.69.
+
+## 0.60.3-claude.27 — V0.70 : écrans secondaires cohérents (branche claude/v070-coherence)
+- Maquettes validées par le propriétaire (canvas, rangée « V0.70 ») : Réglages, Préférences, Mes fiches, Mes classes, fiche élève.
+- Barres de navigation communes : « Fermer » ou « ‹ Retour » à gauche, titre centré, « + » ou « OK » à droite. Fonds gris système, listes groupées, champs de recherche et contrôles segmentés de type iOS.
+- Réglages : groupes Visite (Préférences, Apparence) et Outils (Planning et bilan, Grilles, Importer des élèves, Sauvegarde chiffrée) avec icônes de couleur ; outils toujours absents de l'accueil. Version 0.70 en pied.
+- Préférences : lignes libellé / valeur, OK enregistre, « ‹ Réglages » revient aux Réglages ; logo du lycée avec « Retirer ».
+- Mes fiches : « + » crée une fiche, compteurs en une bande, lignes avec anneau d'avancement ou coche verte, « Mes classes » et « Sauvegarde chiffrée » en bas.
+- Mes classes et fiche élève : « Classes suivies » en ligne avec nombre, élèves groupés par classe, formulaire de préparation en lignes, date en pastille.
+- CSS : règles anciennes ciblant ces cinq écrans et sélecteurs morts retirés (base : 767 → 719 règles) ; contrôle par captures avant/après. Budget des ressources initiales dépassé : 373 087 octets pour 358 400 (décision du propriétaire attendue).
+- Tests : recette Node (hors budget), parcours Chromium 3 tailles, racine Chromium, axe 0 violation sur 27 états. CI WebKit non lancée tant que le budget n'est pas tranché. Aucun test sur iPhone physique.

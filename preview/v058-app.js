@@ -158,12 +158,15 @@ function listRecords(){
  for(const {record:r,metrics:m,level:l} of result.visible){
   const card=document.createElement('article');card.className='saved record-card';
   const open=document.createElement('button');open.type='button';open.className='record-main';open.dataset.open=r.id;
-  const heading=document.createElement('span'),name=document.createElement('strong'),state=document.createElement('span');heading.className='record-card-head';name.textContent=r.data.student||'Fiche sans nom';state.className='record-state'+(m.complete?' is-complete':'');state.textContent=m.complete?'Complète':'À terminer';heading.append(name,state);
-  const info=document.createElement('span');info.className='record-line';info.textContent=[r.data.class||'Classe non renseignée',profiles[l].label,r.data.company||'Entreprise non renseignée'].join(' · ');
-  const details=document.createElement('span');details.className='record-line';details.textContent=recordLogic.frenchDate(r.data.visit)+' · '+m.pct+' % · '+sigs.filter(([k])=>dataDone(r.data,k)).length+'/3 signatures';
-  const track=document.createElement('span'),fill=document.createElement('span');track.className='mini-track';track.setAttribute('aria-hidden','true');fill.style.width=m.pct+'%';track.append(fill);
-  const action=document.createElement('span');action.className='record-main-action';action.textContent=m.complete?'Consulter la fiche ›':'Reprendre la fiche ›';
-  open.append(heading,info,details,track,action);
+  const mark=document.createElement('span');mark.className='record-mark'+(m.complete?' is-complete':'');mark.setAttribute('aria-hidden','true');if(!m.complete)mark.style.setProperty('--p',m.pct);
+  const copy=document.createElement('span');copy.className='record-copy';const name=document.createElement('strong');name.textContent=r.data.student||'Fiche sans nom';
+  const info=document.createElement('span');info.className='record-line';info.textContent=[r.data.class||'Classe non renseignée',r.data.company||'Entreprise non renseignée'].join(' · ');
+  const details=document.createElement('span');details.className='visually-hidden';details.textContent=' · '+profiles[l].label+' · '+recordLogic.frenchDate(r.data.visit)+' · '+sigs.filter(([k])=>dataDone(r.data,k)).length+'/3 signatures';
+  copy.append(name,info,details);
+  const state=document.createElement('span');state.className='record-state'+(m.complete?' is-complete':'');state.textContent=m.complete?'Complète':m.pct+' %';
+  const chev=document.createElementNS('http://www.w3.org/2000/svg','svg');chev.setAttribute('class','ico record-chevron');chev.setAttribute('viewBox','0 0 24 24');chev.setAttribute('aria-hidden','true');const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d','m9 6 6 6-6 6');chev.append(path);
+  open.setAttribute('aria-label',(m.complete?'Consulter la fiche : ':'Reprendre la fiche : ')+(r.data.student||'Fiche sans nom')+', '+(m.complete?'complète':m.pct+' %'));
+  open.append(mark,copy,state,chev);
   const tools=document.createElement('details');tools.className='record-card-tools';const summary=document.createElement('summary');summary.textContent='Autres actions';const del=document.createElement('button');del.type='button';del.className='danger';del.dataset.delete=r.id;del.textContent='Supprimer cette fiche';tools.append(summary,del);
   card.append(open,tools);fragment.append(card);
  }

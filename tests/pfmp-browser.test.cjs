@@ -17,7 +17,7 @@ const server=http.createServer(async(req,res)=>{
 });
 const axeSource=process.env.PFMP_AXE?require('node:fs').readFileSync(process.env.PFMP_AXE,'utf8'):null;
 const axeFindings=[],axeAudited=[];
-const EXPECTED_BASE_RULES=767; // V0.64 : feuille de base allégée, styles calculés identiques (tools/compare-styles.cjs, 75 états).
+const EXPECTED_BASE_RULES=719; // V0.70 : règles des cinq écrans secondaires (Réglages, Préférences, Mes fiches, Mes classes, fiche élève) remplacées par le bloc V0.70 de la feuille de design ; vérifié par captures.
 const assertVisible=async locator=>{await locator.waitFor({state:'visible'});assert.ok(await locator.isVisible())};
 async function run(browser,origin,width,height){
  const context=await browser.newContext({...devices['iPhone 13'],locale:'fr-FR',timezoneId:'Europe/Paris',viewport:{width,height},screen:{width,height},acceptDownloads:true,reducedMotion:'reduce'});
@@ -419,19 +419,15 @@ async function run(browser,origin,width,height){
   await click('backHome');
   await click('openHomeMore');await checkDialogHeader('homeMoreDialog');await audit('a5-reglages');
   assert.ok(await q('moreSettings').isVisible(),'preferences visible');
-  assert.equal(await q('homeAdvancedTools').evaluate(e=>e.open),false,'advanced tools initially collapsed');
-  for(const id of ['openPlanning','openGrid','openFullBackup'])assert.ok(!(await q(id).isVisible()),id+' not shown in first level');
-  await q('homeAdvancedTools').locator('summary').click();
-  for(const id of ['openPlanning','openGrid','openFullBackup'])assert.ok(await q(id).isVisible(),id+' still accessible');
-  await click('closeHomeMore');await click('openHomeMore');
-  assert.equal(await q('homeAdvancedTools').evaluate(e=>e.open),false,'advanced tools collapsed on reopening');
-  await q('homeAdvancedTools').locator('summary').click();
+  // V0.70 : les outils restent hors de l'accueil (un niveau plus bas), groupés dans Réglages selon la maquette validée.
+  for(const id of ['openPlanning','openGrid','openFullBackup'])assert.ok(!(await q(id).evaluate(e=>!!e.closest('#homeView'))),id+' absent from home screen');
+  for(const id of ['moreAppearance','openPlanning','openGrid','moreImport','openFullBackup'])assert.ok(await q(id).isVisible(),id+' accessible in Réglages');
   await click('openFullBackup');await assertVisible(q('fullBackupDialog'));await audit('a8-sauvegarde');
   await q('exportPassword').fill('Fictif-test-1234');await q('exportPasswordConfirm').fill('Fictif-test-1234');
   await interruptAndResume('fullBackupDialog');
   assert.equal(await q('exportPassword').inputValue(),'','password cleared');
   assert.equal(await q('exportPasswordConfirm').inputValue(),'','confirmation cleared');
-  await click('openHomeMore');await q('homeAdvancedTools').locator('summary').click();await click('openFullBackup');
+  await click('openHomeMore');await click('openFullBackup');
   assert.equal(await q('exportPassword').inputValue(),'','no password reused');
   const password='Fictif-test-1234';
   await q('exportPassword').fill(password);await q('exportPasswordConfirm').fill('Different-test-1234');
@@ -547,7 +543,7 @@ async function run(browser,origin,width,height){
   // Écrans secondaires hors parcours principal : ouverture réelle, audit, fermeture par Échap.
   const closeAll=async()=>{for(let i=0;i<4&&(await page.evaluate(()=>document.querySelectorAll('dialog[open]').length));i++){await page.keyboard.press('Escape');await page.waitForTimeout(50)}assert.equal(await page.evaluate(()=>document.querySelectorAll('dialog[open]').length),0,'dialogs closed with Escape')};
   for(const [opener,dialog,name] of [['moreSettings','settings','a11-preferences'],['openPlanning','planningDialog','a12-planning'],['openGrid','gridDialog','a13-grilles']]){
-   await click('openHomeMore');if(!(await q(opener).isVisible()))await q('homeAdvancedTools').locator('summary').click();
+   await click('openHomeMore');
    await click(opener);await assertVisible(q(dialog));await audit(name);await closeAll();
   }
   await click('homeClasses');await assertVisible(q('rosterDialog'));await click('rosterAll');await audit('a14-mes-classes');
