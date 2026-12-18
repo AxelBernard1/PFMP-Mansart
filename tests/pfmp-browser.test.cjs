@@ -200,6 +200,8 @@ async function run(browser,origin,width,height){
   await checkText('quickReadyStatus',/La fiche peut être créée/);
   assert.ok(await q('quickSubmit').isEnabled());await checkQuickActionFlow();
   await q('quickDate').scrollIntoViewIfNeeded();
+  const quickPills=await page.evaluate(()=>['quickPeriodStart','quickPeriodEnd','quickDate'].map(id=>{const e=document.getElementById(id),r=e.getBoundingClientRect(),row=e.closest('.field').getBoundingClientRect();return {w:r.width,h:r.height,align:getComputedStyle(e).textAlign,mid:Math.abs((r.top+r.bottom)/2-(row.top+row.bottom)/2),right:row.right-r.right}}));
+  assert.ok(quickPills.every(p=>p.w<=140&&p.h>=34&&p.align==='center'&&p.mid<=1&&p.right>=0),'Nouvelle fiche: compact centred date pills '+JSON.stringify(quickPills));
   const reachable=await q('quickDate').evaluate(el=>{const r=el.getBoundingClientRect(),at=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return at===el||el.contains(at)});
   assert.ok(reachable,'date field remains reachable without action overlay');
   await q('quickSubmit').scrollIntoViewIfNeeded();await capture('03b-fiche-prete-a-creer');
