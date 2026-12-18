@@ -152,9 +152,9 @@ async function run(browser,origin,width,height){
   });
   assert.equal(startup.sheets.length,2,'two loaded stylesheets');
   assert.match(startup.sheets[0].url,/v060-base\.css$/);assert.match(startup.sheets[1].url,/v061-design\.css$/);
-  // V0.64 : feuilles allégées (sélecteurs morts et déclarations toujours écrasées retirés) ;
+  // V0.64-V0.65 : feuilles allégées (sélecteurs morts, dont la carte de suivi retirée en V0.65, et déclarations toujours écrasées) ;
   // équivalence prouvée par tools/compare-styles.cjs (styles calculés identiques sur 75 états).
-  assert.equal(startup.sheets[1].rules,390,'feuille de design allégée : nombre de règles vérifié');
+  assert.equal(startup.sheets[1].rules,367,'feuille de design allégée : nombre de règles vérifié');
   assert.equal(startup.sheets[0].rules,EXPECTED_BASE_RULES,'base allégée : nombre de règles vérifié (styles calculés identiques, lot V0.61)');
   await capture('01-accueil');
   assert.ok(startup.sheets.every(s=>s.rules>0),'styles parsed');
@@ -219,9 +219,9 @@ async function run(browser,origin,width,height){
   const band=await page.locator('header .headidentity').boundingBox();
   assert.ok(band.width<=1&&band.height<=1&&!(await page.locator('header .progressrow').isVisible()),'no header band in overview (title kept for screen readers)');
   const identity=page.locator('#sections > .section[data-index="0"]');
-  await assertVisible(q('visitDashboard'));await checkText('visitDashboardTitle',/^À compléter$/);await checkText('visitNextTitle',/^Identification$/);await capture('04-vue-ensemble');
-  assert.equal(await q('visitDashboardPercent').textContent(),await q('progressText').textContent());
-  await click('visitDashboardNext');assert.ok(await identity.evaluate(e=>e.open),'next rubric opens without switching mode');
+  // V0.65 : plus de carte « À compléter / Prochaine rubrique » ; l'anneau et la liste suffisent.
+  assert.equal(await page.locator('#visitDashboard').count(),0,'no dashboard card');await assertVisible(q('visitRing'));await capture('04-vue-ensemble');
+  await identity.locator('summary').click();assert.ok(await identity.evaluate(e=>e.open),'rubric opens without switching mode');
   await identity.locator('[data-field="company"]').fill('Entreprise fictive Alpha');
   const statusMutations=await page.evaluate(()=>{
    const elements=['status','storageMessage'].map(id=>document.getElementById(id));
@@ -231,8 +231,8 @@ async function run(browser,origin,width,height){
    const n=observer.takeRecords().length;observer.disconnect();return n;
   });
   assert.equal(statusMutations,0,'unchanged status not reannounced');
-  await click('visitDashboardGuide');await assertVisible(q('guideTitle'));await audit('a4-guide');await click('openSectionJump');await assertVisible(q('sectionJumpDialog'));await audit('a9-rubriques');await click('closeSectionJump');await q('sectionJumpDialog').waitFor({state:'hidden'});assert.ok(!(await q('visitDashboard').isVisible()),'dashboard hidden in guide');
-  await click('modeOverview');assert.equal(await q('modeOverview').getAttribute('aria-pressed'),'true');await assertVisible(q('visitDashboard'));
+  await click('modeGuide');await assertVisible(q('guideTitle'));await audit('a4-guide');await click('openSectionJump');await assertVisible(q('sectionJumpDialog'));await audit('a9-rubriques');await click('closeSectionJump');await q('sectionJumpDialog').waitFor({state:'hidden'});assert.ok(!(await q('visitRing').isVisible()),'progress ring hidden in guide');
+  await click('modeOverview');assert.equal(await q('modeOverview').getAttribute('aria-pressed'),'true');await assertVisible(q('visitRing'));
   assert.equal(await identity.locator('[data-field="company"]').inputValue(),'Entreprise fictive Alpha');
   const ratingInfo=await page.evaluate(()=>{const i=cfg.findIndex(s=>s.ratings?.length);return {i,k:cfg[i].ratings[0][0],pos:steps().findIndex(s=>s.i===i)}});
   await page.locator('#sections > .section[data-index="'+ratingInfo.i+'"] > summary').click();
@@ -277,7 +277,7 @@ async function run(browser,origin,width,height){
   await click('theme');await page.locator('[data-reading="large"]').click();await click('closeAppearance');
   const large=await checkRatingLayout(true);assert.ok(large.every(r=>parseFloat(r.font)>=18),'large reading mode maintained when selected');
   await click('theme');await page.locator('[data-reading="normal"]').click();await click('closeAppearance');
-  await click('openGuideOptions');await checkDialogHeader('guideOptions');await audit('a6-options-visite');await click('guideOverview');await assertVisible(q('visitDashboard'));
+  await click('openGuideOptions');await checkDialogHeader('guideOptions');await audit('a6-options-visite');await click('guideOverview');await assertVisible(q('visitRing'));
   assert.equal(await page.evaluate(k=>d[k],ratingInfo.k),'Non observé','choice retained when changing modes');
   console.log('PASS '+width+'×'+height+' : réponses, indicateurs, progression et lecture agrandie');
   await click('reviewVisit');await assertVisible(q('reviewDialog'));
@@ -484,13 +484,13 @@ async function run(browser,origin,width,height){
   await click('quickPrevious');await assertVisible(q('visitView'));
   // Complete synthetic content via the same rendering path; no real signature created.
   await page.evaluate(()=>{for(const section of cfg.slice(0,-1)){for(const [k,,type,required] of section.fields||[])if(required&&!done(k))d[k]=type==='date'?'2026-12-17':'Texte fictif';for(const [k] of section.ratings||[])d[k]='Non observé';for(const [k,,opts,multi,required] of section.groups||[])if(required)d[k]=multi?[opts[0]]:opts[0]}d.company='Entreprise fictive Alpha';d.summary='Exemple fictif : l’élève respecte les consignes et progresse dans les tâches confiées.';for(const [k] of sigs)delete d[k];render();persist();setMode('overview')});
-  await checkText('visitDashboardTitle',/^Prête à signer$/);await click('visitDashboardNext');await checkReviewPhase('Signatures à recueillir','reviewSign');
+  await click('reviewVisit');await checkReviewPhase('Signatures à recueillir','reviewSign');
   assert.ok(!(await q('reviewMissing').isVisible()),'completed content requires no correction');
   await click('closeReview');
   // Exercise the ready-state calculation with previously generated synthetic signature image.
   await page.evaluate(image=>{for(const [k] of sigs)d[k]=image;render();persist()},signatureBefore);
-  await checkText('visitDashboardTitle',/^Prête à relire$/);await checkText('visitDashboardPercent',/^100 %$/);
-  await click('visitDashboardNext');await checkReviewPhase('Fiche prête à finaliser','reviewPDF');
+  assert.equal(await page.evaluate(()=>getComputedStyle(document.getElementById('visitView')).getPropertyValue('--p').trim()),'100','ring at 100 %');
+  await click('reviewVisit');await checkReviewPhase('Fiche prête à finaliser','reviewPDF');
   await click('reviewPDF');await assertVisible(q('finishDownload'));assert.ok(!(await q('finishContext').textContent()).includes('pfmp-probe'),'clean final sample');await capture('08-document-final');
   if(evidenceDir){const event=page.waitForEvent('download');await click('finishDownload');const final=await event;const data=await fs.readFile(await final.path());assert.equal(data.subarray(0,8).toString(),'%PDF-1.4');assert.ok(data.includes(Buffer.from('DÉMONSTRATION','latin1').toString('hex')));await final.saveAs(path.join(evidenceDir,'09-fiche-complete-fictive.pdf'))}
   await click('finishClose');

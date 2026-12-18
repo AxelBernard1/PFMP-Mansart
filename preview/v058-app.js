@@ -219,35 +219,10 @@ function refreshWorkspace(p=activeProgress(),list=steps()){
 }
 $('#workspaceList').onclick=e=>{const b=e.target.closest('[data-workspace-index]');if(b)gotoSection(Number(b.dataset.workspaceIndex))};
 /* V0.50 — next meaningful action, derived from the same progress snapshot. */
-function visitStage(counts,signed,signatureTotal){
- const content=counts.slice(0,-1),next=content.findIndex(c=>!c.complete);
- if(next>=0)return {phase:'content',index:next,missing:content.reduce((n,c)=>n+c.total-c.n,0)};
- if(signed<signatureTotal)return {phase:'signatures',index:counts.length-1,missing:signatureTotal-signed};
- return {phase:'ready',index:null,missing:0};
-}
-function refreshVisitDashboard(p){
- const panel=$('#visitDashboard');const hidden=screen!=='visit'||viewMode!=='overview';
- if(panel.hidden!==hidden)panel.hidden=hidden;
- if(hidden)return;
- const signed=sigs.filter(([k])=>p.has(k)).length,stage=visitStage(p.counts,signed,sigs.length);
- if(panel.dataset.phase!==stage.phase)panel.dataset.phase=stage.phase;
- setText($('#visitDashboardTitle'),stage.phase==='content'?'À compléter':stage.phase==='signatures'?'Prête à signer':'Prête à relire');
- setText($('#visitDashboardPercent'),p.pct+' %');setText($('#visitDashboardSections'),p.completeSections+'/'+cfg.length);setText($('#visitDashboardSignatures'),signed+'/'+sigs.length);
- const bar=$('#visitDashboardBar');if(bar.style.width!==p.pct+'%')bar.style.width=p.pct+'%';$('#visitView').style.setProperty('--p',p.pct);
- setAttributeIfChanged(panel.querySelector('[role=progressbar]'),'aria-valuenow',p.pct);
- setText($('#visitNextLabel'),stage.phase==='content'?'Prochaine rubrique · '+stage.missing+' attendu(s)':stage.phase==='signatures'?'Finalisation · '+stage.missing+' signature(s)':'Finalisation');
- setText($('#visitNextTitle'),stage.phase==='content'?cfg[stage.index].title:stage.phase==='signatures'?'Vérifier avant de signer':'Relire et préparer le PDF');
- const guide=$('#visitDashboardGuide'),hideGuide=stage.phase!=='content';if(guide.hidden!==hideGuide)guide.hidden=hideGuide;
-}
-$('#visitDashboardNext').onclick=()=>{
- if(screen!=='visit'||viewMode!=='overview'||document.documentElement.classList.contains('privacy-paused')||document.querySelector('dialog[open]'))return;
- const p=activeProgress(),stage=visitStage(p.counts,sigs.filter(([k])=>p.has(k)).length,sigs.length);
- if(stage.phase==='content')gotoSection(stage.index);else showReview();
-};
-$('#visitDashboardGuide').onclick=()=>{if(screen==='visit'&&viewMode==='overview'&&!document.documentElement.classList.contains('privacy-paused')&&!document.querySelector('dialog[open]'))setMode('guide',firstMissing())};
+function refreshVisitRing(p){if(screen!=='visit')return;const v=$('#visitView');if(v.style.getPropertyValue('--p')!==String(p.pct))v.style.setProperty('--p',p.pct)}
 function refreshJourney(p=activeProgress()){
- if(screen==='home'){$('#visitDashboard').hidden=true;renderHome();return}
- refreshVisitDashboard(p);
+ if(screen==='home'){renderHome();return}
+ refreshVisitRing(p);
  const list=steps();refreshWorkspace(p,list);
  if(viewMode==='guide'&&screen==='visit'){
   refreshGuideFeedback(p,list);
