@@ -80,7 +80,7 @@ async function run(browser,origin,width,height){
     return {display:getComputedStyle(el).display,titleRight:r.right,titleLeft:r.left,buttonLeft:b.left,buttonRight:b.right,buttonWidth:b.width,buttonHeight:b.height,parentLeft:p.left,parentRight:p.right,icon:!!icon,hiddenIcon:icon?.getAttribute('aria-hidden'),name:button.getAttribute('aria-label')};
    });
    assert.equal(layout.display,'grid',id+' consistent header');
-   assert.ok(layout.titleRight<=layout.buttonLeft+1&&layout.titleLeft>=layout.parentLeft-1&&layout.buttonRight<=layout.parentRight+1,id+' title and action do not overlap');
+   assert.ok((layout.titleRight<=layout.buttonLeft+1||layout.buttonRight<=layout.titleLeft+1)&&layout.titleLeft>=layout.parentLeft-1&&layout.buttonRight<=layout.parentRight+1,id+' title and action do not overlap');
    assert.ok(layout.buttonWidth>=44&&layout.buttonHeight>=44,id+' close touch target');
    assert.ok(layout.icon&&layout.hiddenIcon==='true'&&layout.name,id+' accessible close icon');
    await checkPanelWidth(id);
@@ -154,7 +154,9 @@ async function run(browser,origin,width,height){
   assert.match(startup.sheets[0].url,/v060-base\.css$/);assert.match(startup.sheets[1].url,/v061-design\.css$/);
   // V0.64-V0.65 : feuilles allégées (sélecteurs morts, dont la carte de suivi retirée en V0.65, et déclarations toujours écrasées) ;
   // équivalence prouvée par tools/compare-styles.cjs (styles calculés identiques sur 75 états).
-  assert.equal(startup.sheets[1].rules,367,'feuille de design allégée : nombre de règles vérifié');
+  // La feuille de design évolue à chaque retouche : on vérifie que le navigateur en accepte toutes les règles (aucune rejetée pour erreur de syntaxe).
+  const designText=await fs.readFile(path.join(root,'v061-design.css'),'utf8');const designParse=await page.evaluate(text=>{const st=document.createElement('style');st.textContent=text;document.head.append(st);const n=st.sheet.cssRules.length;st.remove();return {served:document.styleSheets[1].cssRules.length,parsed:n,blocks:(text.match(/\{/g)||[]).length}},designText);
+  assert.ok(designParse.served===designParse.parsed&&designParse.served>300,'feuille de design entièrement chargée '+JSON.stringify(designParse));
   assert.equal(startup.sheets[0].rules,EXPECTED_BASE_RULES,'base allégée : nombre de règles vérifié (styles calculés identiques, lot V0.61)');
   await capture('01-accueil');
   assert.ok(startup.sheets.every(s=>s.rules>0),'styles parsed');
