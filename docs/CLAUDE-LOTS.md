@@ -281,4 +281,4 @@ done
 - Choix des classes : « Annuler / Mes classes / Valider » en liens, classes en lignes groupées par formation avec coche ronde à droite.
 - Ajout d’élèves : champ de fichier désactivé (« Choose File ») masqué ; « Confirmer l’import » n’apparaît que lorsqu’une liste est prête.
 - CSS : sélecteurs regroupés par classes (ios-sheet, ios-form, ios-sub, ios-x) pour tenir le budget (370 Kio) ; captures identiques au pixel avant/après, en clair et en sombre, à 320 et 390 px. Base : 715 règles.
-- Tests : recette Node, parcours Chromium 3 tailles (retour vers Réglages après la sauvegarde ajouté), racine Chromium, axe 0 violation sur 27 états. Aucun test sur iPhone physique.
+- Tests : recette Node, parcours Chromium 3 tailles (retour vers Réglages après la sauvegarde ajouté), racine Chromium, axe 0 violation sur 27 états ; CI WebKit 50403635423 réussie. Aucun test sur iPhone physique.
