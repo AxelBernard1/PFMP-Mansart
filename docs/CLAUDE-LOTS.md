@@ -219,3 +219,13 @@ done
 - Correctif global dans v061-design.css : tous les `input[type=date]` en pleine largeur bornée, `min-width:0`, apparence native neutralisée, texte aligné à gauche ; lignes de Nouvelle fiche conservées alignées à droite.
 - Test : le parcours navigateur vérifie que chaque date visible de la fiche reste dans sa case et dans la rubrique, texte à gauche.
 - Recette Node, parcours Chromium 3 tailles et axe (0 violation) réussis localement ; débordement propre à Safari iOS non reproductible sous Chromium : preuve WebKit CI attendue, test iPhone physique non réalisé.
+
+## 0.60.3-claude.22 — V0.68 : saisie guidée (branche claude/v068-saisie-guidee)
+- Maquette validée par le propriétaire (canvas « PFMP Mansart — refonte V0.61 », rangée V0.68).
+- Haut compact en parcours guidé : bandeau élève, pourcentage, sélecteur de mode et barre de progression masqués ; « ‹ Fiche » ramène à la vue d'ensemble ; nom de l'élève et « rubrique · critère n sur N » au centre (ouvre la liste des rubriques) ; options en icône ; huit segments (rubriques complètes, rubrique en cours).
+- Évaluation en liste groupée iOS : coche à droite, « Non observé » séparé. Enchaînement automatique activé par défaut (désactivable dans Options), uniquement après une première réponse ; corriger une réponse ne fait pas avancer.
+- Bilan de fin de rubrique notée : coche, nombre de critères renseignés, réponses touchables pour corriger, « Continuer ».
+- Identification en lignes groupées ; pied de page « ‹ Précédent · n sur N · Passer/Suivant › ».
+- Titres : #guideTitle et « Informations complémentaires » passés au niveau 2 et 3 (ordre des titres). Version affichée : 0.68.
+- Remarque par critère proposée dans la maquette, non réalisée (modification des données, du PDF et de la sauvegarde).
+- Tests : recette Node, parcours Chromium 3 tailles, axe 0 violation sur 26 états ; nouveaux contrôles (enchaînement, bilan, retour, correction sans saut, segments). Pas de test iPhone physique.

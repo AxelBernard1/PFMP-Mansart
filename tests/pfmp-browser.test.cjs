@@ -238,7 +238,7 @@ async function run(browser,origin,width,height){
   });
   assert.equal(statusMutations,0,'unchanged status not reannounced');
   await click('modeGuide');await assertVisible(q('guideTitle'));await audit('a4-guide');await click('openSectionJump');await assertVisible(q('sectionJumpDialog'));await audit('a9-rubriques');await click('closeSectionJump');await q('sectionJumpDialog').waitFor({state:'hidden'});assert.ok(!(await q('visitRing').isVisible()),'progress ring hidden in guide');
-  await click('modeOverview');assert.equal(await q('modeOverview').getAttribute('aria-pressed'),'true');await assertVisible(q('visitRing'));
+  assert.equal(await q('backHome').getAttribute('aria-label'),'Revenir à la fiche','back returns to the record in guide');await click('backHome');assert.equal(await q('modeOverview').getAttribute('aria-pressed'),'true');assert.equal(await q('backHome').getAttribute('aria-label'),'Accueil');await assertVisible(q('visitRing'));
   assert.equal(await identity.locator('[data-field="company"]').inputValue(),'Entreprise fictive Alpha');
   const ratingInfo=await page.evaluate(()=>{const i=cfg.findIndex(s=>s.ratings?.length);return {i,k:cfg[i].ratings[0][0],pos:steps().findIndex(s=>s.i===i)}});
   await page.locator('#sections > .section[data-index="'+ratingInfo.i+'"] > summary').click();
@@ -270,7 +270,7 @@ async function run(browser,origin,width,height){
   assert.notEqual(await q('guideDetail').textContent(),initialPosition,'position advances independently');
   assert.equal(await page.evaluate(()=>activeProgress().n),initialCompleted,'moving does not complete a criterion');
   const skippedPosition=await q('guideDetail').textContent();
-  await checkText('guideNext',/^Passer pour l’instant$/);await click('guideNext');
+  await checkText('guideNext',/^Passer$/);await click('guideNext');
   assert.notEqual(await q('guideDetail').textContent(),skippedPosition,'unanswered criterion can be skipped');
   assert.equal(await page.evaluate(()=>activeProgress().n),initialCompleted,'skip does not change completion');
   await click('guidePrev');await checkText('guideAnswerStatus',/^À renseigner$/);
@@ -283,6 +283,24 @@ async function run(browser,origin,width,height){
   await click('theme');await page.locator('[data-reading="large"]').click();await click('closeAppearance');
   const large=await checkRatingLayout(true);assert.ok(large.every(r=>parseFloat(r.font)>=18),'large reading mode maintained when selected');
   await click('theme');await page.locator('[data-reading="normal"]').click();await click('closeAppearance');
+  // V0.68 : enchaînement automatique après une première réponse, bilan de fin de rubrique, correction sans saut.
+  const flow=await page.evaluate(i=>{const s=steps(),last=s.reduce((a,x,j)=>x.i===i&&x.k?j:a,-1);return {last,k:s[last].k,n:cfg[i].ratings.length}},ratingInfo.i);
+  assert.equal(await page.evaluate(k=>d[k]||'',flow.k),'','last criterion of the rubric still empty');
+  await page.evaluate(pos=>setMode('guide',pos),flow.last);
+  await page.locator('.guide-criterion .rating label').first().click();
+  await page.waitForFunction(()=>document.body.classList.contains('rubric-summary'),null,{timeout:5000});
+  await assertVisible(q('guideSummary'));await checkText('guideNext',/^Continuer$/);
+  assert.equal(await page.locator('#guideSummary .summary-row').count(),flow.n,'one summary row per criterion');
+  assert.equal(await page.evaluate(()=>document.activeElement?.id),'guideSummaryTitle','focus on the summary title');
+  await capture('05b-bilan-rubrique');
+  await click('guidePrev');assert.ok(!(await page.evaluate(()=>document.body.classList.contains('rubric-summary'))),'previous leaves the summary');
+  assert.equal(await page.evaluate(()=>guidePos),flow.last,'previous returns to the last criterion');
+  await click('guideNext');await page.waitForFunction(()=>document.body.classList.contains('rubric-summary'));
+  await click('guideNext');assert.equal(await page.evaluate(()=>guidePos),flow.last+1,'continue opens the next rubric');
+  assert.ok(!(await page.evaluate(()=>document.body.classList.contains('rubric-summary'))),'summary closed after continue');
+  await page.evaluate(pos=>setMode('guide',pos),flow.last);await page.locator('.guide-criterion .rating label').nth(1).click();await page.waitForTimeout(700);
+  assert.equal(await page.evaluate(()=>guidePos),flow.last,'changing an existing answer does not move on');
+  assert.equal(await page.evaluate(()=>document.querySelectorAll('#guideSegments span').length),8,'one segment per rubric');
   await click('openGuideOptions');await checkDialogHeader('guideOptions');await audit('a6-options-visite');await click('guideOverview');await assertVisible(q('visitRing'));
   assert.equal(await page.evaluate(k=>d[k],ratingInfo.k),'Non observé','choice retained when changing modes');
   console.log('PASS '+width+'×'+height+' : réponses, indicateurs, progression et lecture agrandie');
@@ -434,7 +452,7 @@ async function run(browser,origin,width,height){
   await q('recordList').locator('[data-open]').click();await assertVisible(q('visitView'));
   await checkText('studentTitle',/FICTIF 02/);
   const probe='<span id="pfmp-probe">Fictif</span> & "test"';
-  if(await q('modeOverview').getAttribute('aria-pressed')!=='true')await click('modeOverview');
+  if(await q('modeOverview').getAttribute('aria-pressed')!=='true')await click('backHome');
   if(!(await identity.evaluate(e=>e.open)))await identity.locator('summary').click();
   assert.equal(await company.getAttribute('maxlength'),'50000','text limit');
   assert.equal(await identity.locator('[data-field="student"]').getAttribute('maxlength'),'160','student limit');
@@ -448,7 +466,7 @@ async function run(browser,origin,width,height){
   assert.ok((await q('recordList').textContent()).includes(probe),'literal text in record library');
   assert.equal(await page.locator('#pfmp-probe').count(),0,'no HTML element created');
   await q('recordList').locator('[data-open]').click();await assertVisible(q('visitView'));
-  if(await q('modeOverview').getAttribute('aria-pressed')!=='true')await click('modeOverview');
+  if(await q('modeOverview').getAttribute('aria-pressed')!=='true')await click('backHome');
   if(!(await identity.evaluate(e=>e.open)))await identity.locator('summary').click();
   assert.equal(await company.inputValue(),probe,'attribute round trip');
   if(!(await summarySection.evaluate(e=>e.open)))await summarySection.locator('summary').click();

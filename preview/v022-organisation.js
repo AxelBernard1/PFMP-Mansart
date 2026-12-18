@@ -54,7 +54,7 @@ function validateBackupCore(){
   if(rosterCore().mergeRoster([],roster).items.length!==roster.length)throw Error('Doublons dans la liste de classe.');
   if(!object(d.grids??{})||Object.keys(d.grids??{}).length>500)throw Error('Grilles invalides.');
   let grids={};for(let [k,v] of Object.entries(d.grids??{})){if(k.startsWith('profil:')?!Object.hasOwn(profiles,k.slice(7)):!k.trim()||k.length>80||['__proto__','constructor','prototype'].includes(k))throw Error('Nom de grille invalide.');grids[k]=gridLabels(v)}
-  return {records,active:d.active,settings,theme:d.theme,autoNext:!!d.autoNext,roster,grids};
+  return {records,active:d.active,settings,theme:d.theme,autoNext:d.autoNext!==false,roster,grids};
  }
  return {data,record,state};
 }
