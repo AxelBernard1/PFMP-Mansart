@@ -200,3 +200,5 @@ html body.guide-mode header .top{grid-template-columns:80px minmax(0,1fr) 80px}
 html body.guide-mode header .guidejump{padding:0;margin:0;width:100%;min-width:0}
 html body.guide-mode header #openSectionJump{grid-template-columns:fit-content(calc(100% - 13px)) auto;padding:0}
 html body.guide-mode header #openSectionJump .eyebrow{justify-self:stretch;width:auto;max-width:100%;min-width:0}
+html body.guide-mode.identity-step #sections .guide-current .grid>.field>input[type=date],html body.guide-mode.identity-step #sections .guide-current .period-dates input[type=date]{flex:none;box-sizing:border-box;width:7.6em;min-width:0;max-width:60%;height:34px;min-height:34px;padding:0 10px;line-height:34px;border-radius:8px;text-align:center;-webkit-appearance:none;appearance:none}
+html body.guide-mode.identity-step #sections .guide-current input[type=date]::-webkit-date-and-time-value{text-align:center;margin:0 auto}
