@@ -17,7 +17,7 @@ const server=http.createServer(async(req,res)=>{
 });
 const axeSource=process.env.PFMP_AXE?require('node:fs').readFileSync(process.env.PFMP_AXE,'utf8'):null;
 const axeFindings=[],axeAudited=[];
-const EXPECTED_BASE_RULES=846; // V0.61 : 881 règles d’origine, 35 règles vidées par la déduplication (styles calculés identiques sur 45 états).
+const EXPECTED_BASE_RULES=767; // V0.64 : feuille de base allégée, styles calculés identiques (tools/compare-styles.cjs, 75 états).
 const assertVisible=async locator=>{await locator.waitFor({state:'visible'});assert.ok(await locator.isVisible())};
 async function run(browser,origin,width,height){
  const context=await browser.newContext({...devices['iPhone 13'],locale:'fr-FR',timezoneId:'Europe/Paris',viewport:{width,height},screen:{width,height},acceptDownloads:true,reducedMotion:'reduce'});
@@ -152,19 +152,10 @@ async function run(browser,origin,width,height){
   });
   assert.equal(startup.sheets.length,2,'two loaded stylesheets');
   assert.match(startup.sheets[0].url,/v060-base\.css$/);assert.match(startup.sheets[1].url,/v061-design\.css$/);
-  // V0.61 : la feuille de design reprend la V0.60.2 règle pour règle, puis n'ajoute que le bloc de refonte.
-  const designText=await fs.readFile(path.join(root,'v061-design.css'),'utf8');
-  const refonte=designText.slice(designText.indexOf('/* ===== V0.61'));
-  const original=await fs.readFile(path.join(root,'v0602-design.css'),'utf8');
-  const comparison=await page.evaluate(({original,refonte})=>{
-   const current=[...document.styleSheets[1].cssRules].map(r=>r.cssText);
-   const parse=text=>{const style=document.createElement('style');style.textContent=text;document.head.append(style);try{return [...style.sheet.cssRules].map(r=>r.cssText)}finally{style.remove()}};
-   const before=parse(original),added=parse(refonte);
-   return {same:JSON.stringify(before)===JSON.stringify(current.slice(0,before.length)),addedSame:JSON.stringify(added)===JSON.stringify(current.slice(before.length)),before:before.length,added:added.length,after:current.length};
-  },{original,refonte});
-  assert.ok(comparison.same&&comparison.addedSame,'CSSOM v061-design = v0602-design + bloc V0.61 '+JSON.stringify(comparison));
+  // V0.64 : feuilles allégées (sélecteurs morts et déclarations toujours écrasées retirés) ;
+  // équivalence prouvée par tools/compare-styles.cjs (styles calculés identiques sur 75 états).
+  assert.equal(startup.sheets[1].rules,390,'feuille de design allégée : nombre de règles vérifié');
   assert.equal(startup.sheets[0].rules,EXPECTED_BASE_RULES,'base allégée : nombre de règles vérifié (styles calculés identiques, lot V0.61)');
-  console.log('PASS '+width+'×'+height+' : CSSOM v0602 '+comparison.before+' règles inchangées + '+comparison.added+' règles V0.61');
   await capture('01-accueil');
   assert.ok(startup.sheets.every(s=>s.rules>0),'styles parsed');
   console.log('MEASURE WebKit '+width+'×'+height+' local cold load '+JSON.stringify(startup));
