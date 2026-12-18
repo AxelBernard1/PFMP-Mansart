@@ -216,3 +216,63 @@ html body #quickForm .quick-group>.field:not([hidden]) input[type=date],html bod
 html body #quickForm .quick-group>.field:not([hidden]) input[type=date]::-webkit-date-and-time-value,html body.guide-mode.identity-step #sections .guide-current input[type=date]::-webkit-date-and-time-value{margin:0;min-width:0;text-align:center;line-height:34px}
 html body #quickForm .quick-group>.field:not([hidden]) input[type=date]::-webkit-datetime-edit{display:flex;justify-content:center;width:100%;padding:0;line-height:34px}
 html body #quickForm .quick-group>.field:not([hidden]) input[type=date]::-webkit-calendar-picker-indicator{display:none}
+
+/* V0.68b — identification en lignes groupées aussi en vue d'ensemble (même rendu que le parcours guidé) */
+html body:not(.guide-mode) #sections .section[data-index="0"] .grid{display:block;margin:0;padding:0;gap:0;border-radius:12px;overflow:hidden;background:var(--paper)}
+html body:not(.guide-mode) #sections .section[data-index="0"] .grid>.field{display:flex;flex-wrap:wrap;align-items:center;column-gap:12px;min-height:48px;margin:0;padding:2px 16px;border:0;border-radius:0;background:none;box-shadow:inset 16px 0 var(--paper),inset 0 .5px var(--separator)}
+html body:not(.guide-mode) #sections .section[data-index="0"] .grid>.field:first-child{box-shadow:none}
+html body:not(.guide-mode) #sections .section[data-index="0"] .grid>.field:has(:focus-visible){outline:3px solid var(--focus-ring,var(--primary));outline-offset:-3px}
+html body:not(.guide-mode) #sections .section[data-index="0"] .grid>.field>label,html body:not(.guide-mode) #sections .section[data-index="0"] .grid>.field>span{flex:0 1 auto;max-width:52%;margin:0;font-size:17px;font-weight:400;line-height:1.3;color:var(--ink)}
+html body:not(.guide-mode) #sections .section[data-index="0"] .field small{display:none}
+html body:not(.guide-mode) #sections .section[data-index="0"] .grid>.field>input,html body:not(.guide-mode) #sections .section[data-index="0"] .grid>.field>select{flex:1 1 0;width:auto;min-width:0;min-height:44px;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;font-size:17px;color:var(--ink);text-align:right;text-align-last:right;-webkit-appearance:none;appearance:none}
+html body:not(.guide-mode) #sections .section[data-index="0"] .grid>.field>input[type=date]::-webkit-date-and-time-value{text-align:right}
+html body:not(.guide-mode) #sections .section[data-index="0"] .grid>.field>input::placeholder{color:var(--muted)}
+html body:not(.guide-mode) #sections .section[data-index="0"] .grid>.field>.field:not([hidden]){flex:0 0 100%;display:flex;align-items:center;gap:12px;margin:0;padding:0 0 6px}
+html body:not(.guide-mode) #sections .section[data-index="0"] .grid>.field>.field>input{flex:1;min-width:0;min-height:40px;border-radius:8px;border:0;background:var(--track);padding:0 10px;font-size:17px}
+html body:not(.guide-mode) #sections .section[data-index="0"] .period-field{display:block;padding:10px 16px 12px}
+html body:not(.guide-mode) #sections .section[data-index="0"] .period-field>span{display:block;max-width:none;margin:0 0 8px}
+html body:not(.guide-mode) #sections .section[data-index="0"] .period-dates label>span{font-size:13px;color:var(--muted)}
+html body:not(.guide-mode) #sections .section[data-index="0"] .period-dates input{min-height:40px;margin-top:4px;border:0;border-radius:8px;background:var(--track);padding:0 10px;font-size:17px;color:var(--ink)}
+html body:not(.guide-mode) #sections .section[data-index="0"] .identity-heading{margin:24px 16px 7px;font-size:13px;line-height:1.35;font-weight:400;color:var(--muted)}
+html body:not(.guide-mode) #sections .section[data-index="0"] .identity-heading{border:0;padding:0;background:none}
+html body:not(.guide-mode) #sections .section[data-index="0"] .identity-heading{display:block;margin:22px 16px 7px;font-size:13px;line-height:18px;font-weight:400;letter-spacing:0;color:var(--muted)}
+html body:not(.guide-mode) #sections .section[data-index="0"] .identity-heading:first-child{margin-top:16px}
+html body:not(.guide-mode) #sections .section[data-index="0"] .grid>.field{min-height:46px;padding:0 16px;column-gap:10px;box-shadow:inset 0 .5px var(--separator)}
+html body:not(.guide-mode) #sections .section[data-index="0"] .grid>.field:first-child{box-shadow:none}
+html body:not(.guide-mode) #sections .section[data-index="0"] .grid>.field>label,html body:not(.guide-mode) #sections .section[data-index="0"] .grid>.field>span{flex:none;max-width:60%;font-size:17px}
+html body:not(.guide-mode) #sections .section[data-index="0"] .grid>.field>input,html body:not(.guide-mode) #sections .section[data-index="0"] .grid>.field>select{color:var(--muted);font-size:17px}
+html body:not(.guide-mode) #sections .section[data-index="0"] .grid>.field>input::placeholder{color:#aeaeb2;opacity:1}
+html body:not(.guide-mode) #sections .section[data-index="0"] .grid>.field:is(:has(#visitClassPicker),:has([data-field=student]),:has(#visitJobPicker))::after{content:"";flex:none;width:9px;height:9px;margin:0 3px 0 -2px;border-top:2px solid var(--chevron);border-right:2px solid var(--chevron);transform:rotate(45deg)}
+html body:not(.guide-mode) #sections .section[data-index="0"] .grid>.field:is(:has(#visitClassPicker),:has(#visitJobPicker))>.field:not([hidden]){order:3}
+html body:not(.guide-mode) #sections .section[data-index="0"] .grid>.field>input[type=date]{flex:none;width:auto;min-height:34px;height:34px;padding:0 11px;border-radius:7px;background:var(--track);color:var(--ink);text-align:center}
+html body:not(.guide-mode) #sections .section[data-index="0"] .grid>.field>input[type=date]::-webkit-date-and-time-value{text-align:center}
+html body:not(.guide-mode) #sections .section[data-index="0"] .grid>.field>label:has(+input[type=date]),html body:not(.guide-mode) #sections .section[data-index="0"] .grid>.field>span:has(+input[type=date]){flex:1}
+html body:not(.guide-mode) #sections .section[data-index="0"] .period-field{display:block;padding:0}
+html body:not(.guide-mode) #sections .section[data-index="0"] .period-field>#lbl-period{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+html body:not(.guide-mode) #sections .section[data-index="0"] .period-dates{display:block;margin:0;padding:0}
+html body:not(.guide-mode) #sections .section[data-index="0"] .period-dates>label{display:flex;align-items:center;gap:10px;min-height:46px;margin:0;padding:0 16px;box-shadow:inset 0 .5px var(--separator)}
+html body:not(.guide-mode) #sections .section[data-index="0"] .period-dates>label>span{flex:1;font-size:17px;line-height:1.3;color:var(--ink)}
+html body:not(.guide-mode) #sections .section[data-index="0"] .period-dates input{flex:none;width:auto;min-height:34px;height:34px;margin:0;padding:0 11px;border:0;border-radius:7px;background:var(--track);font-size:17px;color:var(--ink);text-align:center}
+html body:not(.guide-mode) #sections .section[data-index="0"] .period-dates input::-webkit-date-and-time-value{text-align:center}
+html body:not(.guide-mode) #sections .section[data-index="0"] .period-field>small{display:block;padding:0 16px 10px}
+html body:not(.guide-mode) #sections .section[data-index="0"] .grid>.field.period-field{display:block;padding:0;box-shadow:none}
+html body:not(.guide-mode) #sections .section[data-index="0"] .grid>.field>input[type=date],html body:not(.guide-mode) #sections .section[data-index="0"] .period-dates input[type=date]{flex:none;box-sizing:border-box;width:7.6em;min-width:0;max-width:60%;height:34px;min-height:34px;padding:0 10px;line-height:34px;border-radius:8px;text-align:center;-webkit-appearance:none;appearance:none}
+html body:not(.guide-mode) #sections .section[data-index="0"] input[type=date]::-webkit-date-and-time-value{text-align:center;margin:0 auto}
+html body:not(.guide-mode) #sections .section[data-index="0"] :is(.grid>.field,.period-dates)>input[type=date],html body:not(.guide-mode) #sections .section[data-index="0"] .period-dates>label>input[type=date]{flex:none;box-sizing:border-box;width:8em;min-width:0;max-width:60%;height:34px;min-height:34px;margin:0 0 0 auto;padding:0 10px;border:0;border-radius:8px;background:var(--track);color:var(--ink);font-size:17px;line-height:34px;text-align:center;display:block;align-self:center}
+html body:not(.guide-mode) #sections .section[data-index="0"] input[type=date]::-webkit-date-and-time-value{margin:0;text-align:center;line-height:34px}
+html body:not(.guide-mode) #sections .section[data-index="0"] input[type=date]::-webkit-datetime-edit{padding:0;line-height:34px}
+html body:not(.guide-mode) #sections .section[data-index="0"] input[type=date]::-webkit-calendar-picker-indicator{display:none}
+html body:not(.guide-mode) #sections .section[data-index="0"] input[type=date]::-webkit-datetime-edit{display:flex;justify-content:center;width:100%}
+html body:not(.guide-mode) #sections .section[data-index="0"] input[type=date]{width:7.4em;padding:0 8px}
+html body:not(.guide-mode) #sections .section[data-index="0"] input[type=date]{-webkit-appearance:none;appearance:none;display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;width:7.4em;min-width:0;max-width:60%;height:34px;min-height:34px;margin:0 0 0 auto;padding:0 8px;border:0;border-radius:8px;background:var(--track);box-shadow:none;color:var(--ink);font-size:17px;line-height:34px;text-align:center;align-self:center}
+html body:not(.guide-mode) #sections .section[data-index="0"] input[type=date]::-webkit-date-and-time-value{margin:0;min-width:0;text-align:center;line-height:34px}
+html body:not(.guide-mode) #sections .section[data-index="0"] .guide-only{display:inline}
+html body:not(.guide-mode) #sections .section[data-index="0"] .guide-hide{display:none}
+html body:not(.guide-mode) #sections .section[data-index="0"]>.content{background:var(--bg)}
+html body:not(.guide-mode) #sections .section[data-index="0"] .identity-heading{border:0;padding:0;background:none}
+html body:not(.guide-mode) #sections .section[data-index="0"] .identity-heading:first-child{margin-top:12px}
+/* Dates : valeur centrée dans la pastille (Safari iOS alignait la date à droite) */
+html body #quickForm .quick-group>.field:not([hidden]) input[type=date],html body.guide-mode.identity-step #sections .guide-current input[type=date],html body:not(.guide-mode) #sections .section[data-index="0"] .grid input[type=date]{display:block;text-align:center;text-align-last:center}
+html body #quickForm .quick-group>.field:not([hidden]) input[type=date]::-webkit-date-and-time-value,html body.guide-mode.identity-step #sections .guide-current input[type=date]::-webkit-date-and-time-value,html body:not(.guide-mode) #sections .section[data-index="0"] .grid input[type=date]::-webkit-date-and-time-value{display:block;width:100%;margin:0;text-align:center}
+html body:not(.guide-mode) #sections .section[data-index="0"] .grid>.field:has([data-field=school]){display:none}
+html body:not(.guide-mode) #sections .section[data-index="0"] .grid>.field:has([data-field=school])+.field{box-shadow:inset 0 .5px var(--separator)}

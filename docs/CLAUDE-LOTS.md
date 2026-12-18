@@ -233,3 +233,9 @@ done
 - Pastilles de date du parcours guidé : largeur fixe compacte (7,4 em), date centrée horizontalement et verticalement (hauteur 34 px), séparateur rétabli au-dessus d'« Enseignant référent » ; contrôle ajouté au parcours navigateur.
 - Nouvelle fiche : sur iPhone (capture du propriétaire, V0.67 en ligne), les dates étaient collées en haut de la ligne. Même pastille grise compacte et centrée que le parcours guidé, ligne centrée verticalement ; contrôle ajouté au parcours navigateur.
 - Format des dates vérifié : PDF (« Du 07/12/2026 au 18/12/2026 », « 17/12/2026 »), écrans Nouvelle fiche, visite, vérification, guidé, accueil, Mes fiches sans date ISO ; correction de l'historique d'un élève dans Mes classes (date de visite affichée en aaaa-mm-jj → jj/mm/aaaa). Les champs de date natifs suivent la langue de l'appareil (page en lang=fr ; capture iPhone du propriétaire : « 18 déc. 2026 »).
+
+## 0.60.3-claude.23 — V0.68b : identification de référence partout (branche claude/v068b-identification-partout)
+- Retour iPhone du propriétaire : la fiche s'ouvre en vue d'ensemble, où l'identification gardait l'ancien formulaire ; dans Nouvelle fiche, la date restait alignée à droite dans sa pastille.
+- La maquette « Guidé — identification » devient la référence aussi en vue d'ensemble : groupes Élève / Stage / Visite en lignes, libellés courts, valeurs grises, chevrons, dates en pastilles, établissement masqué (règles générées depuis celles du parcours guidé, sélecteurs vérifiés par css-tree : 0 erreur).
+- Dates : valeur centrée dans la pastille (display:block et ::-webkit-date-and-time-value pleine largeur, centré) dans Nouvelle fiche, le parcours guidé et la vue d'ensemble.
+- Tests : recette Node, parcours Chromium 3 tailles, axe 0 violation sur 26 états ; contrôle V0.67 adapté (date centrée admise). Centrage iOS à confirmer sur iPhone physique.
