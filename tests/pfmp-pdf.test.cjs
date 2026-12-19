@@ -42,6 +42,12 @@ async function inspect(data){
  check(long.n>=2,'long content paginated');
  check(long.raw.includes(hex('Document provisoire')),'provisional status');
  check(long.raw.includes(hex('1C-MAC')),'class on continuation');
+ check(long.raw.includes(hex('Observations (suite)')),'V0.74 : intitulé rappelé quand un texte continue sur la page suivante');
+ // V0.74 : une rubrique courte qui ne tient pas en bas de page part entière sur la page suivante.
+ const pageOf=(raw,t)=>raw.split('endstream').findIndex(part=>part.includes(hex(t)));
+ const filler=Array.from({length:30},(_,i)=>['Critère fictif '+i,'Valeur']);
+ const kept=await inspect({...input,missingCount:0,sections:[...input.sections,{title:'Remplissage',rows:filler},{title:'Rubrique courte',rows:[['Premier point','A'],['Second point','B']]}]});
+ check(pageOf(kept.raw,'Rubrique courte')===pageOf(kept.raw,'Second point')&&pageOf(kept.raw,'Rubrique courte')===pageOf(kept.raw,'Premier point'),'short section kept on one page');
  const rated=await inspect({...input,missingCount:0,sections:[...input.sections,{title:'Savoir-être',scale:['Très satisfaisant','Satisfaisant','À renforcer','Insuffisant','Non observé'],rows:[['Ponctualité','Satisfaisant',false,true],['Politesse','',false,true]]}]});
  check(rated.raw.includes(hex('Insuffisant'))&&rated.raw.includes(hex('Non observ')),'rating scale header');
  check((rated.raw.match(/ c f\n/g)||[]).length===1,'one dot per answered criterion');

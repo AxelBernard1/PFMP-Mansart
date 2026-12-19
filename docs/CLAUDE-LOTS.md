@@ -306,3 +306,9 @@ done
 - Vérifié aussi : lecture agrandie à 320 px sur les huit feuilles secondaires, sans débordement.
 - Limites : VoiceOver non testé (essai physique requis) ; aucun audit RGAA.
 - Tests : recette Node, parcours Chromium 3 tailles, axe 0 violation et 0 cible sous 44 px sur 27 états ; CI WebKit 50535186944 réussie (WebKit : 0 cible sous 44 px également). Version affichée 0.73.
+
+## 0.60.3-claude.32 — V0.74 : mise en page du PDF (branche claude/v074-pdf, partie de claude/v073-accessibilite)
+- Audit sur trois documents fictifs (fiche complète, textes très longs, fiche vide), pages rendues en image.
+- Défaut : une rubrique courte pouvait commencer en bas de page avec une seule ligne, le reste passant à la page suivante (ex. « Implication et orientation » sur une fiche vide). Correction : une rubrique de moins de 160 pt part entière sur la page suivante ; une rubrique plus longue démarre seulement s’il reste la place du titre et d’environ 80 pt de contenu.
+- Amélioration : quand un texte long continue sur la page suivante, son intitulé est rappelé avec « (suite) », sous le rappel de rubrique déjà existant.
+- Tests PDF : 121 contrôles (rubrique courte gardée sur une page, vérifiée en échec sans la correction ; intitulé rappelé). Recette Node, parcours Chromium 3 tailles, axe 0 violation. Version affichée 0.74. Impression papier non testée.
