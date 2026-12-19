@@ -64,6 +64,11 @@ async function run(browser,origin,width,height){
    assert.ok(Math.abs(layout.title.left-layout.date.left)<=1,stage+' title alignment');
    assert.ok(layout.school.right<=layout.viewport+1&&layout.title.right<=layout.viewport+1,stage+' title within viewport');
   }
+  async function checkHomeButton(stage){
+   // V0.78 : bouton « Nouvelle fiche » sobre : icône et libellé sur une ligne, pleine largeur, 50 px.
+   const b=await page.evaluate(()=>{const e=document.getElementById('homeNew'),r=e.getBoundingClientRect(),t=e.querySelector('strong').getBoundingClientRect(),c=getComputedStyle(e);return {h:r.height,w:r.width,line:t.height,text:e.querySelector('strong').textContent,small:getComputedStyle(e.querySelector('small')).display,chev:getComputedStyle(e.querySelector('.home-create-chevron')).display,parent:e.parentElement.getBoundingClientRect().width}});
+   assert.equal(b.text,'Nouvelle fiche',stage+' button label');assert.ok(b.h>=50&&b.line<=26,stage+' button single line '+JSON.stringify(b));assert.equal(b.small,'none');assert.equal(b.chev,'none');assert.ok(b.w>=b.parent-1,stage+' button full width');
+  }
   async function checkPanelWidth(id){
    const layout=await q(id).evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth}));
    assert.ok(layout.scroll<=layout.width+2,id+' horizontal overflow '+JSON.stringify(layout));
@@ -136,7 +141,7 @@ async function run(browser,origin,width,height){
    await page.keyboard.press('Escape');await q(dialog).waitFor({state:'hidden'});
    assert.equal(await page.evaluate(()=>document.activeElement?.id),opener,dialog+' : focus rendu à '+opener);
   }
-  await assertVisible(q('homeNew'));await noHorizontalOverflow('home');await checkHomeTitle('home');
+  await assertVisible(q('homeNew'));await noHorizontalOverflow('home');await checkHomeTitle('home');await checkHomeButton('home');
   assert.equal(await q('homeView').locator('.privacy-notice').count(),0,'no home banner');
   assert.match(await q('homeView').locator('.home-demo-note').textContent(),/données fictives, effacées au rechargement/);
   assert.ok(await q('homeView').locator('.home-demo-note').isVisible(),'plain session note retained');
@@ -163,7 +168,7 @@ async function run(browser,origin,width,height){
   }
   await click('theme');await checkDialogHeader('appearanceDialog');await audit('a1-apparence');await page.locator('[data-appearance="dark"]').click();await page.locator('[data-reading="large"]').click();await checkDialogHeader('appearanceDialog');await click('closeAppearance');
   assert.ok(await page.locator('body').evaluate(e=>e.classList.contains('dark')&&e.classList.contains('reading-large')));
-  await noHorizontalOverflow('home dark and large text');await checkHomeTitle('home dark and large text');
+  await noHorizontalOverflow('home dark and large text');await checkHomeTitle('home dark and large text');await checkHomeButton('home dark and large text');
   const largeStats=await page.locator('.home-session-stat').evaluateAll(nodes=>nodes.map(el=>{const b=el.getBoundingClientRect(),label=el.querySelector('span'),range=document.createRange();range.selectNodeContents(label);return {x:b.x,y:b.y,h:b.height,lines:range.getClientRects().length,scroll:label.scrollWidth,client:label.clientWidth}}));
   assert.ok(largeStats.every((r,i)=>r.lines===1&&r.scroll<=r.client+1&&(!i||r.y>=largeStats[i-1].y+largeStats[i-1].h-1)),'large-text session counters are stacked without split labels');
   await capture('02-accueil-sombre-lecture-agrandie');
