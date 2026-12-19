@@ -17,7 +17,7 @@ const server=http.createServer(async(req,res)=>{
 });
 const axeSource=process.env.PFMP_AXE?require('node:fs').readFileSync(process.env.PFMP_AXE,'utf8'):null;
 const axeFindings=[],axeAudited=[];
-const EXPECTED_BASE_RULES=610; // V0.71 : déclarations jamais appliquées retirées (tools/compare-styles.cjs MODE=cascade), styles calculés identiques sur 96 états et 3 tailles.
+const EXPECTED_BASE_RULES=596; // V0.76 : règles de l’ancienne carte « Reprendre » retirées (classes disparues). V0.71 : déclarations jamais appliquées retirées (tools/compare-styles.cjs MODE=cascade), styles calculés identiques sur 96 états et 3 tailles.
 const assertVisible=async locator=>{await locator.waitFor({state:'visible'});assert.ok(await locator.isVisible())};
 async function run(browser,origin,width,height){
  const context=await browser.newContext({...devices['iPhone 13'],locale:'fr-FR',timezoneId:'Europe/Paris',viewport:{width,height},screen:{width,height},acceptDownloads:true,reducedMotion:'reduce'});
@@ -54,22 +54,15 @@ async function run(browser,origin,width,height){
    assert.ok(sizes.content<=sizes.view+2,stage+' horizontal overflow '+JSON.stringify(sizes));
   }
   async function checkHomeTitle(stage){
-   const layout=await page.evaluate(()=>{
-    const row=document.querySelector('.home-title-row'),nodes=[row.querySelector('.home-kicker'),row.querySelector('.home-title-name'),row.querySelector('.home-title-school'),row.querySelector('#homeLogo')];
-    const rects=nodes.map(e=>{const r=e.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width}});
-    const title=row.getBoundingClientRect();
-    const textRange=document.createRange();textRange.selectNodeContents(nodes[2]);
-    return {display:getComputedStyle(row).display,rects,titleRight:title.right,schoolText:[...textRange.getClientRects()].map(r=>({right:r.right,left:r.left})),viewport:document.documentElement.clientWidth,logo:!!nodes[3].getAttribute('src'),date:nodes[0].textContent};
-   });
-   // V0.61 : date du jour au-dessus, logo à gauche, nom et lycée alignés à droite du logo.
-   assert.equal(layout.display,'grid',stage+' title grid');
-   const [kicker,name,school,logo]=layout.rects;
-   assert.ok(layout.logo&&logo.width>=44,stage+' school logo shown');
-   assert.match(layout.date,/^[A-ZÉ][a-zé]+ \d{1,2} [a-zéû]+$/,stage+' date line');
-   assert.ok(kicker.bottom<=name.top+1&&kicker.bottom<=logo.top+1&&name.bottom<=school.top+1,stage+' title rows do not overlap');
-   assert.ok(logo.right<=name.left-8&&Math.abs(name.left-school.left)<=1&&Math.abs(kicker.left-logo.left)<=1,stage+' title alignment');
-   assert.ok(layout.schoolText.every(r=>r.right<=layout.titleRight+1&&r.left>=school.left-1),stage+' school text within title');
-   assert.ok(layout.titleRight<=layout.viewport+1,stage+' title within viewport');
+   // V0.76 (maquette « Haut de l’accueil — A ») : logo et lycée dans la barre, grand titre puis date.
+   const layout=await page.evaluate(()=>{const g=q=>{const e=document.querySelector(q),r=e.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width}};
+    return {logo:g('#homeLogo'),school:g('.home-brand .home-title-school'),title:g('.home-title-name'),date:g('#homeDate'),src:!!document.getElementById('homeLogo').getAttribute('src'),dateText:document.getElementById('homeDate').textContent,titleText:document.querySelector('.home-title-name').textContent,viewport:document.documentElement.clientWidth}});
+   assert.ok(layout.src&&layout.logo.width>=28,stage+' school logo shown');
+   assert.equal(layout.titleText,'Visites PFMP',stage+' large title');
+   assert.match(layout.dateText,/^[A-ZÉ][a-zé]+ \d{1,2} [a-zéû]+$/,stage+' date line');
+   assert.ok(layout.logo.right<=layout.school.left-6&&layout.logo.bottom<=layout.title.top&&layout.title.bottom<=layout.date.top+1,stage+' title rows do not overlap');
+   assert.ok(Math.abs(layout.title.left-layout.date.left)<=1,stage+' title alignment');
+   assert.ok(layout.school.right<=layout.viewport+1&&layout.title.right<=layout.viewport+1,stage+' title within viewport');
   }
   async function checkPanelWidth(id){
    const layout=await q(id).evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth}));
@@ -94,7 +87,7 @@ async function run(browser,origin,width,height){
     const rects=groups.map(g=>{const r=g.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom}});
     return {rects,labels:groups.map(g=>g.querySelector('h3').textContent),student:groups[0].contains(document.getElementById('quickStudentPicker')),date:groups[1].contains(document.getElementById('quickDate'))};
    });
-   assert.deepEqual(layout.labels,['Élève et classe','Visite']);
+   assert.deepEqual(layout.labels,['Élève','Visite']);
    assert.ok(layout.student&&layout.date,'fields grouped without changing native controls');
    const [identity,visit]=layout.rects;
    assert.ok(identity.bottom<=visit.top+1&&Math.abs(identity.left-visit.left)<=1,'quick groups stacked and aligned');
@@ -145,7 +138,7 @@ async function run(browser,origin,width,height){
   }
   await assertVisible(q('homeNew'));await noHorizontalOverflow('home');await checkHomeTitle('home');
   assert.equal(await q('homeView').locator('.privacy-notice').count(),0,'no home banner');
-  assert.match(await q('homeView').locator('.home-demo-note').textContent(),/Données fictives uniquement/);
+  assert.match(await q('homeView').locator('.home-demo-note').textContent(),/données fictives, effacées au rechargement/);
   assert.ok(await q('homeView').locator('.home-demo-note').isVisible(),'plain session note retained');
   const startup=await page.evaluate(()=>{
    const sheets=[...document.styleSheets].map(s=>({url:new URL(s.href).pathname,rules:s.cssRules.length}));
@@ -200,7 +193,7 @@ async function run(browser,origin,width,height){
   await q('quickPeriodStart').fill('2026-12-07');await q('quickPeriodEnd').fill('2026-12-01');
   await checkText('quickReadyStatus',/La fin du stage doit suivre son début/);assert.ok(await q('quickSubmit').isDisabled(),'invalid period blocks creation');
   await q('quickPeriodEnd').fill('2026-12-18');
-  await checkText('quickReadyStatus',/La fiche peut être créée/);
+  await checkText('quickReadyStatus',/^Prête à créer$/);
   assert.ok(await q('quickSubmit').isEnabled());await checkQuickActionFlow();
   await q('quickDate').scrollIntoViewIfNeeded();
   const quickPills=await page.evaluate(()=>['quickPeriodStart','quickPeriodEnd','quickDate'].map(id=>{const e=document.getElementById(id),r=e.getBoundingClientRect(),row=e.closest('.field').getBoundingClientRect();const v=getComputedStyle(e,'::-webkit-date-and-time-value');return {w:r.width,h:r.height,align:getComputedStyle(e).textAlign,last:getComputedStyle(e).textAlignLast,value:v.textAlign,mid:Math.abs((r.top+r.bottom)/2-(row.top+row.bottom)/2),right:row.right-r.right}}));
