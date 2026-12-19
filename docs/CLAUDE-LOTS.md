@@ -311,4 +311,4 @@ done
 - Audit sur trois documents fictifs (fiche complète, textes très longs, fiche vide), pages rendues en image.
 - Défaut : une rubrique courte pouvait commencer en bas de page avec une seule ligne, le reste passant à la page suivante (ex. « Implication et orientation » sur une fiche vide). Correction : une rubrique de moins de 160 pt part entière sur la page suivante ; une rubrique plus longue démarre seulement s’il reste la place du titre et d’environ 80 pt de contenu.
 - Amélioration : quand un texte long continue sur la page suivante, son intitulé est rappelé avec « (suite) », sous le rappel de rubrique déjà existant.
-- Tests PDF : 121 contrôles (rubrique courte gardée sur une page, vérifiée en échec sans la correction ; intitulé rappelé). Recette Node, parcours Chromium 3 tailles, axe 0 violation. Version affichée 0.74. Impression papier non testée.
+- Tests PDF : 121 contrôles (rubrique courte gardée sur une page, vérifiée en échec sans la correction ; intitulé rappelé). Recette Node, parcours Chromium 3 tailles, axe 0 violation ; CI WebKit 50536056787 réussie. Version affichée 0.74. Impression papier non testée.
