@@ -344,4 +344,4 @@ done
 ## 0.60.3-claude.37 — V0.79 : haut de l’accueil ajusté (branche claude/v079-accueil, partie de claude/v078-finitions)
 - Ajustement validé par le propriétaire (maquette « Haut de l’accueil — A » mise à jour) : grand titre rapproché de la barre du lycée (6 px sous la barre), date en sous-titre 15 px graisse 500 avec 4 px d’écart, bouton « Nouvelle fiche » 24 px sous la date.
 - Mise en œuvre : marge haute du contenu de l’accueil supprimée, titre à 2 px sous l’en-tête (soit environ 6 px sous la rangée de 44 px), date et bouton selon la maquette ; capture comparée à la maquette.
-- Tests : recette Node, parcours Chromium 3 tailles, axe 0 violation. Version affichée 0.79.
+- Tests : recette Node, parcours Chromium 3 tailles, axe 0 violation ; CI WebKit 50544924420 réussie. Version affichée 0.79.
