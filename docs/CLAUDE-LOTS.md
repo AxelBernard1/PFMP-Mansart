@@ -339,4 +339,4 @@ done
 - Corrections : appui assombri (luminosité 0,86, opacité 1) pour tous les boutons principaux ; nom du lycée sur deux lignes si besoin en lecture agrandie.
 - Harmonisation des boutons principaux mesurés sur 11 écrans : « Créer la fiche » passe de 52 px / rayon 12 / 16 px à 50 px / 14 / 17 px comme les autres ; « Vérifier la fiche » en graisse 600 comme les autres.
 - Test navigateur ajouté : bouton « Nouvelle fiche » (libellé, une ligne, 50 px, pleine largeur) en clair et en lecture agrandie sombre.
-- Tests : recette Node, parcours Chromium 3 tailles, axe 0 violation. Version affichée 0.78.
+- Tests : recette Node, parcours Chromium 3 tailles, axe 0 violation ; CI WebKit 50543711714 réussie. Version affichée 0.78.
