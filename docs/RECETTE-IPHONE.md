@@ -1,6 +1,6 @@
 # Recette iPhone avant présentation à la direction
 
-Version candidate 0.75 (versions de travail 0.60.3-claude.N consignées dans docs/CLAUDE-LOTS.md) — données fictives uniquement. Ce document est une procédure d'essai, pas une attestation de conformité ou un relevé de tests réalisés.
+Version candidate 0.80 (versions de travail 0.60.3-claude.N consignées dans docs/CLAUDE-LOTS.md) — données fictives uniquement. Ce document est une procédure d'essai, pas une attestation de conformité ou un relevé de tests réalisés.
 
 ## Conditions
 - Ouvrir la version candidate approuvée directement dans Safari sur iPhone, jamais un dossier réel.
@@ -38,9 +38,13 @@ Version candidate 0.75 (versions de travail 0.60.3-claude.N consignées dans doc
 | M25 | VoiceOver sur l’accueil, Nouvelle fiche, un critère du guidé et Réglages (0.73) | Chaque bouton est annoncé par son nom visible (« Retour aux Réglages », « Rubrique suivante ») ; après une réponse, la lecture reprend sur la question suivante | Non testé |
 | M26 | Fiche aux textes longs, puis PDF (0.74) | Aucune rubrique courte coupée en bas de page ; « (suite) » rappelle l’intitulé d’un texte continué | Non testé |
 | M27 | Fiche en cours, laisser Safari 15 à 30 minutes en arrière-plan avec d’autres applications, revenir | Noter si Safari recharge la page (perte de la fiche, limite connue de la démonstration sans stockage) | Non testé |
+| M28 | Accueil (0.76, 0.79) : logo et lycée dans la barre, « Visites PFMP », date, Récentes, Organisation | Haut d’écran net en clair et en sombre ; fiches récentes avec anneau ou coche ; nombres à droite de Mes fiches et Mes classes | Non testé |
+| M29 | Nouvelle fiche et recherche d’élève (0.76) | « Prête à créer » avant création ; bouton gris tant que la fiche n’est pas prête ; recherche avec « Annuler » | Non testé |
+| M30 | Champs de date avec l’iPhone réglé en français, puis en anglais (Réglages > Général > Langue et région) (0.77) | Toujours « 19 déc. 2026 » ou « jj/mm/aaaa » ; jamais de texte natif visible derrière ; le calendrier s’ouvre à l’appui | Non testé |
+| M31 | Appuyer longuement sur « Nouvelle fiche » et « Créer la fiche » (0.78) | Le bouton fonce à l’appui, sans devenir pâle | Non testé |
 
 ## Essai court conseillé (20 minutes)
-Dans cet ordre : M01, M18, M19, M20, M06, M24, M22, M21, M27. Noter pour chacun « conforme » ou l’écart observé, avec modèle d’iPhone et version d’iOS.
+Dans cet ordre : M28, M29, M30, M18, M20, M06, M24, M22, M21, M27. Noter pour chacun « conforme » ou l’écart observé, avec modèle d’iPhone et version d’iOS.
 
 ## Gestion des anomalies
 Consigner l'ID, le résultat observé, les étapes de reproduction, le modèle et la version iOS, sans donnée réelle. Une perte de saisie, une erreur de signature, un défaut de confidentialité ou un parcours bloqué empêche la validation. Le contrôle automatique WebKit ne remplace ni Safari sur iPhone physique, ni un audit RGAA, ni l'accord du responsable du traitement.
@@ -51,3 +55,5 @@ V0.60.1 : [CI 50163546942](https://github.com/AxelBernard1/PFMP-Mansart/actions/
 V0.60.3 : [CI 50164986820](https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/50164986820), 342 contrôles et trois parcours WebKit réussis, rotation simulée incluse. Les preuves des versions de travail Claude sont consignées dans docs/CLAUDE-LOTS.md. Aucun essai sur iPhone physique n'est consigné à ce jour : le tableau ci-dessus reste à remplir lors d'un essai réel.
 
 V0.75 (candidate) : preuves automatiques des versions 0.71 à 0.75 dans docs/CLAUDE-LOTS.md (CI WebKit des branches claude/v071-allegement à claude/v075-consolidation). Les essais M18 à M27 couvrent les évolutions 0.67 à 0.74. Aucun essai physique consigné à ce jour.
+
+V0.80 (candidate) : essais M28 à M31 ajoutés pour les évolutions 0.76 à 0.79 ; le contrôle automatique des dates françaises couvre les 27 états audités (navigateur de test réglé en anglais). Aucun essai physique consigné à ce jour.

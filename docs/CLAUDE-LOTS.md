@@ -345,3 +345,10 @@ done
 - Ajustement validé par le propriétaire (maquette « Haut de l’accueil — A » mise à jour) : grand titre rapproché de la barre du lycée (6 px sous la barre), date en sous-titre 15 px graisse 500 avec 4 px d’écart, bouton « Nouvelle fiche » 24 px sous la date.
 - Mise en œuvre : marge haute du contenu de l’accueil supprimée, titre à 2 px sous l’en-tête (soit environ 6 px sous la rangée de 44 px), date et bouton selon la maquette ; capture comparée à la maquette.
 - Tests : recette Node, parcours Chromium 3 tailles, axe 0 violation ; CI WebKit 50544924420 réussie. Version affichée 0.79.
+
+## 0.60.3-claude.38 — V0.80 : vérification avant publication (branche claude/v080-verification, partie de claude/v079-accueil)
+- Revue de 21 écrans en clair et en sombre (accueil, Nouvelle fiche, recherche, vue d’ensemble, guidé, vérification, signatures, signature, document, Mes fiches, Mes classes, fiche élève, Réglages et ses six feuilles), navigateur réglé en anglais : aucune date non française, aucune erreur.
+- Défaut corrigé : avec « Autre métier », le champ « Métier à préciser » s’écrasait sur la même ligne que le choix du métier (vue d’ensemble et guidé). Il passe désormais sur sa propre ligne.
+- Contrôle automatique ajouté : dans chacun des 27 états audités (3 apparences, 3 tailles), aucune date non française dans le texte visible et chaque champ de date affiché porte la couche française.
+- docs/RECETTE-IPHONE.md : essais M28 à M31 (accueil, Nouvelle fiche, dates avec l’iPhone en anglais, appui des boutons) ; essai court mis à jour.
+- Tests : recette Node, parcours Chromium 3 tailles, axe 0 violation, 0 cible sous 44 px, 0 date non française. Version affichée 0.80.

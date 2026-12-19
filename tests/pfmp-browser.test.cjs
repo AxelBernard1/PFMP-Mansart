@@ -48,6 +48,9 @@ async function run(browser,origin,width,height){
    // V0.73 : cibles tactiles d'au moins 44 × 44 px CSS (exigence du projet, plus stricte que WCAG 2.2 AA).
    const small=await page.evaluate(()=>{const root=document.querySelector('dialog[open]')||document.body;const out=[];for(const e of root.querySelectorAll('button,a[href],input:not([type=hidden]):not([type=radio]):not([type=checkbox]),select,summary,label:has(>input[type=radio]),label:has(>input[type=checkbox])')){const r=e.getBoundingClientRect();if(!r.width||!r.height||e.closest('[hidden]')||getComputedStyle(e).visibility==='hidden'||e.closest('#privacyMask'))continue;if(r.height<43.5||r.width<43.5)out.push((e.id?'#'+e.id:e.className||e.tagName)+' '+Math.round(r.width)+'×'+Math.round(r.height))}return out});
    for(const t of small)axeFindings.push({size:width+'x'+height,screen:name,rule:'cible-44px',impact:'serious',help:'Cible tactile inférieure à 44 px',target:t,summary:''});
+   // V0.80 : dates en français dans chaque état audité (texte visible et champs de date), navigateur de test en anglais.
+   const dates=await page.evaluate(()=>{const root=document.querySelector('dialog[open]')||document.body;const t=root.innerText;const en=(t.match(/\b(January|February|March|April|June|July|August|September|October|November|December|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b|\bmm\/dd\/yyyy\b|\b\d{1,2}\/(1[3-9]|2\d|3[01])\/\d{4}\b/g)||[]);const pills=[...root.querySelectorAll('input[type=date]')].filter(e=>e.offsetParent&&!e.classList.contains('has-date-fr')).map(e=>e.id||e.dataset.field||'date');return [...en,...pills]});
+   for(const t of dates)axeFindings.push({size:width+'x'+height,screen:name,rule:'date-francaise',impact:'serious',help:'Date non française',target:t,summary:''});
   }
   async function noHorizontalOverflow(stage){
    const sizes=await page.evaluate(()=>({view:document.documentElement.clientWidth,content:document.documentElement.scrollWidth}));
