@@ -317,3 +317,38 @@ done
 - Mesure de rapidité (Chromium, profil iPhone 13, processeur ralenti ×4, médiane de 3 essais, aller-retour de l’outil inclus) : premier affichage 236 ms, page prête 470 ms ; ouvrir Nouvelle fiche 145 ms ; créer la fiche 97 ms ; vue d’ensemble 86 ms ; guidé 97 ms ; répondre à un critère 180 ms ; ouvrir Vérifier 82 ms ; préparer le PDF 328 ms ; ouvrir Mes classes 121 ms. Profil processeur : le JavaScript de l’application représente quelques millisecondes ; le reste est le rendu du navigateur. Aucun goulet justifiant une modification ; pas de mesure sur iPhone physique.
 - docs/RECETTE-IPHONE.md mise à jour : essais M18 à M27 pour les évolutions 0.67 à 0.74 (parcours guidé, dates, fin de visite, Réglages, noms dans le PDF, visite hors période, signature après masque, VoiceOver, pagination, rechargement de Safari en arrière-plan) et un essai court de 20 minutes.
 - Version affichée 0.75. Recette Node, parcours Chromium 3 tailles, racine, axe 0 violation et 0 cible sous 44 px ; CI WebKit 50536846030 réussie.
+
+## 0.60.3-claude.34 — V0.76 : accueil et Nouvelle fiche (branche claude/v076-accueil, partie de main c3f0761)
+- Maquettes validées par le propriétaire (canvas, rangées « V0.76 ») : Accueil, Nouvelle fiche, recherche d’élève ; haut de l’accueil selon la piste A (titre large).
+- Accueil : logo et « Lycée François Mansart » dans la barre, grand titre « Visites PFMP » et date ; « Récentes » en lignes comme Mes fiches (anneau ou coche, classe · entreprise, pourcentage ou « Complète ») avec « Tout voir » ; « Organisation » avec icônes de couleur et nombre à droite (fiches, classes suivies) ; pied réduit à une ligne et deux liens (« Masquer l’écran », « Effacer la session »). Ancienne carte « Reprendre » et ses règles retirées.
+- Nouvelle fiche : rubrique « Élève » avec lien « Mes classes » (nom accessible « Configurer / Modifier mes classes ») ; classe affichée seule (le nombre d’élèves reste sous la liste) ; état « Prête à créer » avec coche verte ; bouton gris tant que la fiche n’est pas prête.
+- Recherche : la feuille passe en mode recherche (champ iOS, effacement dans le champ, « Annuler »), résultats en liste groupée, nombre de résultats et « 20 affichés » de part et d’autre, aide sous la liste.
+- Accessibilité : repli en contraste forcé pour les anneaux ; noms accessibles conformes au texte visible ; à 320 px le nom du lycée passe sur deux lignes.
+- Tests : recette Node, parcours Chromium 3 tailles, racine, axe 0 violation et 0 cible sous 44 px ; tests du titre d’accueil réécrits pour la nouvelle disposition ; CI WebKit 50541437951 réussie. Budget 377 562 / 378 880 octets. Version affichée 0.76.
+
+## 0.60.3-claude.35 — V0.77 : dates en français garanties (branche claude/v077-dates, partie de claude/v076-accueil)
+- Règle du propriétaire inscrite dans CLAUDE.md et les instructions du projet : dates toujours au format français. Limite de ressources relevée de 370 à 400 Kio sur décision du propriétaire (optimisation prévue plus tard).
+- Constat : les textes de dates produits par l’application étaient déjà en français, mais les sept champs de date natifs (Nouvelle fiche, Identification en vue d’ensemble et en guidé, fiche élève) affichent le format du navigateur ou de l’appareil : « 12/19/2026 » dans un navigateur réglé en anglais (cas du moteur de test, y compris avec --lang=fr-FR).
+- Correction : le texte natif de la pastille est masqué et remplacé par une image SVG du texte français (« 19 déc. 2026 », « jj/mm/aaaa » si vide), recalculée à chaque saisie, rendu, ouverture de feuille et changement de thème. Le calendrier natif s’ouvre toujours à l’appui ; aucune requête externe (image data:, autorisée par la CSP).
+- Test navigateur ajouté : couche française présente, texte français, texte natif transparent (moteur en anglais).
+- Limite : rendu à confirmer sur iPhone physique (masquage du texte natif de Safari iOS).
+- Tests : recette Node, parcours Chromium 3 tailles, axe 0 violation ; CI WebKit 50542821183 réussie (couche française vérifiée aussi sous WebKit). Version affichée 0.77.
+
+## 0.60.3-claude.36 — V0.78 : finitions des boutons principaux (branche claude/v078-finitions, partie de claude/v077-dates)
+- Audit du bouton « Nouvelle fiche » à 320, 390, 430 et 1024 px, clair, sombre, lecture agrandie, focus et appui : libellé sur une ligne, pleine largeur, 50 px dans tous les cas. Défauts : à l’appui, le bouton devenait délavé (opacité générale des boutons à 0,7) ; en lecture agrandie, le nom du lycée de la barre était tronqué.
+- Corrections : appui assombri (luminosité 0,86, opacité 1) pour tous les boutons principaux ; nom du lycée sur deux lignes si besoin en lecture agrandie.
+- Harmonisation des boutons principaux mesurés sur 11 écrans : « Créer la fiche » passe de 52 px / rayon 12 / 16 px à 50 px / 14 / 17 px comme les autres ; « Vérifier la fiche » en graisse 600 comme les autres.
+- Test navigateur ajouté : bouton « Nouvelle fiche » (libellé, une ligne, 50 px, pleine largeur) en clair et en lecture agrandie sombre.
+- Tests : recette Node, parcours Chromium 3 tailles, axe 0 violation ; CI WebKit 50543711714 réussie. Version affichée 0.78.
+
+## 0.60.3-claude.37 — V0.79 : haut de l’accueil ajusté (branche claude/v079-accueil, partie de claude/v078-finitions)
+- Ajustement validé par le propriétaire (maquette « Haut de l’accueil — A » mise à jour) : grand titre rapproché de la barre du lycée (6 px sous la barre), date en sous-titre 15 px graisse 500 avec 4 px d’écart, bouton « Nouvelle fiche » 24 px sous la date.
+- Mise en œuvre : marge haute du contenu de l’accueil supprimée, titre à 2 px sous l’en-tête (soit environ 6 px sous la rangée de 44 px), date et bouton selon la maquette ; capture comparée à la maquette.
+- Tests : recette Node, parcours Chromium 3 tailles, axe 0 violation ; CI WebKit 50544924420 réussie. Version affichée 0.79.
+
+## 0.60.3-claude.38 — V0.80 : vérification avant publication (branche claude/v080-verification, partie de claude/v079-accueil)
+- Revue de 21 écrans en clair et en sombre (accueil, Nouvelle fiche, recherche, vue d’ensemble, guidé, vérification, signatures, signature, document, Mes fiches, Mes classes, fiche élève, Réglages et ses six feuilles), navigateur réglé en anglais : aucune date non française, aucune erreur.
+- Défaut corrigé : avec « Autre métier », le champ « Métier à préciser » s’écrasait sur la même ligne que le choix du métier (vue d’ensemble et guidé). Il passe désormais sur sa propre ligne.
+- Contrôle automatique ajouté : dans chacun des 27 états audités (3 apparences, 3 tailles), aucune date non française dans le texte visible et chaque champ de date affiché porte la couche française.
+- docs/RECETTE-IPHONE.md : essais M28 à M31 (accueil, Nouvelle fiche, dates avec l’iPhone en anglais, appui des boutons) ; essai court mis à jour.
+- Tests : recette Node, parcours Chromium 3 tailles, axe 0 violation, 0 cible sous 44 px, 0 date non française ; CI WebKit 50545849453 réussie. Version affichée 0.80.

@@ -42,7 +42,7 @@ for(const id of ['settingsBtn','openHomeMore']){
  ok(b&&!b[1].includes(sunRays)&&/M4 7h9m4 0h3M4 17h3m4 0h9/.test(b[1]),id+' : icône « curseurs de réglage », distincte du soleil');
 }
 // 7. Lot 0.60.3-claude.6 : structure des titres de l'accueil et audit d'accessibilité bloquant en CI.
-ok(/<p class="home-kicker" id="homeDate">Espace enseignant<\/p><img id="homeLogo" alt=""><h2 role="heading" aria-level="1">/.test(html),'accueil : titre de niveau 1');
+ok(/<div class="home-title-row"><h2 role="heading" aria-level="1" class="home-title-name">Visites PFMP<\/h2><p class="home-kicker" id="homeDate">/.test(html)&&/<div class="home-brand"><img id="homeLogo" alt="">/.test(html),'accueil : titre de niveau 1 (V0.76 : logo et lycée dans la barre)');
 ok(['homeSessionTitle','homeActivityTitle','homeLibraryTitle'].every(id=>new RegExp('<h3 id="'+id+'" class="home-section-title" aria-level="2">').test(html)),'accueil : rubriques de niveau 2');
 ok(/axe-core@4\.14\.1/.test(browser)&&/export PFMP_AXE="\$RUNNER_TEMP\/pfmp-browser\/node_modules\/axe-core\/axe\.min\.js"/.test(browser),'CI : audit axe activé (dépendance de test uniquement)');
 ok(/assert\.deepEqual\(axeFindings/.test(read('tests/pfmp-browser.test.cjs')),'audit bloquant en cas de violation');
@@ -56,8 +56,8 @@ ok(!/ form="/.test(html),'aucun bouton rattaché à distance à un formulaire');
 const design=read('preview/'+[...html.matchAll(/<link rel="stylesheet" href="\.\/([^"]+)">/g)].map(m=>m[1]).find(f=>/-design\.css$/.test(f)));
 ok(/href="\.\/v061-design\.css"/.test(html),'feuille de design V0.61 active');
 ok(!/@import|url\s*\(/i.test(design),'feuille de design locale, sans ressource externe');
-ok(/\.resume-ring\{/.test(design)&&/\.visit-ring::before\{/.test(design)&&/forced-colors: ?active\) ?\{\.resume-ring/.test(design),'anneaux d’avancement, avec repli en contraste forcé');
-ok(/class="resume-ring" style="--p:\$\{m\.pct\}"/.test(sources[active.find(f=>/-app\.js$/.test(f))]),'anneau de la visite en cours alimenté par la progression réelle');
+ok(/\.record-mark\{/.test(design)&&/\.visit-ring::before\{/.test(design)&&/forced-colors: ?active\) ?\{\.record-mark/.test(design),'anneaux d’avancement (fiches récentes et Mes fiches, V0.76), avec repli en contraste forcé');
+ok(/mark\.style\.setProperty\('--p',progress\.pct\)/.test(sources[active.find(f=>/-app\.js$/.test(f))]),'anneau des fiches récentes alimenté par la progression réelle (V0.76)');
 ok(/toLocaleDateString\('fr-FR',\{weekday:'long',day:'numeric',month:'long'\}\)/.test(sources[active.find(f=>/-interface\.js$/.test(f))]),'date du jour en français');
 ok(/<button id="signatureUndo" disabled>Annuler le trait<\/button>/.test(html),'libellé de signature court (une ligne à 320 px)');
 console.log(n+' project coherence checks passed (sources, workflow and docs; no browser run).');

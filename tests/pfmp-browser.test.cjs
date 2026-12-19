@@ -17,7 +17,7 @@ const server=http.createServer(async(req,res)=>{
 });
 const axeSource=process.env.PFMP_AXE?require('node:fs').readFileSync(process.env.PFMP_AXE,'utf8'):null;
 const axeFindings=[],axeAudited=[];
-const EXPECTED_BASE_RULES=610; // V0.71 : déclarations jamais appliquées retirées (tools/compare-styles.cjs MODE=cascade), styles calculés identiques sur 96 états et 3 tailles.
+const EXPECTED_BASE_RULES=596; // V0.76 : règles de l’ancienne carte « Reprendre » retirées (classes disparues). V0.71 : déclarations jamais appliquées retirées (tools/compare-styles.cjs MODE=cascade), styles calculés identiques sur 96 états et 3 tailles.
 const assertVisible=async locator=>{await locator.waitFor({state:'visible'});assert.ok(await locator.isVisible())};
 async function run(browser,origin,width,height){
  const context=await browser.newContext({...devices['iPhone 13'],locale:'fr-FR',timezoneId:'Europe/Paris',viewport:{width,height},screen:{width,height},acceptDownloads:true,reducedMotion:'reduce'});
@@ -48,28 +48,29 @@ async function run(browser,origin,width,height){
    // V0.73 : cibles tactiles d'au moins 44 × 44 px CSS (exigence du projet, plus stricte que WCAG 2.2 AA).
    const small=await page.evaluate(()=>{const root=document.querySelector('dialog[open]')||document.body;const out=[];for(const e of root.querySelectorAll('button,a[href],input:not([type=hidden]):not([type=radio]):not([type=checkbox]),select,summary,label:has(>input[type=radio]),label:has(>input[type=checkbox])')){const r=e.getBoundingClientRect();if(!r.width||!r.height||e.closest('[hidden]')||getComputedStyle(e).visibility==='hidden'||e.closest('#privacyMask'))continue;if(r.height<43.5||r.width<43.5)out.push((e.id?'#'+e.id:e.className||e.tagName)+' '+Math.round(r.width)+'×'+Math.round(r.height))}return out});
    for(const t of small)axeFindings.push({size:width+'x'+height,screen:name,rule:'cible-44px',impact:'serious',help:'Cible tactile inférieure à 44 px',target:t,summary:''});
+   // V0.80 : dates en français dans chaque état audité (texte visible et champs de date), navigateur de test en anglais.
+   const dates=await page.evaluate(()=>{const root=document.querySelector('dialog[open]')||document.body;const t=root.innerText;const en=(t.match(/\b(January|February|March|April|June|July|August|September|October|November|December|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b|\bmm\/dd\/yyyy\b|\b\d{1,2}\/(1[3-9]|2\d|3[01])\/\d{4}\b/g)||[]);const pills=[...root.querySelectorAll('input[type=date]')].filter(e=>e.offsetParent&&!e.classList.contains('has-date-fr')).map(e=>e.id||e.dataset.field||'date');return [...en,...pills]});
+   for(const t of dates)axeFindings.push({size:width+'x'+height,screen:name,rule:'date-francaise',impact:'serious',help:'Date non française',target:t,summary:''});
   }
   async function noHorizontalOverflow(stage){
    const sizes=await page.evaluate(()=>({view:document.documentElement.clientWidth,content:document.documentElement.scrollWidth}));
    assert.ok(sizes.content<=sizes.view+2,stage+' horizontal overflow '+JSON.stringify(sizes));
   }
   async function checkHomeTitle(stage){
-   const layout=await page.evaluate(()=>{
-    const row=document.querySelector('.home-title-row'),nodes=[row.querySelector('.home-kicker'),row.querySelector('.home-title-name'),row.querySelector('.home-title-school'),row.querySelector('#homeLogo')];
-    const rects=nodes.map(e=>{const r=e.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width}});
-    const title=row.getBoundingClientRect();
-    const textRange=document.createRange();textRange.selectNodeContents(nodes[2]);
-    return {display:getComputedStyle(row).display,rects,titleRight:title.right,schoolText:[...textRange.getClientRects()].map(r=>({right:r.right,left:r.left})),viewport:document.documentElement.clientWidth,logo:!!nodes[3].getAttribute('src'),date:nodes[0].textContent};
-   });
-   // V0.61 : date du jour au-dessus, logo à gauche, nom et lycée alignés à droite du logo.
-   assert.equal(layout.display,'grid',stage+' title grid');
-   const [kicker,name,school,logo]=layout.rects;
-   assert.ok(layout.logo&&logo.width>=44,stage+' school logo shown');
-   assert.match(layout.date,/^[A-ZÉ][a-zé]+ \d{1,2} [a-zéû]+$/,stage+' date line');
-   assert.ok(kicker.bottom<=name.top+1&&kicker.bottom<=logo.top+1&&name.bottom<=school.top+1,stage+' title rows do not overlap');
-   assert.ok(logo.right<=name.left-8&&Math.abs(name.left-school.left)<=1&&Math.abs(kicker.left-logo.left)<=1,stage+' title alignment');
-   assert.ok(layout.schoolText.every(r=>r.right<=layout.titleRight+1&&r.left>=school.left-1),stage+' school text within title');
-   assert.ok(layout.titleRight<=layout.viewport+1,stage+' title within viewport');
+   // V0.76 (maquette « Haut de l’accueil — A ») : logo et lycée dans la barre, grand titre puis date.
+   const layout=await page.evaluate(()=>{const g=q=>{const e=document.querySelector(q),r=e.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width}};
+    return {logo:g('#homeLogo'),school:g('.home-brand .home-title-school'),title:g('.home-title-name'),date:g('#homeDate'),src:!!document.getElementById('homeLogo').getAttribute('src'),dateText:document.getElementById('homeDate').textContent,titleText:document.querySelector('.home-title-name').textContent,viewport:document.documentElement.clientWidth}});
+   assert.ok(layout.src&&layout.logo.width>=28,stage+' school logo shown');
+   assert.equal(layout.titleText,'Visites PFMP',stage+' large title');
+   assert.match(layout.dateText,/^[A-ZÉ][a-zé]+ \d{1,2} [a-zéû]+$/,stage+' date line');
+   assert.ok(layout.logo.right<=layout.school.left-6&&layout.logo.bottom<=layout.title.top&&layout.title.bottom<=layout.date.top+1,stage+' title rows do not overlap');
+   assert.ok(Math.abs(layout.title.left-layout.date.left)<=1,stage+' title alignment');
+   assert.ok(layout.school.right<=layout.viewport+1&&layout.title.right<=layout.viewport+1,stage+' title within viewport');
+  }
+  async function checkHomeButton(stage){
+   // V0.78 : bouton « Nouvelle fiche » sobre : icône et libellé sur une ligne, pleine largeur, 50 px.
+   const b=await page.evaluate(()=>{const e=document.getElementById('homeNew'),r=e.getBoundingClientRect(),t=e.querySelector('strong').getBoundingClientRect(),c=getComputedStyle(e);return {h:r.height,w:r.width,line:t.height,text:e.querySelector('strong').textContent,small:getComputedStyle(e.querySelector('small')).display,chev:getComputedStyle(e.querySelector('.home-create-chevron')).display,parent:e.parentElement.getBoundingClientRect().width}});
+   assert.equal(b.text,'Nouvelle fiche',stage+' button label');assert.ok(b.h>=50&&b.line<=26,stage+' button single line '+JSON.stringify(b));assert.equal(b.small,'none');assert.equal(b.chev,'none');assert.ok(b.w>=b.parent-1,stage+' button full width');
   }
   async function checkPanelWidth(id){
    const layout=await q(id).evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth}));
@@ -94,7 +95,7 @@ async function run(browser,origin,width,height){
     const rects=groups.map(g=>{const r=g.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom}});
     return {rects,labels:groups.map(g=>g.querySelector('h3').textContent),student:groups[0].contains(document.getElementById('quickStudentPicker')),date:groups[1].contains(document.getElementById('quickDate'))};
    });
-   assert.deepEqual(layout.labels,['Élève et classe','Visite']);
+   assert.deepEqual(layout.labels,['Élève','Visite']);
    assert.ok(layout.student&&layout.date,'fields grouped without changing native controls');
    const [identity,visit]=layout.rects;
    assert.ok(identity.bottom<=visit.top+1&&Math.abs(identity.left-visit.left)<=1,'quick groups stacked and aligned');
@@ -143,9 +144,9 @@ async function run(browser,origin,width,height){
    await page.keyboard.press('Escape');await q(dialog).waitFor({state:'hidden'});
    assert.equal(await page.evaluate(()=>document.activeElement?.id),opener,dialog+' : focus rendu à '+opener);
   }
-  await assertVisible(q('homeNew'));await noHorizontalOverflow('home');await checkHomeTitle('home');
+  await assertVisible(q('homeNew'));await noHorizontalOverflow('home');await checkHomeTitle('home');await checkHomeButton('home');
   assert.equal(await q('homeView').locator('.privacy-notice').count(),0,'no home banner');
-  assert.match(await q('homeView').locator('.home-demo-note').textContent(),/Données fictives uniquement/);
+  assert.match(await q('homeView').locator('.home-demo-note').textContent(),/données fictives, effacées au rechargement/);
   assert.ok(await q('homeView').locator('.home-demo-note').isVisible(),'plain session note retained');
   const startup=await page.evaluate(()=>{
    const sheets=[...document.styleSheets].map(s=>({url:new URL(s.href).pathname,rules:s.cssRules.length}));
@@ -170,7 +171,7 @@ async function run(browser,origin,width,height){
   }
   await click('theme');await checkDialogHeader('appearanceDialog');await audit('a1-apparence');await page.locator('[data-appearance="dark"]').click();await page.locator('[data-reading="large"]').click();await checkDialogHeader('appearanceDialog');await click('closeAppearance');
   assert.ok(await page.locator('body').evaluate(e=>e.classList.contains('dark')&&e.classList.contains('reading-large')));
-  await noHorizontalOverflow('home dark and large text');await checkHomeTitle('home dark and large text');
+  await noHorizontalOverflow('home dark and large text');await checkHomeTitle('home dark and large text');await checkHomeButton('home dark and large text');
   const largeStats=await page.locator('.home-session-stat').evaluateAll(nodes=>nodes.map(el=>{const b=el.getBoundingClientRect(),label=el.querySelector('span'),range=document.createRange();range.selectNodeContents(label);return {x:b.x,y:b.y,h:b.height,lines:range.getClientRects().length,scroll:label.scrollWidth,client:label.clientWidth}}));
   assert.ok(largeStats.every((r,i)=>r.lines===1&&r.scroll<=r.client+1&&(!i||r.y>=largeStats[i-1].y+largeStats[i-1].h-1)),'large-text session counters are stacked without split labels');
   await capture('02-accueil-sombre-lecture-agrandie');
@@ -182,6 +183,8 @@ async function run(browser,origin,width,height){
   await click('homeNew');await assertVisible(q('quickStart'));assert.ok(await q('quickSubmit').isDisabled());
   await checkQuickGroups();await capture('03-nouvelle-fiche');
   await checkText('quickReadyStatus',/Choisissez une formation|Renseignez la classe|Choisissez un élève/);
+  // V0.77 : dates en français quel que soit le réglage du navigateur (le moteur de test est en anglais).
+  for(const id of ['quickDate','quickPeriodStart']){const info=await q(id).evaluate(e=>({cls:e.classList.contains('has-date-fr'),bg:decodeURIComponent(e.style.backgroundImage||''),color:getComputedStyle(e).color}));assert.ok(info.cls,id+' French date layer');assert.match(info.bg,id==='quickDate'?/>\d{1,2} (janv\.|févr\.|mars|avr\.|mai|juin|juil\.|août|sept\.|oct\.|nov\.|déc\.) \d{4}</:/>(jj\/mm\/aaaa|\d{1,2} \S+ \d{4})</,id+' French date text');assert.match(info.color,/rgba\(0, 0, 0, 0\)|transparent/,id+' native text hidden')}
   assert.ok(await page.getByRole('dialog',{name:'Nouvelle fiche',exact:true}).isVisible());
   assert.equal(await q('quickSubmit').getAttribute('aria-describedby'),'quickReadyStatus quickError');
   await click('quickClassConfig');await assertVisible(q('rosterClassChooser'));await audit('a3-mes-classes');
@@ -200,7 +203,7 @@ async function run(browser,origin,width,height){
   await q('quickPeriodStart').fill('2026-12-07');await q('quickPeriodEnd').fill('2026-12-01');
   await checkText('quickReadyStatus',/La fin du stage doit suivre son début/);assert.ok(await q('quickSubmit').isDisabled(),'invalid period blocks creation');
   await q('quickPeriodEnd').fill('2026-12-18');
-  await checkText('quickReadyStatus',/La fiche peut être créée/);
+  await checkText('quickReadyStatus',/^Prête à créer$/);
   assert.ok(await q('quickSubmit').isEnabled());await checkQuickActionFlow();
   await q('quickDate').scrollIntoViewIfNeeded();
   const quickPills=await page.evaluate(()=>['quickPeriodStart','quickPeriodEnd','quickDate'].map(id=>{const e=document.getElementById(id),r=e.getBoundingClientRect(),row=e.closest('.field').getBoundingClientRect();const v=getComputedStyle(e,'::-webkit-date-and-time-value');return {w:r.width,h:r.height,align:getComputedStyle(e).textAlign,last:getComputedStyle(e).textAlignLast,value:v.textAlign,mid:Math.abs((r.top+r.bottom)/2-(row.top+row.bottom)/2),right:row.right-r.right}}));

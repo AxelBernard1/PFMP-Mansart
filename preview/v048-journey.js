@@ -43,7 +43,7 @@ const journeyCore=function journeyCore(){
   if(!message&&(!date.value||!date.validity.valid))message='Renseignez une date de visite valide.';
   const ps=q('quickPeriodStart').value,pe=q('quickPeriodEnd').value;q('quickPeriodEnd').min=ps;if(!message&&ps&&pe&&pe<ps)message='La fin du stage doit suivre son début.';
   submit.disabled=!!message;
-  const next=message||'La fiche peut être créée.';
+  const next=message||'Prête à créer';status.classList.toggle('is-ready',!message);
   if(status.textContent!==next)status.textContent=next;
   refreshHistory()
  }
@@ -62,13 +62,13 @@ const journeyCore=function journeyCore(){
  }
  function updateClasses(preferred=''){
   cls.disabled=!level.value;cls.innerHTML=level.value?classOptions(level.value,preferred):'<option value="">Choisir d’abord une formation</option>';
-  for(const option of cls.options){if(!option.value||option.value==='__custom__')continue;const n=C.candidates(db.roster,level.value,option.value).length;if(n)option.textContent+=' · '+n+' élève'+(n===1?'':'s')}
+  /* V0.76 : la classe s’affiche seule (maquette) ; le nombre d’élèves reste indiqué sous la liste. */
   if(preferred&&level.value&&!(MANSART_CLASSES[level.value]||[]).includes(preferred)){cls.value='__custom__';other.value=preferred}else{cls.value=preferred||'';other.value=''}
   q('quickOtherWrap').hidden=cls.value!=='__custom__';other.required=cls.value==='__custom__';other.disabled=!other.required;
   updateStudents();
  }
  function useOwn(key){const item=preferred().find(x=>x.key===key);level.value=item?.level||'';updateClasses(item?.class||'');level.disabled=true;cls.disabled=true;other.disabled=true;other.required=false;q('quickOtherWrap').hidden=true}
- function showScope(next,keep=null){const own=preferred();scope=next==='mine'&&own.length?'mine':'all';q('quickMine').hidden=!own.length;q('quickMine').setAttribute('aria-pressed',String(scope==='mine'));q('quickAll').setAttribute('aria-pressed',String(scope==='all'));q('quickClassConfig').textContent=own.length?'Modifier mes classes':'Configurer mes classes';ownWrap.hidden=scope!=='mine';levelWrap.hidden=classWrap.hidden=scope==='mine';ownPicker.disabled=scope!=='mine';ownPicker.required=scope==='mine';
+ function showScope(next,keep=null){const own=preferred();scope=next==='mine'&&own.length?'mine':'all';q('quickMine').hidden=!own.length;q('quickMine').setAttribute('aria-pressed',String(scope==='mine'));q('quickAll').setAttribute('aria-pressed',String(scope==='all'));q('quickClassConfig').textContent='Mes classes';q('quickClassConfig').setAttribute('aria-label',own.length?'Modifier mes classes':'Configurer mes classes');ownWrap.hidden=scope!=='mine';levelWrap.hidden=classWrap.hidden=scope==='mine';ownPicker.disabled=scope!=='mine';ownPicker.required=scope==='mine';
  if(scope==='mine'){ownPicker.innerHTML='<option value="">Choisir une de mes classes…</option>'+own.map(x=>'<option value="'+esc(x.key)+'">'+esc(x.class)+' · '+esc(profiles[x.level].label)+'</option>').join('');ownPicker.value=C.initialPreferred(own,keep);useOwn(ownPicker.value)}
  else{level.disabled=false;const known=classGroup(keep?.class),l=known||keep?.level;level.value=Object.hasOwn(profiles,l)?l:'';updateClasses(level.value&&(!known||known===level.value)?keep?.class||'':'')}
  }
@@ -77,12 +77,13 @@ const journeyCore=function journeyCore(){
  function preserveScope(next){const keep=currentIdentity(),name=student.value;showScope(next,keep);if(keep.level===level.value&&keep.class===selectedClass()&&name){student.value=name;updateStudents(false)}paintSearch()}
  q('quickMine').onclick=()=>{if(scope!=='mine')preserveScope('mine')};
  q('quickAll').onclick=()=>{if(scope!=='all')preserveScope('all')};
- function paintSearch(){searchResults.replaceChildren();const query=search.value.trim();if(!query){q('quickSearchStatus').textContent='';return}const rows=C.searchStudents(db.roster,selections(),scope,query);q('quickSearchStatus').textContent=rows.length?rows.length+' résultat'+(rows.length===1?'':'s')+(rows.length>20?' · 20 affichés':''):(scope==='mine'?'Aucun résultat dans mes classes. Essayez Toutes les classes.':'Aucun élève trouvé.');
+ function paintSearch(){searchResults.replaceChildren();const query=search.value.trim();if(!query){q('quickSearchStatus').textContent='';return}const rows=C.searchStudents(db.roster,selections(),scope,query);{const st=q('quickSearchStatus');st.replaceChildren();const first=document.createElement('span');first.textContent=rows.length?rows.length+' résultat'+(rows.length===1?'':'s'):(scope==='mine'?'Aucun résultat dans mes classes. Essayez Toutes les classes.':'Aucun élève trouvé.');st.append(first);if(rows.length>20){const more=document.createElement('span');more.textContent='20 affichés';st.append(' ',more)}}
  for(const item of rows.slice(0,20)){const button=document.createElement('button'),name=document.createElement('strong'),meta=document.createElement('small');button.type='button';button.className='quick-search-result';name.textContent=item.name;meta.textContent=item.class+' · '+profiles[item.level].label;button.append(name,meta);button.onclick=()=>{if(scope==='mine'){const key=rosterCore().classKey(item.level,item.class);ownPicker.value=key;useOwn(key)}else{level.value=item.level;updateClasses(item.class)}student.value=item.name;updateStudents(false);clearSearch();picker.focus({preventScroll:true})};searchResults.append(button)}}
  search.oninput=paintSearch;
  search.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();paintSearch()}});
  q('quickSearchClear').onclick=()=>{search.value='';paintSearch();search.focus()};
- searchPanel.addEventListener('toggle',()=>{if(searchPanel.open)paintSearch()});
+ searchPanel.addEventListener('toggle',()=>{const dlg=q('quickStart');if(searchPanel.open)dlg.style.height=dlg.offsetHeight+'px';else dlg.style.height='';dlg.classList.toggle('quick-searching',searchPanel.open);if(searchPanel.open){paintSearch();requestAnimationFrame(()=>search.focus({preventScroll:true}))}});
+ q('quickSearchCancel').onclick=()=>{clearSearch();searchPanel.querySelector('summary').focus({preventScroll:true})};
 
  q('quickClassConfig').onclick=()=>{const keep=currentIdentity(),date=q('quickDate').value,ps=q('quickPeriodStart').value,pe=q('quickPeriodEnd').value,name=student.value,priorScope=scope,manual=picker.value==='__manual__',position=modal.scrollTop;modal.close();globalThis.pfmpConfigureClasses(applied=>{showScope(C.restoredScope(applied,priorScope),keep);q('quickDate').value=date;q('quickPeriodStart').value=ps;q('quickPeriodEnd').value=pe;if(keep.level===level.value&&keep.class===selectedClass()&&(name||manual)){student.value=name;updateStudents(false);if(manual){picker.value='__manual__';manualWrap.hidden=false;student.disabled=false;student.required=true}}paintSearch();check();modal.showModal();modal.scrollTop=position;q('quickClassConfig').focus({preventScroll:true})})};
  level.onchange=()=>updateClasses();
