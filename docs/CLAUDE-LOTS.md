@@ -297,4 +297,4 @@ done
 - Amélioration : date de visite hors de la période de stage signalée sous le champ, sans bloquer (visite reportée possible). Test ajouté.
 - Amélioration : après le masque de confidentialité, « Reprendre » rouvre la fenêtre de signature interrompue, vierge ; le tracé non validé reste abandonné et la signature validée précédente est conservée. Contrôleur de signature inchangé (enveloppe de `openSignature` et drapeau dans `closeSensitive`) ; parcours navigateur mis à jour.
 - Limite connue, non traitée : sur iPhone, Safari peut recharger une page restée longtemps en arrière-plan ; l’état étant en mémoire (aucun stockage, exigence de la démonstration), une fiche en cours serait alors perdue. À mesurer lors des essais physiques.
-- Tests : recette Node, parcours Chromium 3 tailles, racine, axe 0 violation sur 27 états. Version affichée 0.72. Aucun test sur iPhone physique.
+- Tests : recette Node, parcours Chromium 3 tailles, racine, axe 0 violation sur 27 états ; CI WebKit 50533511537 réussie. Version affichée 0.72. Aucun test sur iPhone physique.
