@@ -17,7 +17,7 @@ const server=http.createServer(async(req,res)=>{
 });
 const axeSource=process.env.PFMP_AXE?require('node:fs').readFileSync(process.env.PFMP_AXE,'utf8'):null;
 const axeFindings=[],axeAudited=[];
-const EXPECTED_BASE_RULES=715; // V0.70 (715 depuis V0.70b : choix des classes, séparateur retiré) : règles des cinq écrans secondaires (Réglages, Préférences, Mes fiches, Mes classes, fiche élève) remplacées par le bloc V0.70 de la feuille de design ; vérifié par captures.
+const EXPECTED_BASE_RULES=610; // V0.71 : déclarations jamais appliquées retirées (tools/compare-styles.cjs MODE=cascade), styles calculés identiques sur 96 états et 3 tailles.
 const assertVisible=async locator=>{await locator.waitFor({state:'visible'});assert.ok(await locator.isVisible())};
 async function run(browser,origin,width,height){
  const context=await browser.newContext({...devices['iPhone 13'],locale:'fr-FR',timezoneId:'Europe/Paris',viewport:{width,height},screen:{width,height},acceptDownloads:true,reducedMotion:'reduce'});
