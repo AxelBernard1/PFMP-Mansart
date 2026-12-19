@@ -5,8 +5,12 @@ async function buildVisitPDF({snapshot,sections,missingCount,profile},{imageLoad
  const colors={nav:'0.11 0.11 0.12',ink:'0.11 0.11 0.12',muted:'0.38 0.38 0.41',accent:'0.00 0.30 0.60',soft:'0.94 0.96 0.99',line:'0.87 0.88 0.89'};
  // PDF WinAnsi font encoding, with safe fallback for characters outside Windows-1252.
  const extra={'€':128,'‚':130,'ƒ':131,'„':132,'…':133,'†':134,'‡':135,'ˆ':136,'‰':137,'Š':138,'‹':139,'Œ':140,'Ž':142,'‘':145,'’':146,'“':147,'”':148,'•':149,'–':150,'—':151,'˜':152,'™':153,'š':154,'›':155,'œ':156,'ž':158,'Ÿ':159};
- function pdfstr(t){let z='';for(const ch of String(t).normalize('NFC')){let n=extra[ch]??ch.codePointAt(0);if(n>255||n<32)n=63;z+=n.toString(16).padStart(2,'0')}return '<'+z+'>'}
- const measure=document.createElement('canvas').getContext('2d');function width(t,size,bold){measure.font=(bold?'bold ':'')+size+'px Arial';return measure.measureText(t).width*1.025;}
+ // Hors Windows-1252 : lettre de base sans accent (Ş → S, ł → l), symboles et emoji retirés, « ? » en dernier recours.
+ const near={'Ł':'L','ł':'l','Đ':'D','đ':'d','Ħ':'H','ħ':'h','ı':'i','ĸ':'k','Ŋ':'N','ŋ':'n','ſ':'s','Ŧ':'T','ŧ':'t','ʼ':'’','‐':'-','‑':'-','‒':'–','−':'-','′':"'",'″':'"','\u2009':' ','\u202f':' '};
+ const fits=c=>c in extra||(c.codePointAt(0)>=32&&c.codePointAt(0)<=255);
+ function latin(t){let z='';for(const ch of String(t).normalize('NFC')){if(ch==='\n'||fits(ch)){z+=ch;continue}if(near[ch]){z+=near[ch];continue}const base=ch.normalize('NFD').replace(/\p{M}/gu,'');if(base&&[...base].every(fits)){z+=base;continue}if(/[\p{Extended_Pictographic}\p{M}\u200d\ufe0f\p{Cf}]/u.test(ch))continue;z+='?'}return z.replace(/ {2,}/g,' ').replace(/^ +/gm,'')}
+ function pdfstr(t){let z='';for(const ch of latin(t)){let n=extra[ch]??ch.codePointAt(0);if(n>255||n<32)n=63;z+=n.toString(16).padStart(2,'0')}return '<'+z+'>'}
+ const measure=document.createElement('canvas').getContext('2d');function width(t,size,bold){measure.font=(bold?'bold ':'')+size+'px Arial';return measure.measureText(latin(t)).width*1.025;}
  function wrap(t,max,size,bold=false){let lines=[];for(let para of String(t??'').split('\n')){let l='';for(let word of para.split(/\s+/)){while(width(word,size,bold)>max){let a=word;while(a.length>1&&width(a,size,bold)>max)a=a.slice(0,-1);if(l){lines.push(l);l=''}lines.push(a);word=word.slice(a.length)}let next=l?l+' '+word:word;if(l&&width(next,size,bold)>max){lines.push(l);l=word}else l=next}lines.push(l)}return lines}
  function text(t,x,top,size=10,bold=false,col=colors.ink){page.cmd.push(`BT /${bold?'F2':'F1'} ${size} Tf ${col} rg 1 0 0 1 ${x.toFixed(2)} ${(H-top).toFixed(2)} Tm ${pdfstr(t)} Tj ET\n`)}
  function rect(x,top,w,h,col){page.cmd.push(`${col} rg ${x} ${(H-top-h).toFixed(2)} ${w.toFixed(2)} ${h} re f\n`)}

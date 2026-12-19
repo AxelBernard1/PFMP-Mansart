@@ -200,3 +200,4 @@ dialog:is(#planningDialog,#fullBackupDialog) .roster-form{display:block;margin:0
 #planningDialog #planList>p,#planningDialog #planList>.note{margin:8px 16px 0;font-size:13px;color:var(--muted)}
 #rosterClassChooser .dialoghead{grid-template-columns:76px minmax(0,1fr) 76px}
 #rosterClassChooser .dialoghead>button{width:auto;max-width:none}
+.visit-note:not([hidden]){display:block;margin:4px 16px 8px;font-size:13px;line-height:18px;color:var(--warning)}

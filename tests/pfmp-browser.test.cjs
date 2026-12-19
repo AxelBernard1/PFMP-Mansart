@@ -369,8 +369,8 @@ async function run(browser,origin,width,height){
   assert.ok(await q('signatureSave').isEnabled());
   await interruptAndResume('signatureDialog');
   assert.equal(await page.evaluate(()=>d.sigTutor),signatureBefore,'previous validated signature preserved');
-  assert.ok(!(await page.locator('html').evaluate(e=>e.classList.contains('signature-locked'))),'signature scroll lock released');
-  await page.locator('[data-sign="sigTutor"]').click();await assertVisible(q('signatureDialog'));
+  // V0.72 : « Reprendre » rouvre la signature interrompue, vierge (le tracé non validé est abandonné).
+  await assertVisible(q('signatureDialog'));
   assert.ok(await q('signatureSave').isDisabled(),'interrupted replacement stroke discarded');
   await click('signatureCancel');
   await checkText('state-sigTutor',/^Signée$/);

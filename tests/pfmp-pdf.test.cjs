@@ -47,5 +47,10 @@ async function inspect(data){
  check((rated.raw.match(/ c f\n/g)||[]).length===1,'one dot per answered criterion');
  const signature=await inspect({...input,missingCount:3,sections:[...input.sections,...Array.from({length:6},(_,i)=>({title:'Rubrique '+i,rows:[]})),{title:'Signatures',rows:[['Tuteur','',true],['Enseignant','',true],['Élève','',true]]}]});
  check(signature.raw.split(hex('Non signée')).length-1===3,'unsigned signatures correctly marked');
+ // V0.72 : noms hors Windows-1252 (fictifs) rendus par la lettre de base au lieu de « ? » ; emoji retirés.
+ const names=await inspect({...input,missingCount:0,sections:[{title:'Identité',rows:[['Date de la visite','2026-12-17'],['Élève','ÉLÈVE FICTIF 03'],['Tuteur','ÉLÈVE Ştefan Łukasz Yılmaz 😀'],['Enseignant référent','Dvořák Œdipe']]}]});
+ check(names.raw.includes(hex('ÉLÈVE Stefan Lukasz Yilmaz')),'transliterated letters outside Windows-1252');
+ check(names.raw.includes(hex('Dvorák ')+'8c'+hex('dipe')),'Windows-1252 letters kept, others reduced to base letter');
+ check(!names.raw.includes(hex('Yilmaz ?')),'emoji removed instead of question mark');
  console.log(count+' PDF structure assertions passed (synthetic input; no visual rendering).');
 })().catch(err=>{console.error(err);process.exitCode=1});
