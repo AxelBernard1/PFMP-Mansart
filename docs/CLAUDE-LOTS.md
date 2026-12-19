@@ -324,4 +324,4 @@ done
 - Nouvelle fiche : rubrique « Élève » avec lien « Mes classes » (nom accessible « Configurer / Modifier mes classes ») ; classe affichée seule (le nombre d’élèves reste sous la liste) ; état « Prête à créer » avec coche verte ; bouton gris tant que la fiche n’est pas prête.
 - Recherche : la feuille passe en mode recherche (champ iOS, effacement dans le champ, « Annuler »), résultats en liste groupée, nombre de résultats et « 20 affichés » de part et d’autre, aide sous la liste.
 - Accessibilité : repli en contraste forcé pour les anneaux ; noms accessibles conformes au texte visible ; à 320 px le nom du lycée passe sur deux lignes.
-- Tests : recette Node, parcours Chromium 3 tailles, racine, axe 0 violation et 0 cible sous 44 px ; tests du titre d’accueil réécrits pour la nouvelle disposition. Budget 377 900 / 378 880 octets. Version affichée 0.76.
+- Tests : recette Node, parcours Chromium 3 tailles, racine, axe 0 violation et 0 cible sous 44 px ; tests du titre d’accueil réécrits pour la nouvelle disposition ; CI WebKit 50541437951 réussie. Budget 377 562 / 378 880 octets. Version affichée 0.76.
