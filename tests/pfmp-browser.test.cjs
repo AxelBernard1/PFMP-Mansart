@@ -45,6 +45,9 @@ async function run(browser,origin,width,height){
     for(const v of result.violations)for(const node of v.nodes)axeFindings.push({size:width+'x'+height,screen:name+':'+variant,rule:v.id,impact:v.impact,help:v.help,target:node.target.join(' '),summary:node.failureSummary});
    }
    await page.evaluate(([dark,large])=>{document.body.classList.toggle('dark',dark);document.body.classList.toggle('reading-large',large)},original);
+   // V0.73 : cibles tactiles d'au moins 44 × 44 px CSS (exigence du projet, plus stricte que WCAG 2.2 AA).
+   const small=await page.evaluate(()=>{const root=document.querySelector('dialog[open]')||document.body;const out=[];for(const e of root.querySelectorAll('button,a[href],input:not([type=hidden]):not([type=radio]):not([type=checkbox]),select,summary,label:has(>input[type=radio]),label:has(>input[type=checkbox])')){const r=e.getBoundingClientRect();if(!r.width||!r.height||e.closest('[hidden]')||getComputedStyle(e).visibility==='hidden'||e.closest('#privacyMask'))continue;if(r.height<43.5||r.width<43.5)out.push((e.id?'#'+e.id:e.className||e.tagName)+' '+Math.round(r.width)+'×'+Math.round(r.height))}return out});
+   for(const t of small)axeFindings.push({size:width+'x'+height,screen:name,rule:'cible-44px',impact:'serious',help:'Cible tactile inférieure à 44 px',target:t,summary:''});
   }
   async function noHorizontalOverflow(stage){
    const sizes=await page.evaluate(()=>({view:document.documentElement.clientWidth,content:document.documentElement.scrollWidth}));

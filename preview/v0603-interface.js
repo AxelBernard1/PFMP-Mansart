@@ -98,7 +98,7 @@ const count=()=>{const n=window.pfmpClassCount?window.pfmpClassCount():0;q('reco
 q('records').addEventListener('toggle',count);new MutationObserver(count).observe(q('records'),{attributes:true,attributeFilter:['open']});})();
 /* V0.70b — feuilles ouvertes depuis Réglages : « ‹ Réglages » y ramène. */
 (function(){const q=id=>document.getElementById(id);const pairs=[['openPlanning','planningDialog'],['openGrid','gridDialog'],['openFullBackup','fullBackupDialog'],['moreAppearance','appearanceDialog']];
-for(const [b,d] of pairs){q(b).addEventListener('click',()=>{q(d).dataset.from='more'},true);q(d).addEventListener('close',()=>{if(q(d).dataset.from!=='more')return;delete q(d).dataset.from;setTimeout(()=>{if(!document.querySelector('dialog[open]'))q('openHomeMore').click()},0)})}
+const closer={planningDialog:'closePlanning',gridDialog:'closeGrid',fullBackupDialog:'closeFullBackup',appearanceDialog:'closeAppearance'};for(const [b,d] of pairs){q(b).addEventListener('click',()=>{q(d).dataset.from='more';q(closer[d]).setAttribute('aria-label','Retour aux Réglages')},true);q(d).addEventListener('close',()=>{q(closer[d]).setAttribute('aria-label','Fermer')});q(d).addEventListener('close',()=>{if(q(d).dataset.from!=='more')return;delete q(d).dataset.from;setTimeout(()=>{if(!document.querySelector('dialog[open]'))q('openHomeMore').click()},0)})}
 q('closeAppearance').setAttribute('aria-label','Fermer l’apparence');})();
 
 /* V0.72 — après le masque de confidentialité, « Reprendre » rouvre la signature interrompue (le tracé non validé reste abandonné). */
