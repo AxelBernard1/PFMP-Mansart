@@ -212,15 +212,15 @@ body.reading-large dialog:is(#records,#rosterDialog) :is(.record-filterbar,#rost
 header .home-brand{display:none}
 body.home-mode header{padding-left:0;padding-right:0}
 body.home-mode header .top{display:flex;align-items:center;gap:0;padding:6px 12px 0 20px}
-body.home-mode main{padding-left:16px;padding-right:16px}
+body.home-mode main{padding-left:16px;padding-right:16px;padding-top:0}
 body.home-mode header .home-brand{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
 body.home-mode header #homeLogo{display:block;width:30px;height:30px;flex:none;margin:0;padding:0;border-radius:7px;object-fit:contain;background:#fff;box-shadow:none}
 body.home-mode header .home-title-school{min-width:0;font-size:15px;line-height:20px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.home-mode header .headidentity{display:none}
-body.home-mode #homeView .home-title-row{display:block;margin:14px 4px 0;padding:0}
+body.home-mode #homeView .home-title-row{display:block;margin:2px 4px 0;padding:0}
 body.home-mode #homeView .home-title-row h2.home-title-name{display:block;margin:0;font-size:34px;line-height:41px;font-weight:700;letter-spacing:.2px;color:var(--ink)}
-body.home-mode #homeView .home-title-row .home-kicker{margin:2px 0 0;font-size:17px;line-height:22px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--muted)}
-body.home-mode #homeView #homeNew{display:flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;margin:20px 0 0;width:100%;min-height:50px;height:50px;padding:0 16px;border-radius:14px;font-size:17px;font-weight:600}
+body.home-mode #homeView .home-title-row .home-kicker{margin:4px 0 0;font-size:15px;line-height:20px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--muted)}
+body.home-mode #homeView #homeNew{display:flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;margin:24px 0 0;width:100%;min-height:50px;height:50px;padding:0 16px;border-radius:14px;font-size:17px;font-weight:600}
 body.home-mode #homeView .home-section-title,body.home-mode #homeView .home-section-heading{margin:22px 16px 7px;padding:0}
 body.home-mode #homeView .home-section-heading .home-section-title{margin:0}
 body.home-mode #homeView .home-section-heading{display:flex;align-items:baseline;justify-content:space-between}
