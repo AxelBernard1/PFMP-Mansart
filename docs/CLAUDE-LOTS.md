@@ -332,4 +332,4 @@ done
 - Correction : le texte natif de la pastille est masqué et remplacé par une image SVG du texte français (« 19 déc. 2026 », « jj/mm/aaaa » si vide), recalculée à chaque saisie, rendu, ouverture de feuille et changement de thème. Le calendrier natif s’ouvre toujours à l’appui ; aucune requête externe (image data:, autorisée par la CSP).
 - Test navigateur ajouté : couche française présente, texte français, texte natif transparent (moteur en anglais).
 - Limite : rendu à confirmer sur iPhone physique (masquage du texte natif de Safari iOS).
-- Tests : recette Node, parcours Chromium 3 tailles, axe 0 violation. Version affichée 0.77.
+- Tests : recette Node, parcours Chromium 3 tailles, axe 0 violation ; CI WebKit 50542821183 réussie (couche française vérifiée aussi sous WebKit). Version affichée 0.77.
