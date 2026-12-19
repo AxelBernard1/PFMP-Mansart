@@ -175,6 +175,8 @@ async function run(browser,origin,width,height){
   await click('homeNew');await assertVisible(q('quickStart'));assert.ok(await q('quickSubmit').isDisabled());
   await checkQuickGroups();await capture('03-nouvelle-fiche');
   await checkText('quickReadyStatus',/Choisissez une formation|Renseignez la classe|Choisissez un élève/);
+  // V0.77 : dates en français quel que soit le réglage du navigateur (le moteur de test est en anglais).
+  for(const id of ['quickDate','quickPeriodStart']){const info=await q(id).evaluate(e=>({cls:e.classList.contains('has-date-fr'),bg:decodeURIComponent(e.style.backgroundImage||''),color:getComputedStyle(e).color}));assert.ok(info.cls,id+' French date layer');assert.match(info.bg,id==='quickDate'?/>\d{1,2} (janv\.|févr\.|mars|avr\.|mai|juin|juil\.|août|sept\.|oct\.|nov\.|déc\.) \d{4}</:/>(jj\/mm\/aaaa|\d{1,2} \S+ \d{4})</,id+' French date text');assert.match(info.color,/rgba\(0, 0, 0, 0\)|transparent/,id+' native text hidden')}
   assert.ok(await page.getByRole('dialog',{name:'Nouvelle fiche',exact:true}).isVisible());
   assert.equal(await q('quickSubmit').getAttribute('aria-describedby'),'quickReadyStatus quickError');
   await click('quickClassConfig');await assertVisible(q('rosterClassChooser'));await audit('a3-mes-classes');

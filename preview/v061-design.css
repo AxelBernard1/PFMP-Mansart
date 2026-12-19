@@ -295,3 +295,6 @@ html body #quickStart #quickForm .quick-visit-group>h3{margin-top:22px}
 #quickStart.quick-searching #quickSearchResults{max-height:none;overflow:visible}
 @media (max-width:360px){body.home-mode header .home-title-school{white-space:normal;font-size:14px;line-height:18px}}
 @media (forced-colors:active){.record-mark{forced-color-adjust:none;border:2px solid CanvasText}}
+/* V0.77 — pastilles de date : texte natif masqué, texte français dessiné en image de fond (voir frenchDates) */
+html body input[type=date].has-date-fr{color:transparent!important;-webkit-text-fill-color:transparent;background-repeat:no-repeat!important;background-position:center!important;background-size:100% 100%!important;background-origin:padding-box!important}
+html body input[type=date].has-date-fr::-webkit-datetime-edit,html body input[type=date].has-date-fr::-webkit-date-and-time-value,html body input[type=date].has-date-fr::-webkit-datetime-edit-fields-wrapper{color:transparent!important;-webkit-text-fill-color:transparent;opacity:0}

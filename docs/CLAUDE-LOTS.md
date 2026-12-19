@@ -325,3 +325,11 @@ done
 - Recherche : la feuille passe en mode recherche (champ iOS, effacement dans le champ, « Annuler »), résultats en liste groupée, nombre de résultats et « 20 affichés » de part et d’autre, aide sous la liste.
 - Accessibilité : repli en contraste forcé pour les anneaux ; noms accessibles conformes au texte visible ; à 320 px le nom du lycée passe sur deux lignes.
 - Tests : recette Node, parcours Chromium 3 tailles, racine, axe 0 violation et 0 cible sous 44 px ; tests du titre d’accueil réécrits pour la nouvelle disposition ; CI WebKit 50541437951 réussie. Budget 377 562 / 378 880 octets. Version affichée 0.76.
+
+## 0.60.3-claude.35 — V0.77 : dates en français garanties (branche claude/v077-dates, partie de claude/v076-accueil)
+- Règle du propriétaire inscrite dans CLAUDE.md et les instructions du projet : dates toujours au format français. Limite de ressources relevée de 370 à 400 Kio sur décision du propriétaire (optimisation prévue plus tard).
+- Constat : les textes de dates produits par l’application étaient déjà en français, mais les sept champs de date natifs (Nouvelle fiche, Identification en vue d’ensemble et en guidé, fiche élève) affichent le format du navigateur ou de l’appareil : « 12/19/2026 » dans un navigateur réglé en anglais (cas du moteur de test, y compris avec --lang=fr-FR).
+- Correction : le texte natif de la pastille est masqué et remplacé par une image SVG du texte français (« 19 déc. 2026 », « jj/mm/aaaa » si vide), recalculée à chaque saisie, rendu, ouverture de feuille et changement de thème. Le calendrier natif s’ouvre toujours à l’appui ; aucune requête externe (image data:, autorisée par la CSP).
+- Test navigateur ajouté : couche française présente, texte français, texte natif transparent (moteur en anglais).
+- Limite : rendu à confirmer sur iPhone physique (masquage du texte natif de Safari iOS).
+- Tests : recette Node, parcours Chromium 3 tailles, axe 0 violation. Version affichée 0.77.
