@@ -23,6 +23,7 @@ ok(/q\('quickPeriodStart'\)\.value=ps;q\('quickPeriodEnd'\)\.value=pe/.test(jour
 ok(/data-field="periodStart" type="date"/.test(app)&&/data-field="periodEnd" type="date"/.test(app),'fiche : dates modifiables par calendrier, via le circuit commun (protection des signatures)');
 ok(/if\(k==='periodStart'\|\|k==='periodEnd'\)syncPeriod\(\)/.test(app),'période recalculée à chaque modification');
 ok(/\['period','Période de stage','text',1\]/.test(app),'période toujours attendue : décompte et PDF inchangés');
+ok(/out=!!\(x&&a&&b&&b>=a&&\(x<a\|\|x>b\)\)/.test(app)&&/Date de visite en dehors de la période de stage\./.test(app),'V0.72 : visite hors période signalée sans bloquer');
 const org=read(/-organisation\.js$/);
 ok(/k==='periodStart'\|\|k==='periodEnd'\)\{if\(v!==''&&!\(typeof v==='string'&&\/\^\\d\{4\}-\\d\{2\}-\\d\{2\}\$\/\.test\(v\)\)\)throw Error\('Date de stage invalide\.'\)/.test(org),'sauvegarde chiffrée : dates du stage acceptées, format strict');
 // V0.68 : dates affichées au format français (jj/mm/aaaa) dans l'historique d'un élève de Mes classes.

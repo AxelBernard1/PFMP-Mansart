@@ -42,10 +42,21 @@ async function inspect(data){
  check(long.n>=2,'long content paginated');
  check(long.raw.includes(hex('Document provisoire')),'provisional status');
  check(long.raw.includes(hex('1C-MAC')),'class on continuation');
+ check(long.raw.includes(hex('Observations (suite)')),'V0.74 : intitulé rappelé quand un texte continue sur la page suivante');
+ // V0.74 : une rubrique courte qui ne tient pas en bas de page part entière sur la page suivante.
+ const pageOf=(raw,t)=>raw.split('endstream').findIndex(part=>part.includes(hex(t)));
+ const filler=Array.from({length:30},(_,i)=>['Critère fictif '+i,'Valeur']);
+ const kept=await inspect({...input,missingCount:0,sections:[...input.sections,{title:'Remplissage',rows:filler},{title:'Rubrique courte',rows:[['Premier point','A'],['Second point','B']]}]});
+ check(pageOf(kept.raw,'Rubrique courte')===pageOf(kept.raw,'Second point')&&pageOf(kept.raw,'Rubrique courte')===pageOf(kept.raw,'Premier point'),'short section kept on one page');
  const rated=await inspect({...input,missingCount:0,sections:[...input.sections,{title:'Savoir-être',scale:['Très satisfaisant','Satisfaisant','À renforcer','Insuffisant','Non observé'],rows:[['Ponctualité','Satisfaisant',false,true],['Politesse','',false,true]]}]});
  check(rated.raw.includes(hex('Insuffisant'))&&rated.raw.includes(hex('Non observ')),'rating scale header');
  check((rated.raw.match(/ c f\n/g)||[]).length===1,'one dot per answered criterion');
  const signature=await inspect({...input,missingCount:3,sections:[...input.sections,...Array.from({length:6},(_,i)=>({title:'Rubrique '+i,rows:[]})),{title:'Signatures',rows:[['Tuteur','',true],['Enseignant','',true],['Élève','',true]]}]});
  check(signature.raw.split(hex('Non signée')).length-1===3,'unsigned signatures correctly marked');
+ // V0.72 : noms hors Windows-1252 (fictifs) rendus par la lettre de base au lieu de « ? » ; emoji retirés.
+ const names=await inspect({...input,missingCount:0,sections:[{title:'Identité',rows:[['Date de la visite','2026-12-17'],['Élève','ÉLÈVE FICTIF 03'],['Tuteur','ÉLÈVE Ştefan Łukasz Yılmaz 😀'],['Enseignant référent','Dvořák Œdipe']]}]});
+ check(names.raw.includes(hex('ÉLÈVE Stefan Lukasz Yilmaz')),'transliterated letters outside Windows-1252');
+ check(names.raw.includes(hex('Dvorák ')+'8c'+hex('dipe')),'Windows-1252 letters kept, others reduced to base letter');
+ check(!names.raw.includes(hex('Yilmaz ?')),'emoji removed instead of question mark');
  console.log(count+' PDF structure assertions passed (synthetic input; no visual rendering).');
 })().catch(err=>{console.error(err);process.exitCode=1});
