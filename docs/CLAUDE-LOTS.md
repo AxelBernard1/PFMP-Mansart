@@ -351,4 +351,4 @@ done
 - Défaut corrigé : avec « Autre métier », le champ « Métier à préciser » s’écrasait sur la même ligne que le choix du métier (vue d’ensemble et guidé). Il passe désormais sur sa propre ligne.
 - Contrôle automatique ajouté : dans chacun des 27 états audités (3 apparences, 3 tailles), aucune date non française dans le texte visible et chaque champ de date affiché porte la couche française.
 - docs/RECETTE-IPHONE.md : essais M28 à M31 (accueil, Nouvelle fiche, dates avec l’iPhone en anglais, appui des boutons) ; essai court mis à jour.
-- Tests : recette Node, parcours Chromium 3 tailles, axe 0 violation, 0 cible sous 44 px, 0 date non française. Version affichée 0.80.
+- Tests : recette Node, parcours Chromium 3 tailles, axe 0 violation, 0 cible sous 44 px, 0 date non française ; CI WebKit 50545849453 réussie. Version affichée 0.80.
