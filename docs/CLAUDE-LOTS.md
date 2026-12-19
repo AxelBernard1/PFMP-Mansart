@@ -305,4 +305,4 @@ done
 - Nouveau contrôle automatique : dans chaque état audité, toute cible visible sous 44 × 44 px CSS fait échouer la recette (règle « cible-44px », exigence du projet plus stricte que WCAG 2.2 AA).
 - Vérifié aussi : lecture agrandie à 320 px sur les huit feuilles secondaires, sans débordement.
 - Limites : VoiceOver non testé (essai physique requis) ; aucun audit RGAA.
-- Tests : recette Node, parcours Chromium 3 tailles, axe 0 violation et 0 cible sous 44 px sur 27 états. Version affichée 0.73.
+- Tests : recette Node, parcours Chromium 3 tailles, axe 0 violation et 0 cible sous 44 px sur 27 états ; CI WebKit 50535186944 réussie (WebKit : 0 cible sous 44 px également). Version affichée 0.73.
