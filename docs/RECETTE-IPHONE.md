@@ -1,6 +1,6 @@
 # Recette iPhone avant présentation à la direction
 
-Version publiée 0.60.3 (versions de travail 0.60.3-claude.N sur branches distinctes) — données fictives uniquement. Ce document est une procédure d'essai, pas une attestation de conformité ou un relevé de tests réalisés.
+Version candidate 0.75 (versions de travail 0.60.3-claude.N consignées dans docs/CLAUDE-LOTS.md) — données fictives uniquement. Ce document est une procédure d'essai, pas une attestation de conformité ou un relevé de tests réalisés.
 
 ## Conditions
 - Ouvrir la version candidate approuvée directement dans Safari sur iPhone, jamais un dossier réel.
@@ -23,11 +23,24 @@ Version publiée 0.60.3 (versions de travail 0.60.3-claude.N sur branches distin
 | M10 | Retrouver la visite ; tenter une création même élève/date | Historique et avertissement de doublon corrects | Non testé |
 | M11 | Recharger la page ; contrôler la bibliothèque | Aucune fiche de session restante ; fichiers téléchargés à supprimer manuellement | Non testé |
 | M12 | Zoom, grande taille de lecture, VoiceOver | Libellés compréhensibles, navigation possible, pas de contenu indispensable inaccessible | Non testé |
-| M13 | Accueil en lecture agrandie et consultation des réglages | Compteurs lisibles, outils avancés repliés, aucun chevauchement | Non testé |
+| M13 | Accueil en lecture agrandie et consultation des Réglages | Compteurs lisibles ; outils absents de l’accueil, regroupés dans Réglages ; aucun chevauchement | Non testé |
 | M14 | Relecture des trois états de finalisation | Action principale après l’avertissement, avant la liste des rubriques ; actions secondaires accessibles | Non testé |
 | M15 | Sur un iPhone ayant déjà ouvert l’ancienne racine Cap Stage : ouvrir la démonstration en ligne, puis en mode avion | En ligne : démonstration PFMP ; hors connexion : jamais l’ancienne application Cap Stage (0.60.3-claude.2) | Non testé |
 | M16 | Fiche signée : choisir « Autre classe » puis « Autre métier », puis saisir une valeur libre | Aucune alerte au choix « Autre » ; alerte d’effacement dès la saisie (0.60.3-claude.3) | Non testé |
 | M17 | Pendant une visite commencée : tirer la page vers le bas, glisser depuis le bord gauche, recharger | Aucune perte silencieuse ; noter le comportement réel de Safari (l’alerte avant de quitter n’existe pas sur iOS) (0.60.3-claude.9) | Non testé |
+| M18 | Parcours guidé : répondre à un critère, puis revenir aussitôt en arrière (0.68) | Passage automatique à la question suivante après la première réponse seulement ; retour sans saut ; bilan de rubrique affiché | Non testé |
+| M19 | Dates : Nouvelle fiche, Identification (guidé et vue d’ensemble), fiche élève de Mes classes (0.67–0.68c) | Dates au format français (jj/mm/aaaa ou « 7 déc. 2026 »), centrées dans des pastilles grises ; pastille facile à toucher | Non testé |
+| M20 | Vérifier la fiche → Recueillir les signatures → Préparer le PDF → Relire le contenu → Retour (0.69, 0.68d) | Une action principale par écran ; « Retour » ramène au Document de visite ; PDF ouvert et partagé depuis Safari | Non testé |
+| M21 | Réglages : ouvrir Préférences, Planning, Grilles, Sauvegarde, Apparence puis revenir (0.70) | Titre centré, « ‹ Réglages » ramène aux Réglages ; « Fermer » sur les feuilles ouvertes depuis l’accueil | Non testé |
+| M22 | Fiche avec un nom fictif comportant Ş, Ł, ı ou un emoji, puis PDF (0.72) | Le PDF montre « S », « L », « i » au lieu de « ? » ; emoji absent | Non testé |
+| M23 | Date de visite hors de la période de stage (0.72) | Message discret sous la date, création et signature toujours possibles | Non testé |
+| M24 | Commencer une signature, verrouiller l’iPhone ou changer d’application, revenir et Reprendre (0.72) | Masque au retour ; « Reprendre » rouvre la signature vierge ; signature validée précédente conservée | Non testé |
+| M25 | VoiceOver sur l’accueil, Nouvelle fiche, un critère du guidé et Réglages (0.73) | Chaque bouton est annoncé par son nom visible (« Retour aux Réglages », « Rubrique suivante ») ; après une réponse, la lecture reprend sur la question suivante | Non testé |
+| M26 | Fiche aux textes longs, puis PDF (0.74) | Aucune rubrique courte coupée en bas de page ; « (suite) » rappelle l’intitulé d’un texte continué | Non testé |
+| M27 | Fiche en cours, laisser Safari 15 à 30 minutes en arrière-plan avec d’autres applications, revenir | Noter si Safari recharge la page (perte de la fiche, limite connue de la démonstration sans stockage) | Non testé |
+
+## Essai court conseillé (20 minutes)
+Dans cet ordre : M01, M18, M19, M20, M06, M24, M22, M21, M27. Noter pour chacun « conforme » ou l’écart observé, avec modèle d’iPhone et version d’iOS.
 
 ## Gestion des anomalies
 Consigner l'ID, le résultat observé, les étapes de reproduction, le modèle et la version iOS, sans donnée réelle. Une perte de saisie, une erreur de signature, un défaut de confidentialité ou un parcours bloqué empêche la validation. Le contrôle automatique WebKit ne remplace ni Safari sur iPhone physique, ni un audit RGAA, ni l'accord du responsable du traitement.
@@ -36,3 +49,5 @@ Consigner l'ID, le résultat observé, les étapes de reproduction, le modèle e
 V0.60.1 : [CI 50163546942](https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/50163546942), 342 contrôles et les trois parcours WebKit réussis (320×568, 390×844, 430×932). Archive 17165754444 : 21 captures et 6 PDF fictifs. La revue de la capture compacte a révélé un recouvrement de formulaire par la barre de création ; V0.60.2 retire ce positionnement fixe au défilement et ajoute un contrôle de géométrie et d’accessibilité de la date. Vérifier le dernier CI avant publication. Aucun résultat de recette physique n'est déclaré acquis.
 
 V0.60.3 : [CI 50164986820](https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/50164986820), 342 contrôles et trois parcours WebKit réussis, rotation simulée incluse. Les preuves des versions de travail Claude sont consignées dans docs/CLAUDE-LOTS.md. Aucun essai sur iPhone physique n'est consigné à ce jour : le tableau ci-dessus reste à remplir lors d'un essai réel.
+
+V0.75 (candidate) : preuves automatiques des versions 0.71 à 0.75 dans docs/CLAUDE-LOTS.md (CI WebKit des branches claude/v071-allegement à claude/v075-consolidation). Les essais M18 à M27 couvrent les évolutions 0.67 à 0.74. Aucun essai physique consigné à ce jour.
