@@ -10,3 +10,4 @@ body.home-mode #homeView:not([hidden]) .home-session-summary{margin:24px 0 0}
 body.home-mode #homeView:not([hidden]) #homeNew{height:calc(26px + var(--home-gap));min-height:50px}
 body.home-mode #homeView:not([hidden]) :is(.home-session-summary,.home-activity,.home-library-section)>:first-child{margin-top:0}
 body.home-mode #homeView:not([hidden]) .welcome-bottom{margin-top:auto;padding-top:var(--home-gap)}
+body.home-mode #homeView:not([hidden]) #homeNew .home-create-copy strong{font-size:20px;line-height:1.2}
