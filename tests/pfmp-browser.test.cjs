@@ -182,6 +182,14 @@ async function run(browser,origin,width,height){
   await assertVisible(q('recordCreate'));await click('recordCreate');await assertVisible(q('quickStart'));assert.ok(await q('quickForm').getByText('Données fictives uniquement. N’utilisez aucun dossier réel.',{exact:true}).isVisible());await click('quickClose');
   await click('homeNew');await assertVisible(q('quickStart'));assert.ok(await q('quickSubmit').isDisabled());
   await checkQuickGroups();await capture('03-nouvelle-fiche');
+  // V0.83 : pas d’anneau bleu après un toucher (liste, date, retour du focus à la fermeture) ; l’anneau reste pour la navigation au clavier (Tab).
+  const ring=id=>page.evaluate(id=>{const e=document.getElementById(id),s=getComputedStyle(e);return document.activeElement===e&&s.outlineStyle!=='none'&&parseFloat(s.outlineWidth)>0},id);
+  await q('quickLevel').tap();assert.equal(await ring('quickLevel'),false,'aucun anneau bleu après un toucher sur Formation');
+  await q('quickPeriodStart').tap();assert.equal(await ring('quickPeriodStart'),false,'aucun anneau bleu après un toucher sur une date');
+  await page.keyboard.press('Tab');const keyboardTarget=await page.evaluate(()=>document.activeElement.id);assert.equal(await ring(keyboardTarget),true,'anneau de focus conservé au clavier (Tab) : '+keyboardTarget);
+  await q('quickLevel').tap();assert.equal(await ring('quickLevel'),false,'anneau retiré dès le toucher suivant');
+  await q('quickClose').tap();await page.waitForTimeout(150);assert.equal(await ring('homeNew'),false,'aucun anneau sur « Nouvelle fiche » quand la feuille se ferme après un toucher');
+  await click('homeNew');await assertVisible(q('quickStart'));
   await checkText('quickReadyStatus',/Choisissez une formation|Renseignez la classe|Choisissez un élève/);
   // V0.77 : dates en français quel que soit le réglage du navigateur (le moteur de test est en anglais).
   for(const id of ['quickDate','quickPeriodStart']){const info=await q(id).evaluate(e=>({cls:e.classList.contains('has-date-fr'),bg:decodeURIComponent(e.style.backgroundImage||''),color:getComputedStyle(e).color}));assert.ok(info.cls,id+' French date layer');assert.match(info.bg,id==='quickDate'?/>\d{1,2} (janv\.|févr\.|mars|avr\.|mai|juin|juil\.|août|sept\.|oct\.|nov\.|déc\.) \d{4}</:/>(jj\/mm\/aaaa|\d{1,2} \S+ \d{4})</,id+' French date text');assert.match(info.color,/rgba\(0, 0, 0, 0\)|transparent/,id+' native text hidden')}

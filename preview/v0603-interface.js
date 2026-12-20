@@ -102,3 +102,6 @@ q('closeAppearance').setAttribute('aria-label','Fermer l’apparence');})();
 document.getElementById('privacyResume').addEventListener('click',()=>{const k=globalThis.reopenSignatureKey;if(!k)return;globalThis.reopenSignatureKey=null;setTimeout(()=>{if(!document.documentElement.classList.contains('privacy-paused')&&screen==='visit'&&!document.getElementById('signatureDialog').open)globalThis.openSignature(k)},0)})})();
 /* V0.76 — accueil : nombre de classes suivies à droite de « Mes classes ». */
 (function(){const q=id=>document.getElementById(id),v=q('homeClassesValue'),src=q('rosterCount');if(!v||!src)return;const sync=()=>{const n=window.pfmpClassCount?window.pfmpClassCount():0,t=n?n+' classe'+(n>1?'s':''):'Aucune';if(v.textContent!==t)v.textContent=t};new MutationObserver(sync).observe(src,{childList:true,characterData:true,subtree:true});sync()})();
+
+/* V0.83 : l’anneau de focus n’apparaît qu’en navigation au clavier (touche Tab) ; tout toucher ou clic le retire. */
+(function(){const root=document.documentElement;addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.metaKey&&!e.ctrlKey&&!e.altKey)root.classList.add('kbd-nav')},true);addEventListener('pointerdown',()=>root.classList.remove('kbd-nav'),true)})();

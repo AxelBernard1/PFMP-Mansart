@@ -25,4 +25,9 @@ check(css.includes('body.reading-large #records'),'large text record library');
 check(css.includes('dialog:not(#signatureDialog):not(#privacyDialog)'),'dialog rules exclude signature and privacy');
 check(!/@import|url\s*\(/i.test(css),'no external CSS imports or assets');
 check(html.includes("style-src 'self' 'unsafe-inline'")&&html.includes("connect-src 'none'"),'CSP retained');
+// V0.83 : anneau de focus réservé à la navigation au clavier ; aucun cadre bleu après un toucher ; contraste élevé intact.
+const iface=fs.readFileSync(path.join(root,'v0603-interface.js'),'utf8');
+check(/e\.key==='Tab'[^;]*root\.classList\.add\('kbd-nav'\)/.test(iface)&&iface.includes("addEventListener('pointerdown',()=>root.classList.remove('kbd-nav'),true)"),'Tab pose kbd-nav, tout toucher ou clic la retire');
+check(css.includes('@media (forced-colors:none){html:not(.kbd-nav):not(#_):not(#_) :focus-visible,html:not(.kbd-nav):not(#_):not(#_) :has(:focus-visible){outline:none!important}}'),'anneau masqué hors clavier, sauf en contraste élevé');
+check(css.includes('html{-webkit-tap-highlight-color:transparent}')&&css.includes('#sections>.section>summary:active{background:var(--cell-pressed)'),'surlignage iOS remplacé par l’appui gris des lignes');
 console.log(n+' design assertions passed (palette and stylesheet contracts; no visual or RGAA audit).');
