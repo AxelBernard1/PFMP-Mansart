@@ -75,6 +75,14 @@ async function run(browser,origin,width,height){
    const b=await page.evaluate(()=>{const e=document.getElementById('homeNew'),r=e.getBoundingClientRect(),t=e.querySelector('strong').getBoundingClientRect(),c=getComputedStyle(e);return {h:r.height,w:r.width,line:t.height,text:e.querySelector('strong').textContent,small:getComputedStyle(e.querySelector('small')).display,chev:getComputedStyle(e.querySelector('.home-create-chevron')).display,parent:e.parentElement.getBoundingClientRect().width}});
    assert.equal(b.text,'Nouvelle fiche',stage+' button label');assert.ok(b.h>=50&&b.line<=26,stage+' button single line '+JSON.stringify(b));assert.equal(b.small,'none');assert.equal(b.chev,'none');assert.ok(b.w>=b.parent-1,stage+' button full width');
   }
+  async function checkHomeSpace(stage){
+   // V0.86 : l'accueil occupe la hauteur de l'écran sans toucher au haut (maquette validée) : écarts réguliers entre blocs, pied de page ancré en bas.
+   const m=await page.evaluate(()=>{const r=s=>document.querySelector(s).getBoundingClientRect(),btn=r('#homeNew'),sum=r('.home-session-summary'),act=r('.home-activity'),lib=r('.home-library-section'),foot=r('.home-privacy-actions'),date=r('#homeDate');return {gaps:[sum.top-btn.bottom,act.top-sum.bottom,lib.top-act.bottom],topGap:btn.top-date.bottom,footerFree:innerHeight-foot.bottom,scrolls:document.documentElement.scrollHeight>innerHeight+1,vh:innerHeight}});
+   assert.ok(m.gaps.every(g=>g>=22),stage+' écarts entre blocs au moins 22 px '+JSON.stringify(m));
+   assert.ok(Math.max(...m.gaps)-Math.min(...m.gaps)<=1.5,stage+' écarts réguliers '+JSON.stringify(m));
+   assert.ok(Math.abs(m.topGap-24)<=1,stage+' haut inchangé : bouton à 24 px sous la date '+JSON.stringify(m));
+   if(!m.scrolls){assert.ok(m.footerFree<=44,stage+' pied de page ancré en bas '+JSON.stringify(m));if(m.vh>=800)assert.ok(m.gaps.every(g=>g>=40),stage+' écarts agrandis sur grand écran '+JSON.stringify(m))}
+  }
   async function checkPanelWidth(id){
    const layout=await q(id).evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth}));
    assert.ok(layout.scroll<=layout.width+2,id+' horizontal overflow '+JSON.stringify(layout));
@@ -147,7 +155,7 @@ async function run(browser,origin,width,height){
    await page.keyboard.press('Escape');await q(dialog).waitFor({state:'hidden'});
    assert.equal(await page.evaluate(()=>document.activeElement?.id),opener,dialog+' : focus rendu à '+opener);
   }
-  await assertVisible(q('homeNew'));await noHorizontalOverflow('home');await checkHomeTitle('home');await checkHomeButton('home');
+  await assertVisible(q('homeNew'));await noHorizontalOverflow('home');await checkHomeTitle('home');await checkHomeButton('home');await checkHomeSpace('home');
   assert.equal(await q('homeView').locator('.privacy-notice').count(),0,'no home banner');
   assert.match(await q('homeView').locator('.home-demo-note').textContent(),/données fictives, effacées au rechargement/);
   assert.ok(await q('homeView').locator('.home-demo-note').isVisible(),'plain session note retained');
