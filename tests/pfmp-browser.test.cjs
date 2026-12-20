@@ -186,7 +186,8 @@ async function run(browser,origin,width,height){
   const ring=id=>page.evaluate(id=>{const e=document.getElementById(id),s=getComputedStyle(e);return document.activeElement===e&&s.outlineStyle!=='none'&&parseFloat(s.outlineWidth)>0},id);
   await q('quickLevel').tap();assert.equal(await ring('quickLevel'),false,'aucun anneau bleu après un toucher sur Formation');
   await q('quickPeriodStart').tap();assert.equal(await ring('quickPeriodStart'),false,'aucun anneau bleu après un toucher sur une date');
-  await page.keyboard.press('Tab');const keyboardTarget=await page.evaluate(()=>document.activeElement.id);assert.equal(await ring(keyboardTarget),true,'anneau de focus conservé au clavier (Tab) : '+keyboardTarget);
+  {const seen=[];let shown=false;for(let i=0;i<12&&!shown;i++){await page.keyboard.press('Tab');const st=await page.evaluate(()=>{const e=document.activeElement,s=getComputedStyle(e);return {id:e.id||e.tagName,kbd:document.documentElement.classList.contains('kbd-nav'),fv:e.matches(':focus-visible'),ring:s.outlineStyle!=='none'&&parseFloat(s.outlineWidth)>0}});seen.push(st.id+(st.fv?'+':'')+(st.ring?'*':''));assert.ok(st.kbd,'classe kbd-nav posée par Tab');assert.ok(!st.fv||st.ring,'anneau visible au clavier sur '+st.id);shown=st.fv&&st.ring}
+   assert.ok(shown,'anneau de focus conservé au clavier (Tab) : '+seen.join(' '))}
   await q('quickLevel').tap();assert.equal(await ring('quickLevel'),false,'anneau retiré dès le toucher suivant');
   await q('quickClose').tap();await page.waitForTimeout(150);assert.equal(await ring('homeNew'),false,'aucun anneau sur « Nouvelle fiche » quand la feuille se ferme après un toucher');
   await click('homeNew');await assertVisible(q('quickStart'));
