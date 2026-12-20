@@ -1,10 +1,13 @@
-/* Browser smoke tests, synthetic data only. WebKit on CI is not physical iOS. */
+/* Browser smoke tests, synthetic data only. WebKit on CI is not physical iOS.
+   Engine: PFMP_BROWSER=webkit (CI, default) or chromium; PFMP_BROWSER_EXECUTABLE for a locally installed browser. */
 'use strict';
 const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');
 const path=require('node:path');
 const http=require('node:http');
-const {webkit,devices}=require('playwright');
+const playwright=require('playwright'),{devices}=playwright;
+const engine=process.env.PFMP_BROWSER||'webkit',engineName={webkit:'WebKit',chromium:'Chromium',firefox:'Firefox'}[engine]||engine;
+const launchOptions=process.env.PFMP_BROWSER_EXECUTABLE?{executablePath:process.env.PFMP_BROWSER_EXECUTABLE}:{};
 const root=path.resolve(__dirname,'..','preview');
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.ico':'image/x-icon'};
 const server=http.createServer(async(req,res)=>{
@@ -164,7 +167,7 @@ async function run(browser,origin,width,height){
   assert.equal(startup.sheets[0].rules,EXPECTED_BASE_RULES,'base allégée : nombre de règles vérifié (styles calculés identiques, lot V0.61)');
   await capture('01-accueil');
   assert.ok(startup.sheets.every(s=>s.rules>0),'styles parsed');
-  console.log('MEASURE WebKit '+width+'×'+height+' local cold load '+JSON.stringify(startup));
+  console.log('MEASURE '+engineName+' '+width+'×'+height+' local cold load '+JSON.stringify(startup));
   await checkText('homeAllNumber',/^0$/);await checkText('homePendingNumber',/^0$/);await checkText('homeDoneNumber',/^0$/);
   for(const id of ['homeNew','homeAllVisits','homePendingVisits','homeDoneVisits']){
    const rect=await q(id).boundingBox();assert.ok(rect&&rect.height>=44&&rect.width>=44,id+' touch target');
@@ -575,12 +578,12 @@ async function run(browser,origin,width,height){
   assert.deepEqual(await page.evaluate(()=>[localStorage.length,sessionStorage.length]),[0,0],'no persistent browser storage');
   assert.deepEqual(external,[],'no external page requests');
   assert.deepEqual(errors,[],'no uncaught browser errors');
-  console.log('PASS WebKit '+width+'×'+height+': creation, search, guide, signature, PDF, privacy, history, reload');
+  console.log('PASS '+engineName+' '+width+'×'+height+': creation, search, guide, signature, PDF, privacy, history, reload');
  }finally{await context.close()}
 }
 (async()=>{
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});
- const browser=await webkit.launch({headless:true});
+ const browser=await playwright[engine].launch({headless:true,...launchOptions});
  try{const origin='http://127.0.0.1:'+server.address().port;const failures=[];for(const [w,h] of [[320,568],[390,844],[430,932]]){try{await run(browser,origin,w,h)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err)}}assert.deepEqual(failures,[],'all screen sizes must pass');
   if(axeSource){
    if(process.env.PFMP_AXE_REPORT)await fs.writeFile(process.env.PFMP_AXE_REPORT,JSON.stringify(axeFindings,null,1));

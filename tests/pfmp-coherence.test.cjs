@@ -60,4 +60,11 @@ ok(/\.record-mark\{/.test(design)&&/\.visit-ring::before\{/.test(design)&&/force
 ok(/mark\.style\.setProperty\('--p',progress\.pct\)/.test(sources[active.find(f=>/-app\.js$/.test(f))]),'anneau des fiches récentes alimenté par la progression réelle (V0.76)');
 ok(/toLocaleDateString\('fr-FR',\{weekday:'long',day:'numeric',month:'long'\}\)/.test(sources[active.find(f=>/-interface\.js$/.test(f))]),'date du jour en français');
 ok(/<button id="signatureUndo" disabled>Annuler le trait<\/button>/.test(html),'libellé de signature court (une ligne à 320 px)');
+{// V0.84 : la recette navigateur choisit son moteur (PFMP_BROWSER) et l’annonce sans le confondre avec WebKit.
+ const fsn=require('node:fs'),pathn=require('node:path'),t=f=>fsn.readFileSync(pathn.join(__dirname,f),'utf8');
+ for(const f of ['pfmp-browser.test.cjs','pfmp-browser-root.test.cjs']){const src=t(f);
+  ok(/process\.env\.PFMP_BROWSER\|\|'webkit'/.test(src),f+' : moteur choisi par PFMP_BROWSER, WebKit par défaut');
+  ok(/process\.env\.PFMP_BROWSER_EXECUTABLE/.test(src),f+' : navigateur local possible (PFMP_BROWSER_EXECUTABLE)');
+  ok(!/'(PASS|MEASURE) WebKit /.test(src),f+' : journal sans moteur écrit en dur');}
+}
 console.log(n+' project coherence checks passed (sources, workflow and docs; no browser run).');

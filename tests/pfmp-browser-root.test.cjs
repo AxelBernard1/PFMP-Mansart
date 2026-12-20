@@ -1,5 +1,5 @@
 /* Root of the published site: the legacy Cap Stage 0.5.1 service worker must not take over /preview/.
-   Synthetic files only. Engine: PFMP_BROWSER=webkit (CI, default) or chromium. Not a physical iOS test. */
+   Synthetic files only. Engine: PFMP_BROWSER=webkit (CI, default) or chromium; PFMP_BROWSER_EXECUTABLE for a locally installed browser. Not a physical iOS test. */
 'use strict';
 const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');
@@ -8,7 +8,7 @@ const http=require('node:http');
 const playwright=require('playwright');
 const repo=path.resolve(__dirname,'..');
 const fixtures=path.join(__dirname,'fixtures');
-const engine=process.env.PFMP_BROWSER||'webkit';
+const engine=process.env.PFMP_BROWSER||'webkit',launchOptions=process.env.PFMP_BROWSER_EXECUTABLE?{executablePath:process.env.PFMP_BROWSER_EXECUTABLE}:{};
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.webmanifest':'application/manifest+json'};
 // "legacy" serves the root as published in V0.60.3 (Cap Stage registration + its sw.js); "current" serves this branch.
 let site='legacy';
@@ -37,7 +37,7 @@ async function waitFor(fn,label,timeout=15000){const end=Date.now()+timeout;whil
 (async()=>{
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const origin='http://127.0.0.1:'+server.address().port;
- const browser=await playwright[engine].launch();
+ const browser=await playwright[engine].launch(launchOptions);
  try{
   const context=await browser.newContext({serviceWorkers:'allow'});
   const page=await context.newPage();page.setDefaultTimeout(12000);
