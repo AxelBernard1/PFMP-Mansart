@@ -1,10 +1,13 @@
-/* Browser smoke tests, synthetic data only. WebKit on CI is not physical iOS. */
+/* Browser smoke tests, synthetic data only. WebKit on CI is not physical iOS.
+   Engine: PFMP_BROWSER=webkit (CI, default) or chromium; PFMP_BROWSER_EXECUTABLE for a locally installed browser. */
 'use strict';
 const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');
 const path=require('node:path');
 const http=require('node:http');
-const {webkit,devices}=require('playwright');
+const playwright=require('playwright'),{devices}=playwright;
+const engine=process.env.PFMP_BROWSER||'webkit',engineName={webkit:'WebKit',chromium:'Chromium',firefox:'Firefox'}[engine]||engine;
+const launchOptions=process.env.PFMP_BROWSER_EXECUTABLE?{executablePath:process.env.PFMP_BROWSER_EXECUTABLE}:{};
 const root=path.resolve(__dirname,'..','preview');
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.ico':'image/x-icon'};
 const server=http.createServer(async(req,res)=>{
@@ -17,7 +20,7 @@ const server=http.createServer(async(req,res)=>{
 });
 const axeSource=process.env.PFMP_AXE?require('node:fs').readFileSync(process.env.PFMP_AXE,'utf8'):null;
 const axeFindings=[],axeAudited=[];
-const EXPECTED_BASE_RULES=596; // V0.76 : règles de l’ancienne carte « Reprendre » retirées (classes disparues). V0.71 : déclarations jamais appliquées retirées (tools/compare-styles.cjs MODE=cascade), styles calculés identiques sur 96 états et 3 tailles.
+const EXPECTED_BASE_RULES=535; // V0.82 : règles du pied de page « Brouillon · % » et du bouton « Replier » retirées avec ces éléments. V0.81 : déclarations toujours battues retirées (tools/prune-beaten.cjs) et règles identiques regroupées (csso), styles calculés identiques sur 111 états et 3 tailles. V0.76 : règles de l’ancienne carte « Reprendre » retirées (classes disparues). V0.71 : déclarations jamais appliquées retirées (tools/compare-styles.cjs MODE=cascade), styles calculés identiques sur 96 états et 3 tailles.
 const assertVisible=async locator=>{await locator.waitFor({state:'visible'});assert.ok(await locator.isVisible())};
 async function run(browser,origin,width,height){
  const context=await browser.newContext({...devices['iPhone 13'],locale:'fr-FR',timezoneId:'Europe/Paris',viewport:{width,height},screen:{width,height},acceptDownloads:true,reducedMotion:'reduce'});
@@ -164,7 +167,7 @@ async function run(browser,origin,width,height){
   assert.equal(startup.sheets[0].rules,EXPECTED_BASE_RULES,'base allégée : nombre de règles vérifié (styles calculés identiques, lot V0.61)');
   await capture('01-accueil');
   assert.ok(startup.sheets.every(s=>s.rules>0),'styles parsed');
-  console.log('MEASURE WebKit '+width+'×'+height+' local cold load '+JSON.stringify(startup));
+  console.log('MEASURE '+engineName+' '+width+'×'+height+' local cold load '+JSON.stringify(startup));
   await checkText('homeAllNumber',/^0$/);await checkText('homePendingNumber',/^0$/);await checkText('homeDoneNumber',/^0$/);
   for(const id of ['homeNew','homeAllVisits','homePendingVisits','homeDoneVisits']){
    const rect=await q(id).boundingBox();assert.ok(rect&&rect.height>=44&&rect.width>=44,id+' touch target');
@@ -182,12 +185,26 @@ async function run(browser,origin,width,height){
   await assertVisible(q('recordCreate'));await click('recordCreate');await assertVisible(q('quickStart'));assert.ok(await q('quickForm').getByText('Données fictives uniquement. N’utilisez aucun dossier réel.',{exact:true}).isVisible());await click('quickClose');
   await click('homeNew');await assertVisible(q('quickStart'));assert.ok(await q('quickSubmit').isDisabled());
   await checkQuickGroups();await capture('03-nouvelle-fiche');
+  // V0.83 : pas d’anneau bleu après un toucher (liste, date, retour du focus à la fermeture) ; l’anneau reste pour la navigation au clavier (Tab).
+  const ring=id=>page.evaluate(id=>{const e=document.getElementById(id),s=getComputedStyle(e);return document.activeElement===e&&s.outlineStyle!=='none'&&parseFloat(s.outlineWidth)>0},id);
+  await q('quickLevel').tap();assert.equal(await ring('quickLevel'),false,'aucun anneau bleu après un toucher sur Formation');
+  await q('quickPeriodStart').tap();assert.equal(await ring('quickPeriodStart'),false,'aucun anneau bleu après un toucher sur une date');
+  {const seen=[];let shown=false;for(let i=0;i<12&&!shown;i++){await page.keyboard.press('Tab');const st=await page.evaluate(()=>{const e=document.activeElement,s=getComputedStyle(e);return {id:e.id||e.tagName,kbd:document.documentElement.classList.contains('kbd-nav'),fv:e.matches(':focus-visible'),ring:s.outlineStyle!=='none'&&parseFloat(s.outlineWidth)>0}});seen.push(st.id+(st.fv?'+':'')+(st.ring?'*':''));assert.ok(st.kbd,'classe kbd-nav posée par Tab');assert.ok(!st.fv||st.ring,'anneau visible au clavier sur '+st.id);shown=st.fv&&st.ring}
+   assert.ok(shown,'anneau de focus conservé au clavier (Tab) : '+seen.join(' '))}
+  await q('quickLevel').tap();assert.equal(await ring('quickLevel'),false,'anneau retiré dès le toucher suivant');
+  await q('quickClose').tap();await page.waitForTimeout(150);assert.equal(await ring('homeNew'),false,'aucun anneau sur « Nouvelle fiche » quand la feuille se ferme après un toucher');
+  await click('homeNew');await assertVisible(q('quickStart'));
+  // V0.85 : libellés sur une seule ligne (320 px compris) et textes trop longs terminés par « … » plutôt que coupés.
+  const lineCount=sel=>page.evaluate(sel=>[...document.querySelectorAll(sel)].filter(e=>e.getClientRects().length).map(e=>{const r=document.createRange();r.selectNodeContents(e);const t=[...r.getClientRects()].filter(x=>x.width>1&&x.height>1).map(x=>Math.round(x.top)).sort((a,b)=>a-b);return {t:e.textContent.trim(),n:t.filter((y,i)=>i===0||y-t[i-1]>4).length}}),sel);
+  const quickLabels=await lineCount('#quickForm .quick-group>.field:not([hidden])>span');assert.ok(quickLabels.length>=5&&quickLabels.every(l=>l.n===1),'Nouvelle fiche : libellés sur une ligne '+JSON.stringify(quickLabels));
+  assert.ok(await page.evaluate(()=>['quickLevel','quickClass','quickStudentPicker'].every(id=>getComputedStyle(document.getElementById(id)).textOverflow==='ellipsis')),'Nouvelle fiche : choix trop longs terminés par « … »');
   await checkText('quickReadyStatus',/Choisissez une formation|Renseignez la classe|Choisissez un élève/);
   // V0.77 : dates en français quel que soit le réglage du navigateur (le moteur de test est en anglais).
   for(const id of ['quickDate','quickPeriodStart']){const info=await q(id).evaluate(e=>({cls:e.classList.contains('has-date-fr'),bg:decodeURIComponent(e.style.backgroundImage||''),color:getComputedStyle(e).color}));assert.ok(info.cls,id+' French date layer');assert.match(info.bg,id==='quickDate'?/>\d{1,2} (janv\.|févr\.|mars|avr\.|mai|juin|juil\.|août|sept\.|oct\.|nov\.|déc\.) \d{4}</:/>(jj\/mm\/aaaa|\d{1,2} \S+ \d{4})</,id+' French date text');assert.match(info.color,/rgba\(0, 0, 0, 0\)|transparent/,id+' native text hidden')}
   assert.ok(await page.getByRole('dialog',{name:'Nouvelle fiche',exact:true}).isVisible());
   assert.equal(await q('quickSubmit').getAttribute('aria-describedby'),'quickReadyStatus quickError');
   await click('quickClassConfig');await assertVisible(q('rosterClassChooser'));await audit('a3-mes-classes');
+  assert.deepEqual((await lineCount('#rosterClearClasses')).map(l=>l.n),[1],'Mes classes : « Tout décocher » sur une ligne');
   await page.getByLabel('1C-MAC',{exact:true}).check();
   await click('rosterApplyClasses');await assertVisible(q('quickStart'));
   assert.equal(await q('quickMine').getAttribute('aria-pressed'),'true');
@@ -250,6 +267,8 @@ async function run(browser,origin,width,height){
   assert.equal(await identity.locator('[data-field="company"]').inputValue(),'Entreprise fictive Alpha');
   // V0.68c : en vue d'ensemble, l'identification dépliée reprend le design du parcours guidé (maquette de référence).
   assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll('#sections .section[data-index="0"] .identity-heading')].map(e=>e.textContent)),['Élève','Stage','Visite'],'overview identification groups');
+  {const idLabels=await lineCount('#sections .section[data-index="0"] .field>span:first-child,#sections .section[data-index="0"] .period-dates>label>span');assert.ok(idLabels.length>=6&&idLabels.every(l=>l.n===1),'Identification : libellés sur une ligne '+JSON.stringify(idLabels));
+   assert.ok(idLabels.some(l=>l.t==='Début du stage')&&idLabels.some(l=>l.t==='Fin du stage'),'Identification : « du stage » conservé pour les lecteurs d’écran');}
   assert.equal(await page.evaluate(()=>document.querySelector('#visitJobPicker option').textContent),'Choisir','short job placeholder');
   const ratingInfo=await page.evaluate(()=>{const i=cfg.findIndex(s=>s.ratings?.length);return {i,k:cfg[i].ratings[0][0],pos:steps().findIndex(s=>s.i===i)}});
   await page.locator('#sections > .section[data-index="'+ratingInfo.i+'"] > summary').click();
@@ -566,12 +585,12 @@ async function run(browser,origin,width,height){
   assert.deepEqual(await page.evaluate(()=>[localStorage.length,sessionStorage.length]),[0,0],'no persistent browser storage');
   assert.deepEqual(external,[],'no external page requests');
   assert.deepEqual(errors,[],'no uncaught browser errors');
-  console.log('PASS WebKit '+width+'×'+height+': creation, search, guide, signature, PDF, privacy, history, reload');
+  console.log('PASS '+engineName+' '+width+'×'+height+': creation, search, guide, signature, PDF, privacy, history, reload');
  }finally{await context.close()}
 }
 (async()=>{
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});
- const browser=await webkit.launch({headless:true});
+ const browser=await playwright[engine].launch({headless:true,...launchOptions});
  try{const origin='http://127.0.0.1:'+server.address().port;const failures=[];for(const [w,h] of [[320,568],[390,844],[430,932]]){try{await run(browser,origin,w,h)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err)}}assert.deepEqual(failures,[],'all screen sizes must pass');
   if(axeSource){
    if(process.env.PFMP_AXE_REPORT)await fs.writeFile(process.env.PFMP_AXE_REPORT,JSON.stringify(axeFindings,null,1));
