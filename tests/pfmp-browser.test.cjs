@@ -194,12 +194,17 @@ async function run(browser,origin,width,height){
   await q('quickLevel').tap();assert.equal(await ring('quickLevel'),false,'anneau retiré dès le toucher suivant');
   await q('quickClose').tap();await page.waitForTimeout(150);assert.equal(await ring('homeNew'),false,'aucun anneau sur « Nouvelle fiche » quand la feuille se ferme après un toucher');
   await click('homeNew');await assertVisible(q('quickStart'));
+  // V0.85 : libellés sur une seule ligne (320 px compris) et textes trop longs terminés par « … » plutôt que coupés.
+  const lineCount=sel=>page.evaluate(sel=>[...document.querySelectorAll(sel)].filter(e=>e.getClientRects().length).map(e=>{const r=document.createRange();r.selectNodeContents(e);const t=[...r.getClientRects()].filter(x=>x.width>1&&x.height>1).map(x=>Math.round(x.top)).sort((a,b)=>a-b);return {t:e.textContent.trim(),n:t.filter((y,i)=>i===0||y-t[i-1]>4).length}}),sel);
+  const quickLabels=await lineCount('#quickForm .quick-group>.field:not([hidden])>span');assert.ok(quickLabels.length>=5&&quickLabels.every(l=>l.n===1),'Nouvelle fiche : libellés sur une ligne '+JSON.stringify(quickLabels));
+  assert.ok(await page.evaluate(()=>['quickLevel','quickClass','quickStudentPicker'].every(id=>getComputedStyle(document.getElementById(id)).textOverflow==='ellipsis')),'Nouvelle fiche : choix trop longs terminés par « … »');
   await checkText('quickReadyStatus',/Choisissez une formation|Renseignez la classe|Choisissez un élève/);
   // V0.77 : dates en français quel que soit le réglage du navigateur (le moteur de test est en anglais).
   for(const id of ['quickDate','quickPeriodStart']){const info=await q(id).evaluate(e=>({cls:e.classList.contains('has-date-fr'),bg:decodeURIComponent(e.style.backgroundImage||''),color:getComputedStyle(e).color}));assert.ok(info.cls,id+' French date layer');assert.match(info.bg,id==='quickDate'?/>\d{1,2} (janv\.|févr\.|mars|avr\.|mai|juin|juil\.|août|sept\.|oct\.|nov\.|déc\.) \d{4}</:/>(jj\/mm\/aaaa|\d{1,2} \S+ \d{4})</,id+' French date text');assert.match(info.color,/rgba\(0, 0, 0, 0\)|transparent/,id+' native text hidden')}
   assert.ok(await page.getByRole('dialog',{name:'Nouvelle fiche',exact:true}).isVisible());
   assert.equal(await q('quickSubmit').getAttribute('aria-describedby'),'quickReadyStatus quickError');
   await click('quickClassConfig');await assertVisible(q('rosterClassChooser'));await audit('a3-mes-classes');
+  assert.deepEqual((await lineCount('#rosterClearClasses')).map(l=>l.n),[1],'Mes classes : « Tout décocher » sur une ligne');
   await page.getByLabel('1C-MAC',{exact:true}).check();
   await click('rosterApplyClasses');await assertVisible(q('quickStart'));
   assert.equal(await q('quickMine').getAttribute('aria-pressed'),'true');
@@ -262,6 +267,8 @@ async function run(browser,origin,width,height){
   assert.equal(await identity.locator('[data-field="company"]').inputValue(),'Entreprise fictive Alpha');
   // V0.68c : en vue d'ensemble, l'identification dépliée reprend le design du parcours guidé (maquette de référence).
   assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll('#sections .section[data-index="0"] .identity-heading')].map(e=>e.textContent)),['Élève','Stage','Visite'],'overview identification groups');
+  {const idLabels=await lineCount('#sections .section[data-index="0"] .field>span:first-child,#sections .section[data-index="0"] .period-dates>label>span');assert.ok(idLabels.length>=6&&idLabels.every(l=>l.n===1),'Identification : libellés sur une ligne '+JSON.stringify(idLabels));
+   assert.ok(idLabels.some(l=>l.t==='Début du stage')&&idLabels.some(l=>l.t==='Fin du stage'),'Identification : « du stage » conservé pour les lecteurs d’écran');}
   assert.equal(await page.evaluate(()=>document.querySelector('#visitJobPicker option').textContent),'Choisir','short job placeholder');
   const ratingInfo=await page.evaluate(()=>{const i=cfg.findIndex(s=>s.ratings?.length);return {i,k:cfg[i].ratings[0][0],pos:steps().findIndex(s=>s.i===i)}});
   await page.locator('#sections > .section[data-index="'+ratingInfo.i+'"] > summary').click();

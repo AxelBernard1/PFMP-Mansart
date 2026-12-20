@@ -22,7 +22,7 @@ async function cascade(ctx,pg){if(!cdp||cdp.page!==pg){cdp=await ctx.newCDPSessi
   if(shown)for(const ch of n.children||[])await visit(ch)};await visit(root)}
 async function run(origin,width,height){
  const b=await chromium.launch();const ctx=await b.newContext({...devices['iPhone 13'],viewport:{width,height},locale:'fr-FR',reducedMotion:'reduce'});const pg=await ctx.newPage();pg.on('dialog',d=>d.accept());
- const states={};const take=async n=>{await pg.waitForTimeout(80);if(process.env.MODE==='cascade'){await cascade(ctx,pg);states[n]=[];return}states[n]=await pg.evaluate(process.env.MODE==='coverage'?coverage:snapshot)};
+ const states={};const take=async n=>{await pg.waitForTimeout(80);if(process.env.SHOTS)await pg.screenshot({path:process.env.SHOTS+'/'+width+'-'+n+'.png'});if(process.env.MODE==='cascade'){await cascade(ctx,pg);states[n]=[];return}states[n]=await pg.evaluate(process.env.MODE==='coverage'?coverage:process.env.MODE==='wrap'?wraps:snapshot)};
  const theme=async(t,r='normal')=>{await pg.click('#theme');await pg.click(`[data-appearance="${t}"]`);await pg.click(`[data-reading="${r}"]`);await pg.click('#closeAppearance')};
  await pg.goto(origin+'/');await pg.waitForSelector('#homeNew');
  // Freeze the date line so both runs render the same text.
@@ -60,9 +60,18 @@ async function run(origin,width,height){
  await theme('light','normal');
  await b.close();return states;
 }
+// MODE=wrap (V0.85) : morceaux de texte courts (40 caractères au plus) visibles qui se coupent sur plusieurs lignes.
+function wraps(){const out=[];const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
+ while((n=w.nextNode())){const t=n.textContent.replace(/\s+/g,' ').trim();if(t.length<2||t.length>40)continue;const e=n.parentElement;if(!e||e.closest('[hidden],template,script,style,option,select,#pdfFrame'))continue;
+  const r=e.getBoundingClientRect();if(!r.width||!r.height||getComputedStyle(e).visibility==='hidden')continue;
+  const rg=document.createRange();rg.selectNodeContents(n);const tops=[...rg.getClientRects()].filter(x=>x.width>1).map(x=>Math.round(x.top)).sort((a,b)=>a-b);
+  const lines=tops.filter((y,i)=>i===0||y-tops[i-1]>4).length;
+  if(lines>1)out.push((e.id?'#'+e.id:e.tagName.toLowerCase()+(typeof e.className==='string'&&e.className.trim()?'.'+e.className.trim().split(/\s+/)[0]:''))+(e.closest('[id]')&&!e.id?' dans #'+e.closest('[id]').id:'')+' « '+t+' » '+lines+' lignes')}
+ return out}
 (async()=>{
  if(process.env.MODE==='cascade'){const sa=await serve(dirA);const sizes=process.env.SIZES?process.env.SIZES.split(',').map(x=>x.split('x').map(Number)):[[320,568],[390,844],[768,1024],[1024,768]];for(const [w,h] of sizes){await run('http://127.0.0.1:'+sa.address().port,w,h);console.log('taille',w,'faite')}
   fs.writeFileSync(dirB,JSON.stringify({useful:[...useful.keys()],beaten:[...beaten].filter(([k,v])=>!useful.has(k)).map(([k,v])=>[k,v]),sheets:globalThis.sheetMap}));sa.close();return}
+ if(process.env.MODE==='wrap'){const sa=await serve(dirA);const sizes=process.env.SIZES?process.env.SIZES.split(',').map(x=>x.split('x').map(Number)):[[320,568]];for(const [w,h] of sizes){const A=await run('http://127.0.0.1:'+sa.address().port,w,h);for(const k of Object.keys(A))for(const x of A[k])console.log(w+'\t'+k+'\t'+x)}sa.close();return}
  if(process.env.MODE==='coverage'){ // Liste des règles jamais appliquées à un élément dans les états parcourus (indice, pas une preuve de règle morte).
   const sa=await serve(dirA);const hit=new Set();for(const [w,h] of [[320,568],[390,844],[1024,768]]){const A=await run('http://127.0.0.1:'+sa.address().port,w,h);for(const k of Object.keys(A))for(const x of A[k])hit.add(x)}
   fs.writeFileSync(dirB||'/tmp/css-coverage.json',JSON.stringify([...hit]));sa.close();console.log('règles atteintes',hit.size);return}
