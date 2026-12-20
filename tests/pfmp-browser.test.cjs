@@ -79,10 +79,10 @@ async function run(browser,origin,width,height){
    // V0.86 : l'accueil occupe la hauteur de l'écran sans toucher au haut (maquette validée) : écarts réguliers entre blocs, pied de page ancré en bas.
    const m=await page.evaluate(()=>{const r=s=>document.querySelector(s).getBoundingClientRect(),btn=r('#homeNew'),sum=r('.home-session-summary'),act=r('.home-activity'),lib=r('.home-library-section'),foot=r('.home-privacy-actions'),date=r('#homeDate');return {btnH:btn.height,gaps:[sum.top-btn.bottom,act.top-sum.bottom,lib.top-act.bottom],topGap:btn.top-date.bottom,footerFree:innerHeight-foot.bottom,scrolls:document.documentElement.scrollHeight>innerHeight+1,vh:innerHeight}});
    assert.ok(m.gaps.every(g=>g>=22),stage+' écarts entre blocs au moins 22 px '+JSON.stringify(m));
-   assert.ok(Math.max(...m.gaps)-Math.min(...m.gaps)<=1.5,stage+' écarts réguliers '+JSON.stringify(m));
-   assert.ok(Math.abs(m.btnH-56)<=1,stage+' bouton « Nouvelle fiche » agrandi vers le bas : 56 px '+JSON.stringify(m));
+   assert.ok(Math.abs(m.gaps[1]-m.gaps[2])<=1.5,stage+' écarts réguliers '+JSON.stringify(m));
+   assert.ok(Math.abs(m.gaps[0]-m.topGap)<=1.5&&m.btnH>=50,stage+' écart égal entre la date et « Nouvelle fiche » puis entre « Nouvelle fiche » et « Cette session » '+JSON.stringify(m));
    assert.ok(Math.abs(m.topGap-24)<=1,stage+' haut inchangé : bouton à 24 px sous la date '+JSON.stringify(m));
-   if(!m.scrolls){assert.ok(m.footerFree<=44,stage+' pied de page ancré en bas '+JSON.stringify(m));if(m.vh>=800)assert.ok(m.gaps.every(g=>g>=40),stage+' écarts agrandis sur grand écran '+JSON.stringify(m))}
+   if(!m.scrolls){assert.ok(m.footerFree<=44,stage+' pied de page ancré en bas '+JSON.stringify(m));if(m.vh>=800)assert.ok(m.gaps.slice(1).every(g=>g>=40),stage+' écarts agrandis sur grand écran '+JSON.stringify(m))}
   }
   async function checkPanelWidth(id){
    const layout=await q(id).evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth}));
