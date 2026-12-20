@@ -57,7 +57,6 @@ function updateProgress(){
  setText($('#progressCount'),p.n+' / '+p.total);setText($('#studentTitle'),d.student?.trim()||'Nouvelle visite');
  setText($('#visitContext'),[d.class,profiles[profileOf(d)].label].filter(Boolean).join(' · '));
  const signed=sigs.filter(([k])=>p.has(k)).length;setText($('#signatureCount'),signed+' / '+sigs.length);
- setText($('#footerinfo'),(p.complete?'Fiche complète':'Brouillon · '+p.pct+' %')+' · '+signed+'/3 signatures'+(!storageOK?' · Non sauvegardé':''));
  for(const [k] of sigs){const st=$('#state-'+k),ok=p.has(k);if(st){setText(st,ok?'Signée':'Non signée');st.classList.toggle('signed',ok);const pad=st.closest('.sig').querySelector('.sig-pad');if(pad.hidden===ok)pad.hidden=!ok;const clear=st.closest('.sig').querySelector('[data-clear]');if(clear.hidden===ok)clear.hidden=!ok}setDisabledIfChanged(document.querySelector('[data-clear="'+k+'"]'),!ok);setText(document.querySelector('[data-sign="'+k+'"]'),ok?'Remplacer':'Signer');setAttributeIfChanged(document.querySelector('[data-sign="'+k+'"]'),'aria-label',(ok?'Remplacer la signature : ':'Signer : ')+sigs.find(([id])=>id===k)[1])}
  if(uiReady)refreshJourney(p);
 }
@@ -194,7 +193,6 @@ function reportSections(){return cfg.map(s=>({title:s.title,scale:s.ratings?scal
 function imageLoad(src){return new Promise(resolve=>{let im=new Image();im.onload=()=>resolve(im);im.onerror=()=>resolve(null);im.src=src})}
 async function makePDF(){const snapshot=structuredClone(d),sections=structuredClone(reportSections()),missingCount=cfg.flatMap(s=>keys(s)).filter(k=>!done(k)).length,profile=structuredClone(profiles[profileOf(snapshot)]);return buildVisitPDF({snapshot,sections,missingCount,profile},{imageLoad,document})}
 $('#pdf').onclick=()=>toast('Préparation indisponible : rechargez la démonstration.');
-$('#overview').onclick=()=>{document.querySelectorAll('.section').forEach(el=>el.open=false);window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})};
 let uiReady=false,screen='home',viewMode='overview',guidePos=0;
 function steps(){return cfg.flatMap((s,i)=>s.ratings?s.ratings.map(([k,t],j)=>({i,k,t,j,n:s.ratings.length})): [{i,t:s.title}])}
 function stepIncomplete(step){return step.k?!done(step.k):keys(cfg[step.i]).some(k=>!done(k))}

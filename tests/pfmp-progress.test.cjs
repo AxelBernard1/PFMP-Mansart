@@ -39,4 +39,12 @@ check(source.includes('invalidateSignatures();d[k]=v;persist()'),'synchronous in
 check(source.includes('if(uiReady)refreshJourney(p)'),'same snapshot passed to journey');
 check(source.includes('refreshWorkspace(p,list)'),'same snapshot passed to workspace');
 check(source.includes('const perRecord=new Map()'),'request-local record metrics');
+// V0.82 : vue d'ensemble épurée. La ligne « Brouillon · % · signatures » du pied de page répétait l'anneau,
+// et « Replier » doublait le repli rubrique par rubrique ; l'alerte de stockage reste sous le nom de l'élève.
+const scripts=[...html.matchAll(/<script src="\.\/([^"]+\.js)"><\/script>/g)].map(m=>fs.readFileSync(path.join(root,m[1]),'utf8')).join('\n');
+const sheets=[...html.matchAll(/<link rel="stylesheet" href="\.\/([^"]+\.css)">/g)].map(m=>fs.readFileSync(path.join(root,m[1]),'utf8')).join('\n');
+check(!/id="footerinfo"|class="footerinfo"/.test(html)&&!/footerinfo/.test(scripts)&&!/footerinfo/.test(sheets),'ligne de pied de page « Brouillon · % · signatures » retirée (HTML, JS, CSS)');
+check(!/id="overview"/.test(html)&&!/overview-tools/.test(html+sheets)&&!/\$\('#overview'\)|q\('overview'\)|#overview\b/.test(scripts+sheets),'bouton « Replier » retiré avec son code');
+check(/<span id="sectionProgress">/.test(html)&&source.includes("setText($('#signatureCount'),"),'compteur de rubriques et compte des signatures conservés');
+check(source.includes("storageOK?'✓ Démonstration · mémoire temporaire':'⚠ Non sauvegardé'")&&/id="storageWarning"/.test(html),'alerte « Non sauvegardé » toujours visible sous le nom et en bandeau');
 console.log(n+' progress assertions passed (logic and source contracts; no runtime timing or physical test).');

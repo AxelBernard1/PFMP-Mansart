@@ -17,7 +17,7 @@ const server=http.createServer(async(req,res)=>{
 });
 const axeSource=process.env.PFMP_AXE?require('node:fs').readFileSync(process.env.PFMP_AXE,'utf8'):null;
 const axeFindings=[],axeAudited=[];
-const EXPECTED_BASE_RULES=541; // V0.81 : déclarations toujours battues retirées (tools/prune-beaten.cjs) et règles identiques regroupées (csso), styles calculés identiques sur 111 états et 3 tailles. V0.76 : règles de l’ancienne carte « Reprendre » retirées (classes disparues). V0.71 : déclarations jamais appliquées retirées (tools/compare-styles.cjs MODE=cascade), styles calculés identiques sur 96 états et 3 tailles.
+const EXPECTED_BASE_RULES=535; // V0.82 : règles du pied de page « Brouillon · % » et du bouton « Replier » retirées avec ces éléments. V0.81 : déclarations toujours battues retirées (tools/prune-beaten.cjs) et règles identiques regroupées (csso), styles calculés identiques sur 111 états et 3 tailles. V0.76 : règles de l’ancienne carte « Reprendre » retirées (classes disparues). V0.71 : déclarations jamais appliquées retirées (tools/compare-styles.cjs MODE=cascade), styles calculés identiques sur 96 états et 3 tailles.
 const assertVisible=async locator=>{await locator.waitFor({state:'visible'});assert.ok(await locator.isVisible())};
 async function run(browser,origin,width,height){
  const context=await browser.newContext({...devices['iPhone 13'],locale:'fr-FR',timezoneId:'Europe/Paris',viewport:{width,height},screen:{width,height},acceptDownloads:true,reducedMotion:'reduce'});

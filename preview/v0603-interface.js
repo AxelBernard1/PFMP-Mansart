@@ -69,11 +69,7 @@ privacyController({doc:document,win:window,closeSensitive:()=>{if($('#fullBackup
 
 /* Respecter le mode de consultation choisi lors de la vérification. */
 (function(){
- const q=id=>document.getElementById(id),sections=q('sections'),collapse=q('overview'),originalMissing=q('reviewMissing').onclick;
- function syncCollapse(){const open=!!sections.querySelector('.section[open]');collapse.disabled=!open;collapse.setAttribute('aria-label','Replier toutes les rubriques')}
- sections.addEventListener('toggle',syncCollapse,true);
- const observer=new MutationObserver(syncCollapse);observer.observe(sections,{childList:true});
- syncCollapse();
+ const q=id=>document.getElementById(id),sections=q('sections'),originalMissing=q('reviewMissing').onclick;
  q('reviewMissing').onclick=()=>{if(viewMode==='guide'){originalMissing();return}const index=cfg.findIndex((section,i)=>i<7&&keys(section).some(k=>!done(k)));if(index<0)return;const missing=keys(cfg[index]).find(k=>!done(k));gotoSection(index);const section=sections.querySelector('[data-index="'+index+'"]');const target=[...section.querySelectorAll('[data-field],[data-choice]')].find(el=>(el.dataset.field===missing||el.dataset.choice===missing)&&el.getClientRects().length&&!el.disabled);if(target){const label=target.closest('label');(label||target).scrollIntoView({block:'center',behavior:'instant'});if(target.matches('input[type="radio"],input[type="checkbox"]'))target.focus({preventScroll:true})}};
 })();
 
