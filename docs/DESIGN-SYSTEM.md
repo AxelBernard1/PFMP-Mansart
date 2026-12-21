@@ -1,4 +1,4 @@
-# Système de design PFMP Mansart — état V0.89
+# Système de design PFMP Mansart — état V0.90
 
 Objectif : cohérence et lisibilité de l'interface, sans modification des traitements ni des règles pédagogiques. Les maquettes validées par le propriétaire font foi et s'implémentent strictement.
 

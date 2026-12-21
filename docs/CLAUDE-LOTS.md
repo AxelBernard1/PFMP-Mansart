@@ -427,3 +427,12 @@ done
 - Correction : essais M32 à M38 et ordre conseillé ; système de design réécrit d’après le code ; fiche direction avec l’état publié et candidat. Aucun changement de l’application hormis la version affichée 0.89.
 - Preuves : recette Node 533 contrôles ; parcours Chromium 9 formats ; axe 0 violation sur 27 états ; racine 12 contrôles. CI WebKit 50890115745 réussie.
 - Limites : aucun essai physique ; `CONFORMITE.md` inchangé (aucune vérification des textes officiels dans ce lot). Modèle : Sonnet 5.6.
+
+## 0.60.3-claude.48 — V0.90 : revue complète des écrans (branche claude/v090-revue, partie de claude/v089-documents 0de49ab)
+- Méthode : 37 états capturés à 390 × 844 et 1180 × 820 et examinés en planches (clair, sombre et lecture agrandie pour les principaux) ; relecture des changements de `preview/` depuis la V0.86.
+- Défauts établis : (1) parcours guidé : une rubrique passée sans réponse était annoncée « terminé » et le segment suivant s’allumait ; (2) Planning : texte des fiches collé au bord de la carte ; (3) à partir de 900 px, barre du bas alignée à gauche et plus courte que le contenu ; (4) « Options de la visite » et « Aller à une rubrique » gardaient l’ancien style, seules fenêtres du parcours dans ce cas.
+- Test d’abord : contrôles ajoutés aux parcours 1024 et 1440 px (barre, bilan, fenêtres, planning, enchaînement automatique) et 320, 390, 430 px (titres entiers, lignes homogènes, lecture normale et agrandie). La première exécution s’est arrêtée sur le contrôle d’enchaînement avant d’afficher la liste des écarts : les quatre défauts sont établis par les captures et le code ; l’échec préalable des tests n’est constaté que pour les titres coupés.
+- Correction : `v058-app.js` (« 0/8 » au lieu de « terminé », segment de la rubrique courante tant qu’elle est incomplète ; une rubrique complète s’affiche comme avant ; « Enchaînement automatique » avec « Activé / Désactivé » à droite) ; `index.html` (classes des deux fenêtres) ; fin de `v061-design.css` (lignes groupées comme les Réglages, « … » dans toutes les listes des fenêtres, barre alignée). Version affichée 0.90.
+- À valider par le propriétaire : aucune maquette n’existait pour « Options de la visite » et « Aller à une rubrique » ; elles reprennent le style des Réglages.
+- Preuves : recette Node 533 contrôles ; parcours Chromium 9 formats ; axe 0 violation sur 27 états ; racine 12 contrôles ; HTML 43 651 octets, ressources 379 490 octets (limite 409 600). CI WebKit : EN_ATTENTE
+- Limites : aucun essai physique (M01 à M39 non testés).

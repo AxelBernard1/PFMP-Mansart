@@ -338,6 +338,12 @@ async function run(browser,origin,width,height){
   await click('guideNext');await page.waitForFunction(()=>document.body.classList.contains('rubric-summary'));
   await click('guideNext');assert.equal(await page.evaluate(()=>guidePos),flow.last+1,'continue opens the next rubric');
   assert.ok(!(await page.evaluate(()=>document.body.classList.contains('rubric-summary'))),'summary closed after continue');
+  // V0.90 : titres entiers et lignes homogènes dans Options de la visite et Aller à une rubrique.
+  for(const large of [false,true]){const had=await page.evaluate(v=>{const h=document.body.classList.contains('reading-large');document.body.classList.toggle('reading-large',v);return h},large);
+   for(const [open,id] of [['openGuideOptions','guideOptions'],['openSectionJump','sectionJumpDialog']]){await click(open);
+    const v=await page.evaluate(id=>{const dl=document.getElementById(id),h=dl.querySelector('h2');return{cut:h.scrollWidth-h.clientWidth,sizes:[...new Set([...dl.querySelectorAll('button strong')].filter(e=>e.offsetParent).map(e=>getComputedStyle(e).fontSize))]}},id);
+    assert.ok(v.cut<=0&&v.sizes.length===1,id+' title and rows '+(large?'large ':'')+JSON.stringify(v));await page.keyboard.press('Escape');await page.waitForTimeout(60)}
+   await page.evaluate(v=>document.body.classList.toggle('reading-large',v),had)}
   await page.evaluate(pos=>setMode('guide',pos),flow.last);await page.locator('.guide-criterion .rating label').nth(1).click();await page.waitForTimeout(700);
   assert.equal(await page.evaluate(()=>guidePos),flow.last,'changing an existing answer does not move on');
   assert.equal(await page.evaluate(()=>document.querySelectorAll('#guideSegments span').length),8,'one segment per rubric');
@@ -616,6 +622,21 @@ async function wide(browser,origin,width,height){
   await page.evaluate(()=>{setMode('overview');showReview()});await page.click('#reviewPDF');await page.waitForSelector('#finishPreview:not([hidden])',{state:'attached'});
   const text=await page.evaluate(()=>document.getElementById('finishPreviewContent').textContent);
   check(!/\d{4}-\d{2}-\d{2}/.test(text)&&/17 déc\. 2026/.test(text),'relecture : date de visite en français',(text.match(/Date de la visite.{0,14}/)||[''])[0]);
+  // V0.90 : revue complète.
+  for(let i=0;i<3;i++){await page.keyboard.press('Escape');await page.waitForTimeout(60)}
+  const bar=await page.evaluate(()=>{const b=e=>{const r=document.querySelector(e).getBoundingClientRect();return[Math.round(r.left),Math.round(r.right)]};return{bar:b('#visitActions'),content:b('#visitView')}});
+  check(Math.abs(bar.bar[0]-bar.content[0])<=2&&Math.abs(bar.bar[1]-bar.content[1])<=2,'barre du bas alignée sur le contenu',bar);
+  const skipped=await page.evaluate(()=>{setMode('guide');showRubricSummary(1);const cur=[...document.getElementById('guideSegments').children].findIndex(e=>e.classList.contains('is-current'));return{text:document.getElementById('guideIndex').textContent,cur}});
+  check(!/terminé/.test(skipped.text)&&/0\/8/.test(skipped.text)&&skipped.cur===1,'rubrique passée sans réponse : pas annoncée « terminé »',skipped);
+  const finished=await page.evaluate(()=>{for(const [k] of cfg[1].ratings)d[k]='Satisfaisant';showRubricSummary(1);return document.getElementById('guideIndex').textContent});check(/· terminé$/.test(finished),'rubrique remplie : « terminé »',finished);
+  await page.evaluate(()=>{setMode('guide',steps().findIndex(x=>x.k))});
+  for(const [open,id] of [['openGuideOptions','guideOptions'],['openSectionJump','sectionJumpDialog']]){await page.click('#'+open);
+   const head=await page.evaluate(id=>{const d=document.getElementById(id),r=d.getBoundingClientRect(),h=d.querySelector('h2').getBoundingClientRect(),b=d.querySelector('.dialoghead button').getBoundingClientRect(),row=[...d.querySelectorAll('button')].filter(x=>x.offsetParent&&!x.closest('.dialoghead'));return{centre:Math.abs(h.left+h.width/2-r.left-r.width/2),left:b.right<h.left+h.width/2,rows:row.length,small:row.filter(x=>x.getBoundingClientRect().height<44).length}},id);
+   check(head.centre<=16&&head.left&&head.rows>4&&head.small===0,id+' : titre centré, « Fermer » à gauche, lignes de 44 px',head);await page.keyboard.press('Escape');await page.waitForTimeout(60)}
+  await page.click('#openGuideOptions');const before=await page.locator('#autoNext').textContent();await page.click('#autoNext');check(await page.locator('#autoNext').getAttribute('aria-pressed')==='false'&&await page.locator('#autoNext').textContent()!==before,'enchaînement automatique : état mis à jour',before);if(!await page.locator('#guideOptions').isVisible())await page.click('#openGuideOptions');await page.click('#autoNext');await page.keyboard.press('Escape');await page.waitForTimeout(60);
+  await page.evaluate(()=>displayScreen('home'));await page.click('#openHomeMore');await page.click('#openPlanning');
+  const plan=await page.evaluate(()=>{const row=document.querySelector('#planList .roster-row'),r=row.getBoundingClientRect(),t=row.querySelector('strong').getBoundingClientRect();return{pad:Math.round(t.left-r.left),h:Math.round(r.height)}});
+  check(plan.pad>=12&&plan.h>=44,'planning : texte des lignes décalé du bord de la carte',plan);
   assert.deepEqual(errors,[],'no uncaught browser errors');assert.deepEqual(failures,[],'grands écrans');
   console.log('PASS '+engineName+' '+width+'×'+height+': accueil deux colonnes, bilan de rubrique, date de la relecture');
  }finally{await context.close()}

@@ -39,3 +39,27 @@ html body dialog#signSheet #signSheetPDF,html body dialog:is(#reviewDialog,#sign
 }
 /* V0.88 : iPad en portrait, la feuille de signature garde une marge comme les autres feuilles. */
 @media (min-width:601px) and (min-height:501px){#signatureDialog{width:min(calc(100% - 32px),920px)}#signatureDialog>.note:last-child{text-align:center}}
+
+/* V0.90 : revue complète. Options de la visite, choix de rubrique et planning en lignes groupées comme les Réglages ; barre du bas alignée sur le contenu. */
+dialog#guideOptions .sheet-group,#sectionJumpList{margin:14px 0 0;border-radius:12px;overflow:hidden;background:var(--paper)}
+dialog#sectionJumpDialog>.note{margin:4px 16px 0;font-size:13px;line-height:18px;color:var(--muted)}
+html body :is(#guideOptions .welcome-row,#sectionJumpList .section-jump-row,#planList .roster-row):not([hidden]){display:flex;align-items:center;gap:12px;width:100%;min-height:50px;margin:0;padding:6px 16px;border:0;border-radius:0;background:var(--paper);box-shadow:inset 0 .5px var(--separator);color:var(--ink);text-align:left;font-size:17px}
+html body :is(#guideOptions .welcome-row,#sectionJumpList .section-jump-row):first-child{box-shadow:none}
+html body :is(#guideOptions .welcome-row,#sectionJumpList .section-jump-row,#planList .roster-row):not([hidden]):active{background:var(--cell-pressed)}
+html body:not(.reading-large) :is(#guideOptions .welcome-row,#sectionJumpList .section-jump-row,#planList .roster-row) strong{font-size:17px;line-height:22px;font-weight:400}
+html body:not(.reading-large) :is(#guideOptions .welcome-row,#sectionJumpList .section-jump-row,#planList .roster-row) small{font-size:13px;line-height:18px}
+html body #sectionJumpList .section-jump-row[aria-current=step]{background:var(--soft)}
+html body #sectionJumpList .section-jump-row[aria-current=step] strong{font-weight:600}
+#guideOptions .row-value{flex:none;color:var(--muted)}
+#planList .roster-section+.roster-row{border-radius:12px 12px 0 0;box-shadow:none!important}
+#planList .roster-row:is(:last-child,:has(+.roster-section)){border-radius:0 0 12px 12px}
+#planList .roster-section+.roster-row:is(:last-child,:has(+.roster-section)){border-radius:12px}
+:is(#guideOptions .welcome-row,#planList .roster-row)>span[aria-hidden]{font-size:0}
+:is(#guideOptions .welcome-row,#planList .roster-row)>span[aria-hidden]::after{content:"";display:block;width:8px;height:8px;margin:0 3px 0 -2px;border-top:2px solid var(--chevron);border-right:2px solid var(--chevron);transform:rotate(45deg)}
+body dialog:is(#guideOptions,#sectionJumpDialog):not(#signatureDialog):not(#privacyDialog):not(#rosterClassChooser):not(#records) .dialoghead{grid-template-columns:66px minmax(0,1fr) 66px}
+#guideOptions .row-value{font-weight:400}
+html body.reading-large :is(#guideOptions .welcome-row,#sectionJumpList .section-jump-row,#planList .roster-row) strong{font-size:19px;line-height:25px;font-weight:400}
+html body.reading-large :is(#guideOptions .welcome-row,#sectionJumpList .section-jump-row,#planList .roster-row) small{font-size:15px;line-height:20px}
+dialog select{text-overflow:ellipsis}
+@media (max-width:360px){body dialog:is(#guideOptions,#sectionJumpDialog):not(#signatureDialog):not(#privacyDialog):not(#rosterClassChooser):not(#records) .dialoghead h2{font-size:16px}}
+@media (min-width:900px){html body:not(.home-mode) footer{padding-left:32px;padding-right:32px}html body:not(.home-mode) footer :is(#visitActions,.guide-actions){max-width:1200px;margin-left:auto;margin-right:auto}}
