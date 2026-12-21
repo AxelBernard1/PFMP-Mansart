@@ -95,3 +95,16 @@ html body.guide-mode.rating-step:not(.reading-large) #sections .guide-current .n
 html body.guide-mode.rating-step #sections .guide-criterion{padding-top:0}
 html body.guide-mode.rating-step #sections .guide-criterion .rating :is(label,label:has(input:checked)){min-height:44px;padding-top:8px;padding-bottom:8px}
 }
+
+/* V0.92 : accessibilité. Relecture : l’en-tête masqué n’est plus atteint au clavier ni lu ; bilan de rubrique : la position de la question précédente n’est plus lue. */
+#finishDialog.finish-reading #finishPreview>summary{visibility:hidden}
+html body.guide-mode.rubric-summary .guidehead .guide-feedback{display:none}
+/* Fenêtre très basse (ordinateur zoomé à 400 %) : barres et actions défilent avec le contenu au lieu de le recouvrir. */
+@media (max-height:320px){
+html body header,html body:not(.home-mode) footer,html body dialog .dialoghead{position:static}
+html body.guide-mode main,html body.guide-mode.rating-step main,html body:not(.home-mode) main{padding-bottom:16px}
+html body dialog:is(#reviewDialog,#signSheet)[open]{display:block;overflow:auto}
+html body dialog:is(#reviewDialog,#signSheet) .sheet-scroll{overflow:visible}
+}
+/* Espacement du texte imposé par l’utilisateur : la pastille de date cède quelques pixels au lieu de sortir de la feuille. */
+@media (max-width:360px){html body #quickForm .quick-group>.field:not([hidden]) input[type=date]{flex:0 1 auto}}

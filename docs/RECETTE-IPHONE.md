@@ -1,6 +1,6 @@
 # Recette iPhone avant présentation à la direction
 
-Version candidate 0.91 (versions de travail 0.60.3-claude.N consignées dans docs/CLAUDE-LOTS.md) — données fictives uniquement. Ce document est une procédure d'essai, pas une attestation de conformité ou un relevé de tests réalisés.
+Version candidate 0.92 (versions de travail 0.60.3-claude.N consignées dans docs/CLAUDE-LOTS.md) — données fictives uniquement. Ce document est une procédure d'essai, pas une attestation de conformité ou un relevé de tests réalisés.
 
 ## Conditions
 - Ouvrir la version candidate approuvée directement dans Safari sur iPhone, jamais un dossier réel.
@@ -51,9 +51,18 @@ Version candidate 0.91 (versions de travail 0.60.3-claude.N consignées dans doc
 | M38 | iPhone en paysage : signer les trois personnes, annuler un tracé, continuer, abandonner ; iPad en portrait (0.88) | Cadre, boutons et état visibles sans défiler, même avec l’encoche et la barre de Safari ; feuille détachée des bords sur iPad | Non testé |
 | M39 | Parcours guidé : passer toutes les questions d’une rubrique, ouvrir « ••• », puis le titre pour changer de rubrique ; Réglages > Planning (0.90) | « 0/8 » au lieu de « terminé » ; fenêtres au style des Réglages, titres entiers ; texte du planning décalé du bord | Non testé |
 | M40 | iPhone en paysage : ouvrir une fiche, puis le parcours guidé et répondre à un critère ; répéter en lecture agrandie (0.91) | Au moins deux rubriques visibles à l’ouverture ; question et au moins trois réponses visibles sans défiler (deux en lecture agrandie), même avec la barre de Safari ; rien sous l’encoche ; la réponse choisie ne décale pas les autres | Non testé |
+| M41 | VoiceOver, vue d’ensemble : rotor sur « Titres », balayer les rubriques, puis Récentes et Mes fiches (0.92) | Rubriques atteintes par titres ; « Fiche remplie à … % » ; « 4 sur 9, à compléter » ; classe, date et action lues pour chaque fiche | Non testé |
+| M42 | VoiceOver : Mes classes, ajouter un élève fictif ; appréciation : vider le texte puis « Utiliser cette proposition » (0.92) | Le message apparaît au-dessus de la fenêtre et il est annoncé | Non testé |
+| M43 | Safari, menu de la page : texte à 150 %, puis 200 % ; accueil, vue d’ensemble, parcours guidé, Nouvelle fiche (0.92) | Aucun contenu perdu ni bouton hors d’atteinte ; noter les écarts | Non testé |
 
 ## Essai court conseillé (20 minutes)
 Dans cet ordre : M28, M29, M30, M18, M20, M06, M24, M22, M21, M27. Noter pour chacun « conforme » ou l’écart observé, avec modèle d’iPhone et version d’iOS.
+
+## Essai VoiceOver conseillé (15 minutes)
+1. Réglages de l’iPhone > Accessibilité > Raccourci > VoiceOver, pour l’activer et l’arrêter par trois appuis sur le bouton latéral.
+2. Balayer vers la droite pour avancer, toucher deux fois pour activer, tourner deux doigts pour ouvrir le rotor et choisir « Titres », puis balayer vers le bas.
+3. Suivre M41, M42, puis M25 et M12. Noter ce qui est réellement prononcé, surtout si un bouton est lu sans nom ou deux fois.
+4. La signature se trace au doigt : avec VoiceOver, arrêter la lecture par le raccourci avant de signer, puis la réactiver. Noter si cela gêne la visite.
 
 ## Gestion des anomalies
 Consigner l'ID, le résultat observé, les étapes de reproduction, le modèle et la version iOS, sans donnée réelle. Une perte de saisie, une erreur de signature, un défaut de confidentialité ou un parcours bloqué empêche la validation. Le contrôle automatique WebKit ne remplace ni Safari sur iPhone physique, ni un audit RGAA, ni l'accord du responsable du traitement.
@@ -68,3 +77,4 @@ V0.75 (candidate) : preuves automatiques des versions 0.71 à 0.75 dans docs/CLA
 V0.80 (candidate) : essais M28 à M31 ajoutés pour les évolutions 0.76 à 0.79 ; le contrôle automatique des dates françaises couvre les 27 états audités (navigateur de test réglé en anglais). Aucun essai physique consigné à ce jour.
 V0.90 (candidate) : essais M32 à M39 ajoutés pour les évolutions 0.82 à 0.90. Ordre conseillé sur iPhone : M38, M33, M34, M35, M06. Aucun essai physique consigné à ce jour.
 V0.91 (candidate) : essai M40 ajouté. Ordre conseillé sur iPhone : M38, M40, M33, M34, M35, M06. Aucun essai physique consigné à ce jour.
+V0.92 (candidate) : essais M41 à M43 et guide VoiceOver ajoutés. Aucun essai physique consigné à ce jour.
