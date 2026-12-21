@@ -1,4 +1,4 @@
-# Système de design PFMP Mansart — état V0.92
+# Système de design PFMP Mansart — état V0.93
 
 Objectif : cohérence et lisibilité de l'interface, sans modification des traitements ni des règles pédagogiques. Les maquettes validées par le propriétaire font foi et s'implémentent strictement.
 
@@ -39,6 +39,6 @@ Préférences respectées : réduction des animations, contraste renforcé, cont
 Deux feuilles actives, dans l'ordre : `preview/v060-base.css` (base historique) puis `preview/v061-design.css` (design actuel et corrections, ajoutées en fin de fichier avec leur numéro de version). Les autres feuilles versionnées sont conservées pour l'historique. Contrôleur de signature et masque de confidentialité : ne pas modifier leur comportement sans tests spécifiques.
 
 ## Validation
-Recette Node, parcours navigateur (320 à 1440 px, paysage et iPad compris, avec axe sur les tailles de téléphone), audit `tests/pfmp-browser-a11y.test.cjs` (paysage, iPad, ordinateur, zoom 200 et 400 %, texte agrandi et espacé, clavier, noms lus) puis CI WebKit. `tools/compare-styles.cjs` compare les styles calculés (allègements) et capture tous les écrans (`SHOTS=`). Les essais sur appareil physique restent nécessaires (RECETTE-IPHONE.md).
+Recette Node, parcours navigateur (320 à 1440 px, paysage et iPad compris, avec axe sur les tailles de téléphone), audit `tests/pfmp-browser-a11y.test.cjs` (paysage, iPad, ordinateur, zoom 200 et 400 %, texte agrandi et espacé, clavier, noms lus) puis CI WebKit. Allègement : `tools/merge-rules.cjs` puis `tools/factor-selectors.cjs` (équivalence contrôlée règle par règle). `tools/compare-styles.cjs` compare les styles calculés (allègements) et capture tous les écrans (`SHOTS=`). Les essais sur appareil physique restent nécessaires (RECETTE-IPHONE.md).
 
 Sources de référence : WCAG 2.2, critères 1.4.3 et 1.4.11 (https://www.w3.org/TR/WCAG22/), référentiel RGAA (https://accessibilite.numerique.gouv.fr/), cadre du projet dans CONFORMITE.md.

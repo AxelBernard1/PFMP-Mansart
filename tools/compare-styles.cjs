@@ -21,7 +21,7 @@ async function cascade(ctx,pg){if(!cdp||cdp.page!==pg){cdp=await ctx.newCDPSessi
   shown=n.nodeName!=='HEAD'&&n.nodeName!=='SCRIPT'&&n.nodeName!=='svg'}
   if(shown)for(const ch of n.children||[])await visit(ch)};await visit(root)}
 async function run(origin,width,height){
- const b=await chromium.launch();const ctx=await b.newContext({...devices['iPhone 13'],viewport:{width,height},locale:'fr-FR',reducedMotion:'reduce'});const pg=await ctx.newPage();pg.on('dialog',d=>d.accept());
+ const b=await chromium.launch(process.env.PFMP_BROWSER_EXECUTABLE?{executablePath:process.env.PFMP_BROWSER_EXECUTABLE}:{});const ctx=await b.newContext({...devices['iPhone 13'],viewport:{width,height},locale:'fr-FR',reducedMotion:'reduce'});const pg=await ctx.newPage();pg.on('dialog',d=>d.accept());
  const states={};const take=async n=>{await pg.waitForTimeout(80);if(process.env.SHOTS)await pg.screenshot({path:process.env.SHOTS+'/'+width+'-'+n+'.png'});if(process.env.MODE==='cascade'){await cascade(ctx,pg);states[n]=[];return}states[n]=await pg.evaluate(process.env.MODE==='coverage'?coverage:process.env.MODE==='wrap'?wraps:snapshot)};
  const theme=async(t,r='normal')=>{await pg.click('#theme');await pg.click(`[data-appearance="${t}"]`);await pg.click(`[data-reading="${r}"]`);await pg.click('#closeAppearance')};
  await pg.goto(origin+'/');await pg.waitForSelector('#homeNew');
@@ -33,7 +33,7 @@ async function run(origin,width,height){
  await pg.click('#homeRecords');await take('mes-fiches');await pg.keyboard.press('Escape');
  await pg.click('#homeNew');await take('nouvelle-fiche');
  await pg.click('#quickClassConfig');await take('choix-classes');await pg.getByLabel('1C-MAC',{exact:true}).check();await pg.click('#rosterApplyClasses');
- await pg.locator('#quickSearchPanel summary').click();await pg.fill('#quickSearch','02 eleve');await take('recherche');await pg.locator('#quickSearchResults button').first().click();
+ await pg.locator('#quickSearchPanel summary').click();await pg.waitForTimeout(200);/* hauteur figée à l'ouverture : attendre avant de saisir, sinon mesure instable */await pg.fill('#quickSearch','02 eleve');await take('recherche');await pg.locator('#quickSearchResults button').first().click();
  await pg.fill('#quickDate','2026-12-17');await take('nouvelle-fiche-prete');await pg.click('#quickSubmit');await pg.waitForSelector('#visitView:not([hidden])');
  await take('visite');await pg.click('#sections > .section:first-child > summary');await take('rubrique-ouverte');
  await theme('dark','large');await take('visite-sombre-agrandi');await theme('light','normal');
@@ -76,12 +76,14 @@ function wraps(){const out=[];const w=document.createTreeWalker(document.body,No
   const sa=await serve(dirA);const hit=new Set();for(const [w,h] of [[320,568],[390,844],[1024,768]]){const A=await run('http://127.0.0.1:'+sa.address().port,w,h);for(const k of Object.keys(A))for(const x of A[k])hit.add(x)}
   fs.writeFileSync(dirB||'/tmp/css-coverage.json',JSON.stringify([...hit]));sa.close();console.log('règles atteintes',hit.size);return}
  const sa=await serve(dirA),sb=await serve(dirB);let diffs=0,total=0;
- for(const [w,h] of [[320,568],[390,844],[1024,768]]){
+ // V0.93 : iPhone en paysage, iPad en portrait, ordinateur et fenêtre très basse s'ajoutent (SIZES=… pour choisir).
+ const sizes=process.env.SIZES?process.env.SIZES.split(',').map(x=>x.split('x').map(Number)):[[320,568],[390,844],[1024,768],[667,331],[820,1180],[1440,900],[320,256]];
+ for(const [w,h] of sizes){
   const A=await run('http://127.0.0.1:'+sa.address().port,w,h),B=await run('http://127.0.0.1:'+sb.address().port,w,h);
   for(const k of Object.keys(A)){total++;const a=A[k],bb=B[k];if(a.length!==bb.length){console.log('DIFF',w,k,'element count',a.length,bb.length);diffs++;continue}
    const bad=a.map((x,i)=>x===bb[i]?null:i).filter(i=>i!==null);
    if(bad.length){diffs++;const i=bad[0];const pa=a[i].split(';'),pb=bb[i].split(';');console.log('DIFF',w,k,bad.length,'elements, first',a[i].split('|')[0],pa.filter((p,j)=>p!==pb[j]).slice(0,4).join(' / '),'=>',pb.filter((p,j)=>p!==pa[j]).slice(0,4).join(' / '))}}
  }
- console.log(diffs?diffs+' état(s) différent(s) sur '+total:'Styles calculés identiques sur '+total+' états (3 tailles).');
+ console.log(diffs?diffs+' état(s) différent(s) sur '+total:'Styles calculés identiques sur '+total+' états ('+sizes.length+' tailles).');
  sa.close();sb.close();process.exitCode=diffs?1:0;
 })().catch(e=>{console.error(e);process.exit(2)});

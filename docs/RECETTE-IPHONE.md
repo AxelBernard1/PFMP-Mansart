@@ -1,6 +1,6 @@
 # Recette iPhone avant présentation à la direction
 
-Version candidate 0.92 (versions de travail 0.60.3-claude.N consignées dans docs/CLAUDE-LOTS.md) — données fictives uniquement. Ce document est une procédure d'essai, pas une attestation de conformité ou un relevé de tests réalisés.
+Version candidate 0.93 (versions de travail 0.60.3-claude.N consignées dans docs/CLAUDE-LOTS.md) — données fictives uniquement. Ce document est une procédure d'essai, pas une attestation de conformité ou un relevé de tests réalisés.
 
 ## Conditions
 - Ouvrir la version candidate approuvée directement dans Safari sur iPhone, jamais un dossier réel.
@@ -78,3 +78,4 @@ V0.80 (candidate) : essais M28 à M31 ajoutés pour les évolutions 0.76 à 0.79
 V0.90 (candidate) : essais M32 à M39 ajoutés pour les évolutions 0.82 à 0.90. Ordre conseillé sur iPhone : M38, M33, M34, M35, M06. Aucun essai physique consigné à ce jour.
 V0.91 (candidate) : essai M40 ajouté. Ordre conseillé sur iPhone : M38, M40, M33, M34, M35, M06. Aucun essai physique consigné à ce jour.
 V0.92 (candidate) : essais M41 à M43 et guide VoiceOver ajoutés. Aucun essai physique consigné à ce jour.
+V0.93 (candidate) : allègement sans changement visible, aucun essai ajouté. Aucun essai physique consigné à ce jour.
