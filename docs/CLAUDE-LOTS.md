@@ -410,5 +410,5 @@ done
 - Test d’abord : parcours grands écrans ajouté à `tests/pfmp-browser.test.cjs` (1024 × 768 et 1440 × 900). Échec constaté avant correction (les 3 défauts).
 - Correction : règles V0.86 limitées à `max-width:899.98px` (le libellé de 20 px reste partout) ; `#guideSummary` placé dans la colonne principale (`v061-design.css`) ; dates de la relecture passées par `frDateText` (`v0603-interface.js`). Version affichée 0.87.
 - Outil : `tools/compare-styles.cjs` attend le retour aux Réglages entre deux « Échap » (il s’arrêtait avant la fin sur ces formats).
-- Preuves : recette Node réussie ; parcours Chromium 320, 390, 430, 1024 et 1440 ; axe 0 violation sur 27 états (tailles téléphone) ; racine 12 contrôles ; captures (données fictives, non versionnées). CI WebKit : voir ci-dessous.
+- Preuves : recette Node réussie ; parcours Chromium 320, 390, 430, 1024 et 1440 ; axe 0 violation sur 27 états (tailles téléphone) ; racine 12 contrôles ; captures (données fictives, non versionnées). CI WebKit 50886984295 réussie. Ressources initiales 373 819 octets.
 - Limites : pas d’essai sur iPad ni iPhone physique ; l’iPhone en paysage reste à revoir (lot suivant).
