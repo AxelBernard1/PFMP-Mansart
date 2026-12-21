@@ -56,10 +56,11 @@ html body #sectionJumpList .section-jump-row[aria-current=step] strong{font-weig
 #planList .roster-section+.roster-row:is(:last-child,:has(+.roster-section)){border-radius:12px}
 :is(#guideOptions .welcome-row,#planList .roster-row)>span[aria-hidden]{font-size:0}
 :is(#guideOptions .welcome-row,#planList .roster-row)>span[aria-hidden]::after{content:"";display:block;width:8px;height:8px;margin:0 3px 0 -2px;border-top:2px solid var(--chevron);border-right:2px solid var(--chevron);transform:rotate(45deg)}
-body dialog:is(#guideOptions,#sectionJumpDialog):not(#signatureDialog):not(#privacyDialog):not(#rosterClassChooser):not(#records) .dialoghead{grid-template-columns:66px minmax(0,1fr) 66px}
+body dialog:is(#guideOptions,#sectionJumpDialog):not(#signatureDialog):not(#privacyDialog):not(#rosterClassChooser):not(#records) .dialoghead{grid-template-columns:minmax(66px,auto) minmax(0,1fr) 66px;column-gap:4px}
+body dialog:is(#guideOptions,#sectionJumpDialog):not(#signatureDialog):not(#privacyDialog):not(#rosterClassChooser):not(#records) .dialoghead h2{white-space:normal;overflow:visible}
 #guideOptions .row-value{font-weight:400}
 html body.reading-large :is(#guideOptions .welcome-row,#sectionJumpList .section-jump-row,#planList .roster-row) strong{font-size:19px;line-height:25px;font-weight:400}
 html body.reading-large :is(#guideOptions .welcome-row,#sectionJumpList .section-jump-row,#planList .roster-row) small{font-size:15px;line-height:20px}
 dialog select{text-overflow:ellipsis}
-@media (max-width:360px){body dialog:is(#guideOptions,#sectionJumpDialog):not(#signatureDialog):not(#privacyDialog):not(#rosterClassChooser):not(#records) .dialoghead h2{font-size:16px}}
+@media (max-width:360px){body dialog:is(#guideOptions,#sectionJumpDialog):not(#signatureDialog):not(#privacyDialog):not(#rosterClassChooser):not(#records) .dialoghead{grid-template-columns:minmax(66px,auto) minmax(0,1fr) 28px}body dialog:is(#guideOptions,#sectionJumpDialog):not(#signatureDialog):not(#privacyDialog):not(#rosterClassChooser):not(#records) .dialoghead h2{font-size:16px;line-height:20px}}
 @media (min-width:900px){html body:not(.home-mode) footer{padding-left:32px;padding-right:32px}html body:not(.home-mode) footer :is(#visitActions,.guide-actions){max-width:1200px;margin-left:auto;margin-right:auto}}
