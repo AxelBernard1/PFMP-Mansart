@@ -425,5 +425,5 @@ done
 - Diagnostic : `RECETTE-IPHONE.md` s’arrêtait à la version 0.80, `DESIGN-SYSTEM.md` décrivait la V0.39 et une feuille `v039-design.css` qui n’est plus chargée, `RECETTE-DIRECTION.md` citait les preuves de la V0.60.
 - Test d’abord : 3 contrôles dans `pfmp-coherence.test.cjs` (version candidate et preuves alignées sur la version affichée ; feuilles actives citées). Échec constaté avant correction.
 - Correction : essais M32 à M38 et ordre conseillé ; système de design réécrit d’après le code ; fiche direction avec l’état publié et candidat. Aucun changement de l’application hormis la version affichée 0.89.
-- Preuves : recette Node 533 contrôles ; parcours Chromium 9 formats ; axe 0 violation sur 27 états ; racine 12 contrôles. CI WebKit : EN_ATTENTE
+- Preuves : recette Node 533 contrôles ; parcours Chromium 9 formats ; axe 0 violation sur 27 états ; racine 12 contrôles. CI WebKit 50890115745 réussie.
 - Limites : aucun essai physique ; `CONFORMITE.md` inchangé (aucune vérification des textes officiels dans ce lot). Modèle : Sonnet 5.6.
