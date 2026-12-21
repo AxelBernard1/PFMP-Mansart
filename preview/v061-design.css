@@ -108,3 +108,4 @@ html body dialog:is(#reviewDialog,#signSheet) .sheet-scroll{overflow:visible}
 }
 /* Espacement du texte imposé par l’utilisateur : la pastille de date cède quelques pixels au lieu de sortir de la feuille. */
 @media (max-width:360px){html body #quickForm .quick-group>.field:not([hidden]) input[type=date]{flex:0 1 auto}}
+@media (max-width:360px){#signatureDialog .dialoghead h2{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}}

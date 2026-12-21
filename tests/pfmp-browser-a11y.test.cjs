@@ -34,8 +34,11 @@ function inspect(touch){
  return out}
 // Parcours à la touche Tab : l'élément atteint doit être visible, pas caché sous une barre (WCAG 2.4.11).
 async function tabbing(pg,add,screen,count){
- for(let i=0;i<count;i++){await pg.keyboard.press('Tab');const bad=await pg.evaluate(()=>{const e=document.activeElement;if(!e||e===document.body)return null;const t=e.matches('input[type=radio],input[type=checkbox]')&&e.closest('label')||e,r=t.getBoundingClientRect(),name=(e.id?'#'+e.id:e.tagName.toLowerCase())+' « '+(t.textContent||'').replace(/\s+/g,' ').trim().slice(0,30)+' »';if(getComputedStyle(e).clipPath==='inset(50%)'&&t===e)return name+' : invisible';
-  for(const [fx,fy] of [[.5,.5],[.1,.2],[.9,.2],[.1,.8],[.9,.8]]){const x=r.left+r.width*fx,y=r.top+r.height*fy,h=document.elementFromPoint(x,y);if(h&&(h===t||t.contains(h)||h.contains(t)&&h!==document.body&&h!==document.documentElement&&!h.matches('main,section,dialog')))return null}return name+' : caché'});if(bad)add(screen+' (clavier)','focus caché',bad)}}
+ // WebKit ne tient pas toujours compte de scroll-padding au passage du focus : la marge est neutralisée pour vérifier la même chose avec tous les moteurs.
+ await pg.evaluate(()=>{document.documentElement.style.scrollPadding='0px'});
+ for(let i=0;i<count;i++){await pg.keyboard.press('Tab');await pg.waitForTimeout(60);const bad=await pg.evaluate(()=>{const e=document.activeElement;if(!e||e===document.body)return null;const t=e.matches('input[type=radio],input[type=checkbox]')&&e.closest('label')||e,r=t.getBoundingClientRect(),name=(e.id?'#'+e.id:e.tagName.toLowerCase())+' « '+(t.textContent||'').replace(/\s+/g,' ').trim().slice(0,30)+' »';if(getComputedStyle(e).clipPath==='inset(50%)'&&t===e)return name+' : invisible';
+  for(const [fx,fy] of [[.5,.5],[.1,.2],[.9,.2],[.1,.8],[.9,.8]]){const x=r.left+r.width*fx,y=r.top+r.height*fy,h=document.elementFromPoint(x,y);if(h&&(h===t||t.contains(h)||h.contains(t)&&h!==document.body&&h!==document.documentElement&&!h.matches('main,section,dialog')))return null}return name+' : caché'});if(bad)add(screen+' (clavier)','focus caché',bad)}
+ await pg.evaluate(()=>{document.documentElement.style.scrollPadding=''})}
 // Ce qu'un lecteur d'écran doit trouver (préparation de l'essai VoiceOver, à faire sur iPhone physique).
 async function spoken(pg,add,screen){
  const tree=await pg.locator('body').ariaSnapshot(),need=(ok,what)=>{if(!ok)add(screen,'lecture vocale',what)};
