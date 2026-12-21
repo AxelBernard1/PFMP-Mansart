@@ -1,4 +1,4 @@
-# Système de design PFMP Mansart — état V0.90
+# Système de design PFMP Mansart — état V0.91
 
 Objectif : cohérence et lisibilité de l'interface, sans modification des traitements ni des règles pédagogiques. Les maquettes validées par le propriétaire font foi et s'implémentent strictement.
 
@@ -21,7 +21,7 @@ Objectif : cohérence et lisibilité de l'interface, sans modification des trait
 | jusqu'à 360 px de large | libellés raccourcis à l'écran (classe `narrow-hide`, lus par VoiceOver), « … » pour les valeurs trop longues |
 | jusqu'à 899 px | accueil en une colonne occupant la hauteur de l'écran |
 | à partir de 900 px | accueil sur deux colonnes ; fiche avec sommaire à gauche |
-| paysage tactile, 500 px de haut au plus | signature : cadre à gauche, commandes à droite ; actions de fin de visite sur une ligne |
+| paysage tactile, 500 px de haut au plus | signature : cadre à gauche, commandes à droite ; actions de fin de visite sur une ligne ; visite : barres resserrées, résumé et sélecteur côte à côte, une seule colonne même au-delà de 900 px, réponses de 44 px |
 | iPad en portrait | feuille de signature avec marge de 16 px |
 
 Préférences respectées : réduction des animations, contraste renforcé, contraste forcé, taille de lecture de l'application et zoom du navigateur.

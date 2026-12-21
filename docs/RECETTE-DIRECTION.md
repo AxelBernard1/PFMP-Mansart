@@ -11,10 +11,10 @@ Démonstration du suivi pédagogique des périodes de formation en milieu profes
 - Masquage visuel de l'écran, sauvegarde de démonstration chiffrée et absence de conservation volontaire des fiches au rechargement.
 
 ## Preuves techniques disponibles
-État au 21/12/2026. La version publiée est la V0.86 (`main`, commit `acff44f`, [CI 50670181959](https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/50670181959)). La V0.90, candidate, n'est pas publiée ; sa CI est consignée dans CLAUDE-LOTS.md.
+État au 21/12/2026. La version publiée est la V0.90 (`main`, commit `bcf7c8d`, [CI 50895767309](https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/50895767309)). La V0.91, candidate, n'est pas publiée ; sa CI est consignée dans CLAUDE-LOTS.md.
 
 - 533 contrôles automatisés hors navigateur, rejoués sur le poste de travail.
-- Parcours navigateur à neuf formats : trois tailles d'iPhone en portrait, iPad, ordinateur et iPhone en paysage.
+- Parcours navigateur à dix formats : trois tailles d'iPhone en portrait, iPad, ordinateur et iPhone en paysage.
 - Audit automatique axe sans violation sur 27 états, aux tailles de téléphone en portrait seulement. Ce n'est pas un audit RGAA.
 - Parcours vérifiés : recherche, navigation, signature fictive et invalidation, PDF, sauvegarde chiffrée, masque, disparition des fiches au rechargement.
 
