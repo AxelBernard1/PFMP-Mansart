@@ -2,6 +2,8 @@
 /* V0.83 : anneau de focus réservé au clavier (classe kbd-nav posée par Tab, v0603-interface.js) */html{-webkit-tap-highlight-color:transparent}#sections>.section>summary:active{background:var(--cell-pressed);transition:none}@media (forced-colors:none){html:not(.kbd-nav):not(#_):not(#_) :focus-visible,html:not(.kbd-nav):not(#_):not(#_) :has(:focus-visible){outline:none!important}}/* V0.85 : libellés sur une ligne à 320 px. Sous 361 px, « du stage » et « de visite » sont masqués à l’écran sous les en-têtes Stage et Visite, mais restent lus par VoiceOver ; les textes trop longs se terminent par « … ». */@media (max-width:360px){.narrow-hide{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important}#quickForm .quick-group>.field:not([hidden]):has(>input[type=date]){column-gap:8px;gap:8px}#quickForm .quick-group>.field:not([hidden]):has(>input[type=date])>span{max-width:none}}html body:not(.guide-mode) #sections .section[data-index="0"] .grid>.field:has(>:is(input:not([type=date]),select,textarea))>:is(span,label):first-child,html body.guide-mode.identity-step #sections .guide-current .grid>.field:has(>:is(input:not([type=date]),select,textarea))>:is(span,label):first-child{max-width:72%}#sections .field :is(select,input:not([type=date])),#quickForm .quick-group>.field>select{text-overflow:ellipsis}#rosterClearClasses{white-space:nowrap}
 
 /* V0.86 : l'accueil occupe la hauteur de l'écran ; le haut (titre, date, bouton) ne change pas. Écart entre blocs de 24 à 48 px selon la hauteur, pied de page ancré en bas. */
+/* V0.87 : téléphone et iPad en portrait seulement ; à partir de 900 px, la grille à deux colonnes reste en place. */
+@media (max-width:899.98px){
 body.home-mode{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 body.home-mode main{flex:1 0 auto;width:100%;min-width:0;box-sizing:border-box;display:flex;flex-direction:column}
 body.home-mode #homeView:not([hidden]){flex:1 0 auto;width:100%;min-width:0;display:flex;flex-direction:column;--home-gap:clamp(24px,5.4vh,48px);--home-gap:clamp(24px,5.4dvh,48px)}
@@ -10,4 +12,7 @@ body.home-mode #homeView:not([hidden]) .home-session-summary{margin:24px 0 0}
 body.home-mode #homeView:not([hidden]) #homeNew{height:calc(26px + var(--home-gap));min-height:50px}
 body.home-mode #homeView:not([hidden]) :is(.home-session-summary,.home-activity,.home-library-section)>:first-child{margin-top:0}
 body.home-mode #homeView:not([hidden]) .welcome-bottom{margin-top:auto;padding-top:var(--home-gap)}
+}
 body.home-mode #homeView:not([hidden]) #homeNew .home-create-copy strong{font-size:20px;line-height:1.2}
+/* V0.87 : sur grand écran, le bilan de rubrique prend la colonne principale, à côté du sommaire. */
+@media (min-width:900px){#visitView:not([hidden]) #guideSummary{grid-area:sections;min-width:0}}

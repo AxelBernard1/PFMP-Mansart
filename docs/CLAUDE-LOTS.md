@@ -403,3 +403,12 @@ done
 - Mesures (Chromium, accueil vide) : à 390 × 844, écarts de 45,6 px ; à 430 × 932, 48 px ; à 320 × 568, 30,7 px. Version affichée 0.86.
 - Preuves : recette Node 16 fichiers réussie ; parcours Chromium 3 tailles réussis ; capture 390 px comparée à la maquette. CI WebKit non lancée à ce stade.
 - Limites : pas d’essai sur iPhone physique (barre Safari et zone de sécurité inférieure) ; unités `dvh` ignorées par d’anciens Safari (repli sur `vh`) ; état avec plusieurs fiches récentes non capturé (le test des écarts et du défilement le couvre par construction : le contenu plus long défile).
+
+## 0.60.3-claude.45 — V0.87 : iPad en paysage, ordinateur et date de la relecture (branche claude/v087-grands-ecrans, partie de main acff44f)
+- Constat : première revue en captures à 844 × 390, 820 × 1180 et 1440 × 900 (priorités iPad et ordinateur), jamais couvertes par les parcours navigateur (320, 390, 430).
+- Défauts établis : (1) à partir de 900 px, les règles d’accueil de la V0.86 remplaçaient la grille à deux colonnes par une colonne flex : blocs rétrécis à la largeur de leur texte et bouton étiré sur 992 à 1048 px (régression de la 0.86) ; (2) à partir de 900 px, le bilan de rubrique du parcours guidé n’avait pas de zone de grille : écrasé sur 237 à 298 px, sommaire repoussé en dessous ; (3) « Relire le contenu » affichait la date de visite au format 2026-12-17 (règle des dates françaises non respectée, écran non couvert par le contrôle automatique).
+- Test d’abord : parcours grands écrans ajouté à `tests/pfmp-browser.test.cjs` (1024 × 768 et 1440 × 900). Échec constaté avant correction (les 3 défauts).
+- Correction : règles V0.86 limitées à `max-width:899.98px` (le libellé de 20 px reste partout) ; `#guideSummary` placé dans la colonne principale (`v061-design.css`) ; dates de la relecture passées par `frDateText` (`v0603-interface.js`). Version affichée 0.87.
+- Outil : `tools/compare-styles.cjs` attend le retour aux Réglages entre deux « Échap » (il s’arrêtait avant la fin sur ces formats).
+- Preuves : recette Node réussie ; parcours Chromium 320, 390, 430, 1024 et 1440 ; axe 0 violation sur 27 états (tailles téléphone) ; racine 12 contrôles ; captures (données fictives, non versionnées). CI WebKit : voir ci-dessous.
+- Limites : pas d’essai sur iPad ni iPhone physique ; l’iPhone en paysage reste à revoir (lot suivant).

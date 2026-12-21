@@ -598,10 +598,32 @@ async function run(browser,origin,width,height){
   console.log('PASS '+engineName+' '+width+'×'+height+': creation, search, guide, signature, PDF, privacy, history, reload');
  }finally{await context.close()}
 }
+// V0.87 : iPad en paysage et ordinateur (accueil sur deux colonnes, bilan de rubrique à côté du sommaire, date en français dans la relecture).
+async function wide(browser,origin,width,height){
+ const context=await browser.newContext({locale:'fr-FR',timezoneId:'Europe/Paris',viewport:{width,height},reducedMotion:'reduce'});
+ try{const page=await context.newPage(),errors=[],failures=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
+  const check=(ok,label,detail)=>{if(!ok)failures.push(label+' '+JSON.stringify(detail))};
+  await page.goto(origin+'/');await page.waitForSelector('#homeNew');
+  const home=await page.evaluate(()=>{const r=s=>{const b=document.querySelector(s).getBoundingClientRect();return{l:Math.round(b.left),r:Math.round(b.right),w:Math.round(b.width)}};return{button:r('#homeNew'),session:r('.home-session-summary'),activity:r('.home-activity'),library:r('.home-library-section')}});
+  check(Math.abs(home.session.w-home.button.w)<=2&&Math.abs(home.activity.w-home.button.w)<=2,'accueil : blocs de la colonne gauche à la largeur du bouton',home);
+  check(home.library.l>=home.button.r&&home.library.w>=300,'accueil : Organisation en colonne à droite',home);
+  await page.click('#homeNew');await page.click('#quickClassConfig');await page.getByLabel('1C-MAC',{exact:true}).check();await page.click('#rosterApplyClasses');
+  await page.locator('#quickSearchPanel summary').click();await page.fill('#quickSearch','02 eleve');await page.locator('#quickSearchResults button').first().click();
+  await page.fill('#quickDate','2026-12-17');await page.click('#quickSubmit');await page.waitForSelector('#visitView:not([hidden])');
+  await page.evaluate(()=>{setMode('guide');showRubricSummary(1)});
+  const summary=await page.evaluate(()=>{const b=document.getElementById('guideSummary').getBoundingClientRect(),n=document.getElementById('workspaceNav'),nb=n.getBoundingClientRect();return{left:Math.round(b.left),width:Math.round(b.width),top:Math.round(b.top),navShown:!!n.offsetParent,navRight:Math.round(nb.right),navTop:Math.round(nb.top)}});
+  check(summary.width>=500&&(!summary.navShown||(summary.left>=summary.navRight&&Math.abs(summary.top-summary.navTop)<=60)),'bilan de rubrique : colonne principale, à côté du sommaire',summary);
+  await page.evaluate(()=>{setMode('overview');showReview()});await page.click('#reviewPDF');await page.waitForSelector('#finishPreview:not([hidden])',{state:'attached'});
+  const text=await page.evaluate(()=>document.getElementById('finishPreviewContent').textContent);
+  check(!/\d{4}-\d{2}-\d{2}/.test(text)&&/17 déc\. 2026/.test(text),'relecture : date de visite en français',(text.match(/Date de la visite.{0,14}/)||[''])[0]);
+  assert.deepEqual(errors,[],'no uncaught browser errors');assert.deepEqual(failures,[],'grands écrans');
+  console.log('PASS '+engineName+' '+width+'×'+height+': accueil deux colonnes, bilan de rubrique, date de la relecture');
+ }finally{await context.close()}
+}
 (async()=>{
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});
  const browser=await playwright[engine].launch({headless:true,...launchOptions});
- try{const origin='http://127.0.0.1:'+server.address().port;const failures=[];for(const [w,h] of [[320,568],[390,844],[430,932]]){try{await run(browser,origin,w,h)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err)}}assert.deepEqual(failures,[],'all screen sizes must pass');
+ try{const origin='http://127.0.0.1:'+server.address().port;const failures=[];for(const [w,h] of [[320,568],[390,844],[430,932]]){try{await run(browser,origin,w,h)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err)}}for(const [w,h] of [[1024,768],[1440,900]]){try{await wide(browser,origin,w,h)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err)}}assert.deepEqual(failures,[],'all screen sizes must pass');
   if(axeSource){
    if(process.env.PFMP_AXE_REPORT)await fs.writeFile(process.env.PFMP_AXE_REPORT,JSON.stringify(axeFindings,null,1));
    const byRule={};for(const f of axeFindings)(byRule[f.rule+' ('+f.impact+')']??=new Set()).add(f.screen+'@'+f.size);
