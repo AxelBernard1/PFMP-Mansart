@@ -11,7 +11,14 @@ Démonstration du suivi pédagogique des périodes de formation en milieu profes
 - Masquage visuel de l'écran, sauvegarde de démonstration chiffrée et absence de conservation volontaire des fiches au rechargement.
 
 ## Preuves techniques disponibles
-La V0.60.1 a réussi 342 contrôles automatisés et les trois parcours WebKit (320×568, 390×844, 430×932) : [CI 50163546942](https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/50163546942). Les 1 149 règles graphiques de référence sont préservées, avec les surcharges intentionnelles documentées. La recette vérifie notamment la recherche, la navigation, la signature fictive, l’invalidation, le PDF, le chiffrement, la confidentialité et la disparition des fiches au rechargement. L’archive 17165754444 contient les captures réelles de WebKit et six PDF fictifs ; elle est conservée temporairement par GitHub Actions. La V0.60.2 corrige le recouvrement du formulaire compact observé dans cette recette. Son CI reste à vérifier. Voir [V060-CONSOLIDATION.md](V060-CONSOLIDATION.md).
+État au 21/12/2026. La version publiée est la V0.86 (`main`, commit `acff44f`, [CI 50670181959](https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/50670181959)). La V0.89, candidate, n'est pas publiée ; elle reprend la V0.88, dont les parcours WebKit ont réussi ([CI 50888694077](https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/50888694077)).
+
+- 533 contrôles automatisés hors navigateur, rejoués sur le poste de travail.
+- Parcours navigateur à neuf formats : trois tailles d'iPhone en portrait, iPad, ordinateur et iPhone en paysage.
+- Audit automatique axe sans violation sur 27 états, aux tailles de téléphone en portrait seulement. Ce n'est pas un audit RGAA.
+- Parcours vérifiés : recherche, navigation, signature fictive et invalidation, PDF, sauvegarde chiffrée, masque, disparition des fiches au rechargement.
+
+Détail lot par lot dans [CLAUDE-LOTS.md](CLAUDE-LOTS.md). Avant la présentation, figer une version et reporter ici son commit et sa CI.
 
 ## Démonstration proposée (10 minutes)
 | Durée | Action | Intérêt pédagogique |

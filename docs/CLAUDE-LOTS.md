@@ -420,3 +420,10 @@ done
 - Résultat : cadre de 640 × 320 au lieu de 528 × 264 à 844 × 390.
 - Preuves : recette Node 530 contrôles ; parcours Chromium à 9 formats ; rotation simulée et tracé conservé ; axe 0 violation sur 27 états (tailles téléphone en portrait) ; racine 12 contrôles ; captures. CI WebKit 50888694077 réussie.
 - Limites : pas d’essai sur iPhone ni iPad physique (barre de Safari en paysage, encoche) ; axe non lancé en paysage.
+
+## 0.60.3-claude.47 — V0.89 : documents à jour (branche claude/v089-documents, partie de claude/v088-paysage-ipad 1e5c3d2)
+- Diagnostic : `RECETTE-IPHONE.md` s’arrêtait à la version 0.80, `DESIGN-SYSTEM.md` décrivait la V0.39 et une feuille `v039-design.css` qui n’est plus chargée, `RECETTE-DIRECTION.md` citait les preuves de la V0.60.
+- Test d’abord : 3 contrôles dans `pfmp-coherence.test.cjs` (version candidate et preuves alignées sur la version affichée ; feuilles actives citées). Échec constaté avant correction.
+- Correction : essais M32 à M38 et ordre conseillé ; système de design réécrit d’après le code ; fiche direction avec l’état publié et candidat. Aucun changement de l’application hormis la version affichée 0.89.
+- Preuves : recette Node 533 contrôles ; parcours Chromium 9 formats ; axe 0 violation sur 27 états ; racine 12 contrôles. CI WebKit : EN_ATTENTE
+- Limites : aucun essai physique ; `CONFORMITE.md` inchangé (aucune vérification des textes officiels dans ce lot). Modèle : Sonnet 5.6.
