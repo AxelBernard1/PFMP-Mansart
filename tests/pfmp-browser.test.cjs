@@ -620,10 +620,42 @@ async function wide(browser,origin,width,height){
   console.log('PASS '+engineName+' '+width+'×'+height+': accueil deux colonnes, bilan de rubrique, date de la relecture');
  }finally{await context.close()}
 }
+// V0.88 : iPhone en paysage (zone de signature entière sans défilement, listes lisibles) et iPad en portrait (feuille de signature détachée des bords).
+async function rotated(browser,origin,width,height,phone){
+ const context=await browser.newContext({...devices['iPhone 13'],locale:'fr-FR',timezoneId:'Europe/Paris',viewport:{width,height},screen:{width,height},reducedMotion:'reduce'});
+ try{const page=await context.newPage(),errors=[],failures=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
+  const check=(ok,label,detail)=>{if(!ok)failures.push(label+' '+JSON.stringify(detail))};
+  const box=id=>page.evaluate(id=>{const e=document.getElementById(id),b=e.getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2,hit=document.elementFromPoint(x,y);return{l:Math.round(b.left),t:Math.round(b.top),r:Math.round(b.right),b:Math.round(b.bottom),w:Math.round(b.width),h:Math.round(b.height),seen:b.width>0&&b.top>=0&&b.left>=0&&b.bottom<=innerHeight+.5&&b.right<=innerWidth+.5&&!!hit&&(hit===e||e.contains(hit))}},id);
+  await page.goto(origin+'/');await page.waitForSelector('#homeNew');await page.click('#homeNew');await page.click('#quickClassConfig');await page.getByLabel('1C-MAC',{exact:true}).check();await page.click('#rosterApplyClasses');
+  await page.locator('#quickSearchPanel summary').click();await page.fill('#quickSearch','02 eleve');await page.locator('#quickSearchResults button').first().click();
+  await page.fill('#quickDate','2026-12-17');await page.click('#quickSubmit');await page.waitForSelector('#visitView:not([hidden])');
+  for(const large of [false,true]){const mode=large?'lecture agrandie, ':'';await page.evaluate(v=>document.body.classList.toggle('reading-large',v),large);
+   await page.evaluate(()=>openSignature('sigTeacher' in d||sigs.some(([k])=>k==='sigTeacher')?'sigTeacher':sigs[1][0]));
+   const canvas=await box('signatureCanvas');check(Math.abs(canvas.w-2*canvas.h)<=3,mode+'cadre de signature au format 2:1',canvas);
+   if(phone){for(const id of ['signatureCancel','signatureSave','signatureCanvas','signatureUndo','signatureErase','signatureStatus']){const b=await box(id);check(b.seen,mode+id+' visible sans défiler',b)}
+    check(canvas.h>=height*.68,mode+'cadre de signature : au moins 68 % de la hauteur',canvas)}
+   else check(canvas.l>=32&&(await box('signatureDialog')).l>=16,mode+'feuille de signature détachée des bords',await box('signatureDialog'));
+   await page.mouse.move(canvas.l+30,canvas.t+30);await page.mouse.down();await page.mouse.move(canvas.l+120,canvas.t+70,{steps:4});await page.mouse.up();
+   check(await page.locator('#signatureUndo').isEnabled(),mode+'tracé enregistré','');
+   await page.click('#signatureCancel');for(const id of ['signatureKeep','signatureDiscardYes']){const b=await box(id);check(b.seen&&b.h>=44,mode+id+' visible',b)}
+   await page.click('#signatureKeep');check(await page.locator('#signatureUndo').isEnabled(),mode+'tracé conservé après « Continuer à signer »','');
+   await page.click('#signatureCancel');await page.click('#signatureDiscardYes');
+   if(phone&&!large){await page.evaluate(()=>showReview());
+    const list=s=>page.evaluate(s=>Math.round(document.querySelector(s).clientHeight),s);
+    const review=await list('#reviewDialog .sheet-scroll');check(review>=height*.5,'Vérifier la fiche : liste visible sur la moitié de l’écran',review);check((await box('reviewMissing')).seen,'Vérifier la fiche : action principale visible','');
+    await page.evaluate(()=>openSignSheet());const sheet=await list('#signSheet .sheet-scroll');check(sheet>=height*.5,'Signatures : liste visible sur la moitié de l’écran',sheet);check((await box('signSheetPDF')).seen,'Signatures : action visible','');
+    for(let i=0;i<3;i++){await page.keyboard.press('Escape');await page.waitForTimeout(60)}
+    await page.evaluate(()=>showReview());await page.click('#reviewPDF');await page.waitForSelector('#finishLinks:not([hidden])');const dl=await box('finishDownload');check(dl.seen,'Document de visite : téléchargement visible sans défiler',dl);
+    for(let i=0;i<3;i++){await page.keyboard.press('Escape');await page.waitForTimeout(60)}}
+  }
+  assert.deepEqual(errors,[],'no uncaught browser errors');assert.deepEqual(failures,[],'paysage et iPad');
+  console.log('PASS '+engineName+' '+width+'×'+height+': signature, vérification et document '+(phone?'en paysage':'sur iPad'));
+ }finally{await context.close()}
+}
 (async()=>{
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});
  const browser=await playwright[engine].launch({headless:true,...launchOptions});
- try{const origin='http://127.0.0.1:'+server.address().port;const failures=[];for(const [w,h] of [[320,568],[390,844],[430,932]]){try{await run(browser,origin,w,h)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err)}}for(const [w,h] of [[1024,768],[1440,900]]){try{await wide(browser,origin,w,h)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err)}}assert.deepEqual(failures,[],'all screen sizes must pass');
+ try{const origin='http://127.0.0.1:'+server.address().port;const failures=[];for(const [w,h] of [[320,568],[390,844],[430,932]]){try{await run(browser,origin,w,h)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err)}}for(const [w,h] of [[1024,768],[1440,900]]){try{await wide(browser,origin,w,h)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err)}}for(const [w,h,phone] of [[844,390,true],[750,342,true],[667,331,true],[820,1180,false]]){try{await rotated(browser,origin,w,h,phone)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err)}}assert.deepEqual(failures,[],'all screen sizes must pass');
   if(axeSource){
    if(process.env.PFMP_AXE_REPORT)await fs.writeFile(process.env.PFMP_AXE_REPORT,JSON.stringify(axeFindings,null,1));
    const byRule={};for(const f of axeFindings)(byRule[f.rule+' ('+f.impact+')']??=new Set()).add(f.screen+'@'+f.size);

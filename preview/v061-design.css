@@ -16,3 +16,26 @@ body.home-mode #homeView:not([hidden]) .welcome-bottom{margin-top:auto;padding-t
 body.home-mode #homeView:not([hidden]) #homeNew .home-create-copy strong{font-size:20px;line-height:1.2}
 /* V0.87 : sur grand écran, le bilan de rubrique prend la colonne principale, à côté du sommaire. */
 @media (min-width:900px){#visitView:not([hidden]) #guideSummary{grid-area:sections;min-width:0}}
+
+/* V0.88 : iPhone en paysage. Signature : cadre 2:1 à gauche, commandes à droite, rien à faire défiler ; feuilles plus hautes, actions sur une ligne. */
+@media (pointer:coarse) and (max-height:500px) and (orientation:landscape){
+#signatureDialog[open]{display:grid;grid-template-columns:min(calc(100% - 156px),calc(200svh - 140px)) minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;column-gap:16px;align-content:start;padding-top:max(4px,env(safe-area-inset-top));padding-bottom:max(12px,env(safe-area-inset-bottom))}
+#signatureDialog .dialoghead{grid-column:1/-1;margin:0;padding:0}
+#signatureDialog .signature-sheet{grid-column:1;grid-row:2/6;width:100%;margin:0;align-self:start}
+#signatureDialog :is(.signature-role,#signaturePosition,.signature-actions,#signatureStatus){grid-column:2;margin:0;text-align:center}
+#signatureDialog .signature-role{font-size:18px;line-height:22px;padding-top:4px;overflow-wrap:anywhere}
+#signatureDialog #signaturePosition{margin:2px 0 12px}
+#signatureDialog .signature-actions{flex-direction:column;align-items:stretch;gap:8px}
+#signatureDialog .signature-actions button{padding:0 6px}
+#signatureDialog #signatureStatus{margin-top:8px}
+#signatureDialog #signatureDiscard{grid-column:1;grid-row:2/6;align-self:center;margin:12px;z-index:1}
+#signatureDialog>.note:last-child,html body dialog#finishDialog .finish-paper{display:none}
+html:not(.keyboard-visible) body dialog:not(#signatureDialog):not(#privacyDialog){max-height:calc(100svh - 16px);padding-top:12px}
+html body dialog:is(#reviewDialog,#signSheet)[open]{padding-bottom:0}
+html body dialog:is(#reviewDialog,#signSheet) .sheet-actions{display:flex;align-items:center;gap:12px;margin-bottom:0;padding:8px 16px max(8px,env(safe-area-inset-bottom))}
+html body dialog:is(#reviewDialog,#signSheet) .sheet-actions>*{flex:1 1 0;min-width:0;margin:0}
+html body dialog#reviewDialog #reviewSecondary:not(:has(>button:not([hidden]))){display:none}
+html body dialog#signSheet #signSheetPDF,html body dialog:is(#reviewDialog,#signSheet) .sheet-actions button.primary{min-height:44px}
+}
+/* V0.88 : iPad en portrait, la feuille de signature garde une marge comme les autres feuilles. */
+@media (min-width:601px) and (min-height:501px){#signatureDialog{width:min(calc(100% - 32px),920px)}#signatureDialog>.note:last-child{text-align:center}}
