@@ -1,6 +1,6 @@
 # Recette iPhone avant présentation à la direction
 
-Version candidate 0.80 (versions de travail 0.60.3-claude.N consignées dans docs/CLAUDE-LOTS.md) — données fictives uniquement. Ce document est une procédure d'essai, pas une attestation de conformité ou un relevé de tests réalisés.
+Version candidate 0.90 (versions de travail 0.60.3-claude.N consignées dans docs/CLAUDE-LOTS.md) — données fictives uniquement. Ce document est une procédure d'essai, pas une attestation de conformité ou un relevé de tests réalisés.
 
 ## Conditions
 - Ouvrir la version candidate approuvée directement dans Safari sur iPhone, jamais un dossier réel.
@@ -42,6 +42,14 @@ Version candidate 0.80 (versions de travail 0.60.3-claude.N consignées dans doc
 | M29 | Nouvelle fiche et recherche d’élève (0.76) | « Prête à créer » avant création ; bouton gris tant que la fiche n’est pas prête ; recherche avec « Annuler » | Non testé |
 | M30 | Champs de date avec l’iPhone réglé en français, puis en anglais (Réglages > Général > Langue et région) (0.77) | Toujours « 19 déc. 2026 » ou « jj/mm/aaaa » ; jamais de texte natif visible derrière ; le calendrier s’ouvre à l’appui | Non testé |
 | M31 | Appuyer longuement sur « Nouvelle fiche » et « Créer la fiche » (0.78) | Le bouton fonce à l’appui, sans devenir pâle | Non testé |
+| M32 | Vue d’ensemble : parcourir les rubriques (0.82) | Pas de ligne « Brouillon » en bas ni de bouton « Replier » ; chaque rubrique se replie par son en-tête | Non testé |
+| M33 | Toucher Formation, Classe, Élève, une date, un en-tête de rubrique, puis fermer une fenêtre (0.83) | Appui gris pendant le toucher ; aucun cadre ni rond bleu qui reste | Non testé |
+| M34 | Sur l’iPhone le plus étroit : Nouvelle fiche, Identification, Mes classes (0.85) | Libellés sur une ligne ; textes trop longs terminés par « … », y compris dans les listes | Non testé |
+| M35 | Accueil avec 0, puis 3 fiches (0.86) | Hauteur bien occupée, bouton et liens du bas accessibles avec la barre de Safari | Non testé |
+| M36 | iPad en paysage et ordinateur : accueil, bilan de rubrique (0.87) | Accueil sur deux colonnes ; bilan à côté du sommaire | Non testé |
+| M37 | « Relire le contenu » avant le PDF (0.87) | Dates au format français | Non testé |
+| M38 | iPhone en paysage : signer les trois personnes, annuler un tracé, continuer, abandonner ; iPad en portrait (0.88) | Cadre, boutons et état visibles sans défiler, même avec l’encoche et la barre de Safari ; feuille détachée des bords sur iPad | Non testé |
+| M39 | Parcours guidé : passer toutes les questions d’une rubrique, ouvrir « ••• », puis le titre pour changer de rubrique ; Réglages > Planning (0.90) | « 0/8 » au lieu de « terminé » ; fenêtres au style des Réglages, titres entiers ; texte du planning décalé du bord | Non testé |
 
 ## Essai court conseillé (20 minutes)
 Dans cet ordre : M28, M29, M30, M18, M20, M06, M24, M22, M21, M27. Noter pour chacun « conforme » ou l’écart observé, avec modèle d’iPhone et version d’iOS.
@@ -57,3 +65,4 @@ V0.60.3 : [CI 50164986820](https://github.com/AxelBernard1/PFMP-Mansart/actions/
 V0.75 (candidate) : preuves automatiques des versions 0.71 à 0.75 dans docs/CLAUDE-LOTS.md (CI WebKit des branches claude/v071-allegement à claude/v075-consolidation). Les essais M18 à M27 couvrent les évolutions 0.67 à 0.74. Aucun essai physique consigné à ce jour.
 
 V0.80 (candidate) : essais M28 à M31 ajoutés pour les évolutions 0.76 à 0.79 ; le contrôle automatique des dates françaises couvre les 27 états audités (navigateur de test réglé en anglais). Aucun essai physique consigné à ce jour.
+V0.90 (candidate) : essais M32 à M39 ajoutés pour les évolutions 0.82 à 0.90. Ordre conseillé sur iPhone : M38, M33, M34, M35, M06. Aucun essai physique consigné à ce jour.

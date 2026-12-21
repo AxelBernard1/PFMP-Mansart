@@ -338,6 +338,12 @@ async function run(browser,origin,width,height){
   await click('guideNext');await page.waitForFunction(()=>document.body.classList.contains('rubric-summary'));
   await click('guideNext');assert.equal(await page.evaluate(()=>guidePos),flow.last+1,'continue opens the next rubric');
   assert.ok(!(await page.evaluate(()=>document.body.classList.contains('rubric-summary'))),'summary closed after continue');
+  // V0.90 : titres entiers et lignes homogènes dans Options de la visite et Aller à une rubrique.
+  for(const large of [false,true]){const had=await page.evaluate(v=>{const h=document.body.classList.contains('reading-large');document.body.classList.toggle('reading-large',v);return h},large);
+   for(const [open,id] of [['openGuideOptions','guideOptions'],['openSectionJump','sectionJumpDialog']]){await click(open);
+    const v=await page.evaluate(id=>{const dl=document.getElementById(id),h=dl.querySelector('h2');return{cut:h.scrollWidth-h.clientWidth,sizes:[...new Set([...dl.querySelectorAll('button strong')].filter(e=>e.offsetParent).map(e=>getComputedStyle(e).fontSize))]}},id);
+    assert.ok(v.cut<=0&&v.sizes.length===1,id+' title and rows '+(large?'large ':'')+JSON.stringify(v));await page.keyboard.press('Escape');await page.waitForTimeout(60)}
+   await page.evaluate(v=>document.body.classList.toggle('reading-large',v),had)}
   await page.evaluate(pos=>setMode('guide',pos),flow.last);await page.locator('.guide-criterion .rating label').nth(1).click();await page.waitForTimeout(700);
   assert.equal(await page.evaluate(()=>guidePos),flow.last,'changing an existing answer does not move on');
   assert.equal(await page.evaluate(()=>document.querySelectorAll('#guideSegments span').length),8,'one segment per rubric');
@@ -598,10 +604,79 @@ async function run(browser,origin,width,height){
   console.log('PASS '+engineName+' '+width+'×'+height+': creation, search, guide, signature, PDF, privacy, history, reload');
  }finally{await context.close()}
 }
+// V0.87 : iPad en paysage et ordinateur (accueil sur deux colonnes, bilan de rubrique à côté du sommaire, date en français dans la relecture).
+async function wide(browser,origin,width,height){
+ const context=await browser.newContext({locale:'fr-FR',timezoneId:'Europe/Paris',viewport:{width,height},reducedMotion:'reduce'});
+ try{const page=await context.newPage(),errors=[],failures=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
+  const check=(ok,label,detail)=>{if(!ok)failures.push(label+' '+JSON.stringify(detail))};
+  await page.goto(origin+'/');await page.waitForSelector('#homeNew');
+  const home=await page.evaluate(()=>{const r=s=>{const b=document.querySelector(s).getBoundingClientRect();return{l:Math.round(b.left),r:Math.round(b.right),w:Math.round(b.width)}};return{button:r('#homeNew'),session:r('.home-session-summary'),activity:r('.home-activity'),library:r('.home-library-section')}});
+  check(Math.abs(home.session.w-home.button.w)<=2&&Math.abs(home.activity.w-home.button.w)<=2,'accueil : blocs de la colonne gauche à la largeur du bouton',home);
+  check(home.library.l>=home.button.r&&home.library.w>=300,'accueil : Organisation en colonne à droite',home);
+  await page.click('#homeNew');await page.click('#quickClassConfig');await page.getByLabel('1C-MAC',{exact:true}).check();await page.click('#rosterApplyClasses');
+  await page.locator('#quickSearchPanel summary').click();await page.fill('#quickSearch','02 eleve');await page.locator('#quickSearchResults button').first().click();
+  await page.fill('#quickDate','2026-12-17');await page.click('#quickSubmit');await page.waitForSelector('#visitView:not([hidden])');
+  await page.evaluate(()=>{setMode('guide');showRubricSummary(1)});
+  const summary=await page.evaluate(()=>{const b=document.getElementById('guideSummary').getBoundingClientRect(),n=document.getElementById('workspaceNav'),nb=n.getBoundingClientRect();return{left:Math.round(b.left),width:Math.round(b.width),top:Math.round(b.top),navShown:!!n.offsetParent,navRight:Math.round(nb.right),navTop:Math.round(nb.top)}});
+  check(summary.width>=500&&(!summary.navShown||(summary.left>=summary.navRight&&Math.abs(summary.top-summary.navTop)<=60)),'bilan de rubrique : colonne principale, à côté du sommaire',summary);
+  await page.evaluate(()=>{setMode('overview');showReview()});await page.click('#reviewPDF');await page.waitForSelector('#finishPreview:not([hidden])',{state:'attached'});
+  const text=await page.evaluate(()=>document.getElementById('finishPreviewContent').textContent);
+  check(!/\d{4}-\d{2}-\d{2}/.test(text)&&/17 déc\. 2026/.test(text),'relecture : date de visite en français',(text.match(/Date de la visite.{0,14}/)||[''])[0]);
+  // V0.90 : revue complète.
+  for(let i=0;i<3;i++){await page.keyboard.press('Escape');await page.waitForTimeout(60)}
+  const bar=await page.evaluate(()=>{const b=e=>{const r=document.querySelector(e).getBoundingClientRect();return[Math.round(r.left),Math.round(r.right)]};return{bar:b('#visitActions'),content:b('#visitView')}});
+  check(Math.abs(bar.bar[0]-bar.content[0])<=2&&Math.abs(bar.bar[1]-bar.content[1])<=2,'barre du bas alignée sur le contenu',bar);
+  const skipped=await page.evaluate(()=>{setMode('guide');showRubricSummary(1);const cur=[...document.getElementById('guideSegments').children].findIndex(e=>e.classList.contains('is-current'));return{text:document.getElementById('guideIndex').textContent,cur}});
+  check(!/terminé/.test(skipped.text)&&/0\/8/.test(skipped.text)&&skipped.cur===1,'rubrique passée sans réponse : pas annoncée « terminé »',skipped);
+  const finished=await page.evaluate(()=>{for(const [k] of cfg[1].ratings)d[k]='Satisfaisant';showRubricSummary(1);return document.getElementById('guideIndex').textContent});check(/· terminé$/.test(finished),'rubrique remplie : « terminé »',finished);
+  await page.evaluate(()=>{setMode('guide',steps().findIndex(x=>x.k))});
+  for(const [open,id] of [['openGuideOptions','guideOptions'],['openSectionJump','sectionJumpDialog']]){await page.click('#'+open);
+   const head=await page.evaluate(id=>{const d=document.getElementById(id),r=d.getBoundingClientRect(),h=d.querySelector('h2').getBoundingClientRect(),b=d.querySelector('.dialoghead button').getBoundingClientRect(),row=[...d.querySelectorAll('button')].filter(x=>x.offsetParent&&!x.closest('.dialoghead'));return{centre:Math.abs(h.left+h.width/2-r.left-r.width/2),left:b.right<h.left+h.width/2,rows:row.length,small:row.filter(x=>x.getBoundingClientRect().height<44).length}},id);
+   check(head.centre<=16&&head.left&&head.rows>4&&head.small===0,id+' : titre centré, « Fermer » à gauche, lignes de 44 px',head);await page.keyboard.press('Escape');await page.waitForTimeout(60)}
+  await page.click('#openGuideOptions');const before=await page.locator('#autoNext').textContent();await page.click('#autoNext');check(await page.locator('#autoNext').getAttribute('aria-pressed')==='false'&&await page.locator('#autoNext').textContent()!==before,'enchaînement automatique : état mis à jour',before);if(!await page.locator('#guideOptions').isVisible())await page.click('#openGuideOptions');await page.click('#autoNext');await page.keyboard.press('Escape');await page.waitForTimeout(60);
+  await page.evaluate(()=>displayScreen('home'));await page.click('#openHomeMore');await page.click('#openPlanning');
+  const plan=await page.evaluate(()=>{const row=document.querySelector('#planList .roster-row'),r=row.getBoundingClientRect(),t=row.querySelector('strong').getBoundingClientRect();return{pad:Math.round(t.left-r.left),h:Math.round(r.height)}});
+  check(plan.pad>=12&&plan.h>=44,'planning : texte des lignes décalé du bord de la carte',plan);
+  assert.deepEqual(errors,[],'no uncaught browser errors');assert.deepEqual(failures,[],'grands écrans');
+  console.log('PASS '+engineName+' '+width+'×'+height+': accueil deux colonnes, bilan de rubrique, date de la relecture');
+ }finally{await context.close()}
+}
+// V0.88 : iPhone en paysage (zone de signature entière sans défilement, listes lisibles) et iPad en portrait (feuille de signature détachée des bords).
+async function rotated(browser,origin,width,height,phone){
+ const context=await browser.newContext({...devices['iPhone 13'],locale:'fr-FR',timezoneId:'Europe/Paris',viewport:{width,height},screen:{width,height},reducedMotion:'reduce'});
+ try{const page=await context.newPage(),errors=[],failures=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
+  const check=(ok,label,detail)=>{if(!ok)failures.push(label+' '+JSON.stringify(detail))};
+  const box=id=>page.evaluate(id=>{const e=document.getElementById(id),b=e.getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2,hit=document.elementFromPoint(x,y);return{l:Math.round(b.left),t:Math.round(b.top),r:Math.round(b.right),b:Math.round(b.bottom),w:Math.round(b.width),h:Math.round(b.height),seen:b.width>0&&b.top>=0&&b.left>=0&&b.bottom<=innerHeight+.5&&b.right<=innerWidth+.5&&!!hit&&(hit===e||e.contains(hit))}},id);
+  await page.goto(origin+'/');await page.waitForSelector('#homeNew');await page.click('#homeNew');await page.click('#quickClassConfig');await page.getByLabel('1C-MAC',{exact:true}).check();await page.click('#rosterApplyClasses');
+  await page.locator('#quickSearchPanel summary').click();await page.fill('#quickSearch','02 eleve');await page.locator('#quickSearchResults button').first().click();
+  await page.fill('#quickDate','2026-12-17');await page.click('#quickSubmit');await page.waitForSelector('#visitView:not([hidden])');
+  for(const large of [false,true]){const mode=large?'lecture agrandie, ':'';await page.evaluate(v=>document.body.classList.toggle('reading-large',v),large);
+   await page.evaluate(()=>openSignature('sigTeacher' in d||sigs.some(([k])=>k==='sigTeacher')?'sigTeacher':sigs[1][0]));
+   const canvas=await box('signatureCanvas');check(Math.abs(canvas.w-2*canvas.h)<=3,mode+'cadre de signature au format 2:1',canvas);
+   if(phone){for(const id of ['signatureCancel','signatureSave','signatureCanvas','signatureUndo','signatureErase','signatureStatus']){const b=await box(id);check(b.seen,mode+id+' visible sans défiler',b)}
+    check(canvas.h>=height*.68,mode+'cadre de signature : au moins 68 % de la hauteur',canvas)}
+   else check(canvas.l>=32&&(await box('signatureDialog')).l>=16,mode+'feuille de signature détachée des bords',await box('signatureDialog'));
+   await page.mouse.move(canvas.l+30,canvas.t+30);await page.mouse.down();await page.mouse.move(canvas.l+120,canvas.t+70,{steps:4});await page.mouse.up();
+   check(await page.locator('#signatureUndo').isEnabled(),mode+'tracé enregistré','');
+   await page.click('#signatureCancel');for(const id of ['signatureKeep','signatureDiscardYes']){const b=await box(id);check(b.seen&&b.h>=44,mode+id+' visible',b)}
+   await page.click('#signatureKeep');check(await page.locator('#signatureUndo').isEnabled(),mode+'tracé conservé après « Continuer à signer »','');
+   await page.click('#signatureCancel');await page.click('#signatureDiscardYes');
+   if(phone&&!large){await page.evaluate(()=>showReview());
+    const list=s=>page.evaluate(s=>Math.round(document.querySelector(s).clientHeight),s);
+    const review=await list('#reviewDialog .sheet-scroll');check(review>=height*.5,'Vérifier la fiche : liste visible sur la moitié de l’écran',review);check((await box('reviewMissing')).seen,'Vérifier la fiche : action principale visible','');
+    await page.evaluate(()=>openSignSheet());const sheet=await list('#signSheet .sheet-scroll');check(sheet>=height*.5,'Signatures : liste visible sur la moitié de l’écran',sheet);check((await box('signSheetPDF')).seen,'Signatures : action visible','');
+    for(let i=0;i<3;i++){await page.keyboard.press('Escape');await page.waitForTimeout(60)}
+    await page.evaluate(()=>showReview());await page.click('#reviewPDF');await page.waitForSelector('#finishLinks:not([hidden])');const dl=await box('finishDownload');check(dl.seen,'Document de visite : téléchargement visible sans défiler',dl);
+    for(let i=0;i<3;i++){await page.keyboard.press('Escape');await page.waitForTimeout(60)}}
+  }
+  assert.deepEqual(errors,[],'no uncaught browser errors');assert.deepEqual(failures,[],'paysage et iPad');
+  console.log('PASS '+engineName+' '+width+'×'+height+': signature, vérification et document '+(phone?'en paysage':'sur iPad'));
+ }finally{await context.close()}
+}
 (async()=>{
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});
  const browser=await playwright[engine].launch({headless:true,...launchOptions});
- try{const origin='http://127.0.0.1:'+server.address().port;const failures=[];for(const [w,h] of [[320,568],[390,844],[430,932]]){try{await run(browser,origin,w,h)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err)}}assert.deepEqual(failures,[],'all screen sizes must pass');
+ try{const origin='http://127.0.0.1:'+server.address().port;const failures=[];for(const [w,h] of [[320,568],[390,844],[430,932]]){try{await run(browser,origin,w,h)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err)}}for(const [w,h] of [[1024,768],[1440,900]]){try{await wide(browser,origin,w,h)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err)}}for(const [w,h,phone] of [[844,390,true],[750,342,true],[667,331,true],[820,1180,false]]){try{await rotated(browser,origin,w,h,phone)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err)}}assert.deepEqual(failures,[],'all screen sizes must pass');
   if(axeSource){
    if(process.env.PFMP_AXE_REPORT)await fs.writeFile(process.env.PFMP_AXE_REPORT,JSON.stringify(axeFindings,null,1));
    const byRule={};for(const f of axeFindings)(byRule[f.rule+' ('+f.impact+')']??=new Set()).add(f.screen+'@'+f.size);

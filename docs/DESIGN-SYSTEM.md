@@ -1,25 +1,38 @@
-# Système de design PFMP Mansart — V0.39
+# Système de design PFMP Mansart — état V0.90
 
-Objectif : cohérence et lisibilité de l'interface, sans modification des traitements ni des règles pédagogiques.
+Objectif : cohérence et lisibilité de l'interface, sans modification des traitements ni des règles pédagogiques. Les maquettes validées par le propriétaire font foi et s'implémentent strictement.
 
 ## Principes
-- Une action principale visible par écran ; les actions secondaires restent discrètes.
-- Palette sémantique claire et sombre, typographie système et espacement sur une grille de 4 px.
-- Rayons de 12 px pour les commandes, 18 px pour les panneaux.
-- Cible de 44 px pour les commandes tactiles principales ; ne pas assimiler cette convention ergonomique à une certification réglementaire.
-- État sélectionné identifiable par une bordure et une graisse de texte, pas uniquement par une couleur.
-- Contour de focus visible, respect du zoom, de la taille de lecture, des préférences de contraste et de réduction des animations.
-- Préserver les comportements spécifiques de la signature et du masque de confidentialité.
+- Un seul objectif principal par contexte ; les actions secondaires restent discrètes.
+- Présentation proche d'iOS : listes groupées, lignes séparées par un filet, titre de feuille centré, « Fermer » ou « ‹ Retour » à gauche.
+- Palette sémantique claire et sombre, typographie système (`-apple-system`), aucune police ni ressource distante.
+- Rayons de 12 px pour les commandes (`--radius-control`) et 18 px pour les panneaux (`--radius-panel`).
+- Cible tactile de 44 px au moins (`--touch-min`) ; bouton principal de 50 px environ. Convention ergonomique, pas une certification.
+- État sélectionné visible autrement que par la seule couleur.
+- Dates toujours au format français, quel que soit le réglage de l'appareil.
+
+## Retour au toucher et focus
+- Au toucher : appui gris (`--cell-pressed`) sur les lignes et en-têtes ; les boutons s'assombrissent ou pâlissent. Aucun cadre bleu ne reste.
+- Au clavier : la touche Tab active l'anneau de focus de 3 px (classe `kbd-nav`) ; un toucher ou un clic le retire. En contraste forcé, le focus natif reste intact.
+
+## Formats d'écran
+| Condition | Adaptation |
+|---|---|
+| jusqu'à 360 px de large | libellés raccourcis à l'écran (classe `narrow-hide`, lus par VoiceOver), « … » pour les valeurs trop longues |
+| jusqu'à 899 px | accueil en une colonne occupant la hauteur de l'écran |
+| à partir de 900 px | accueil sur deux colonnes ; fiche avec sommaire à gauche |
+| paysage tactile, 500 px de haut au plus | signature : cadre à gauche, commandes à droite ; actions de fin de visite sur une ligne |
+| iPad en portrait | feuille de signature avec marge de 16 px |
+
+Préférences respectées : réduction des animations, contraste renforcé, contraste forcé, taille de lecture de l'application et zoom du navigateur.
 
 ## Contrastes
-Les tests de palette vérifient un rapport minimal de 4,5:1 pour les textes ordinaires et 3:1 pour les contours interactifs testés, selon la formule de luminance relative WCAG. En thème clair, la combinaison la moins contrastée parmi les 24 paires textuelles testées atteint environ 5,70:1 ; en thème sombre, environ 6,99:1. Les boutons principaux atteignent environ 6,38:1 et 6,46:1 respectivement avec le texte blanc.
-
-Ces mesures concernent les couleurs opaques définies dans la feuille de style, pas toutes les combinaisons effectivement rendues. Les séparateurs décoratifs ne sont pas assimilés aux contours nécessaires à l'identification des champs.
+`tests/pfmp-design.test.cjs` vérifie les paires de couleurs opaques déclarées (4,5:1 pour les textes, 3:1 pour les contours interactifs testés). Cela ne couvre pas toutes les combinaisons réellement affichées et ne constitue pas un audit RGAA.
 
 ## Architecture
-La feuille locale preview/v039-design.css est chargée après les styles historiques. Les nouvelles règles communes sont regroupées dans ce module ; les anciens styles ne sont pas intégralement refactorisés. Ne pas dupliquer ces règles lors des prochaines évolutions. Aucun CDN ni police distante n'est ajouté.
+Deux feuilles actives, dans l'ordre : `preview/v060-base.css` (base historique) puis `preview/v061-design.css` (design actuel et corrections, ajoutées en fin de fichier avec leur numéro de version). Les autres feuilles versionnées sont conservées pour l'historique. Contrôleur de signature et masque de confidentialité : ne pas modifier leur comportement sans tests spécifiques.
 
 ## Validation
-Exécuter node tests/pfmp-design.test.cjs puis le workflow qualité. Vérifier également sur iPhone, iPad et ordinateur, thèmes clair et sombre, navigation clavier, zoom et taille de lecture. Examiner les contrastes réels et les états focus/actifs/désactivés. Le contrôle automatisé des tokens ne constitue pas un audit RGAA.
+Recette Node, parcours navigateur (320 à 1440 px, paysage et iPad compris, avec axe sur les tailles de téléphone) puis CI WebKit. `tools/compare-styles.cjs` compare les styles calculés (allègements) et capture tous les écrans (`SHOTS=`). Les essais sur appareil physique restent nécessaires (RECETTE-IPHONE.md).
 
 Sources de référence : WCAG 2.2, critères 1.4.3 et 1.4.11 (https://www.w3.org/TR/WCAG22/), référentiel RGAA (https://accessibilite.numerique.gouv.fr/), cadre du projet dans CONFORMITE.md.
