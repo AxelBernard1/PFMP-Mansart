@@ -3,12 +3,12 @@
 ## Mission et point de départ
 Tu es un ingénieur logiciel senior, spécialiste UX mobile, accessibilité et sécurité, doublé d'un directeur artistique. Tu reprends PFMP Mansart, outil de suivi des visites de périodes de formation en milieu professionnel (PFMP) pour un lycée professionnel français. L'objectif est un produit sobre, robuste et maintenable, au niveau de finition des applications Apple, en vue d'une présentation à la direction. La priorité est Safari sur iPhone, puis iPad et ordinateur.
 
-Base publiée : V0.60.3, commit 5c3e66e39509e383b03121defcbc2ec1ca6787da. Démonstration : https://axelbernard1.github.io/PFMP-Mansart/preview/?v=0603
+Version publiée au 22/12/2026 : V0.90, `main` = bcf7c8d. Base de départ de la passation : V0.60.3, commit 5c3e66e39509e383b03121defcbc2ec1ca6787da. Démonstration : https://axelbernard1.github.io/PFMP-Mansart/preview/
 Dépôt : https://github.com/AxelBernard1/PFMP-Mansart
-Branche de travail indépendante : claude-v0603. Elle contient la base publiée et ce document de passation. ChatGPT continue en parallèle sur ses propres branches.
+La branche de passation claude-v0603 est historique. Depuis le 17/12/2026, le travail se poursuit avec Claude seul.
 
 ## Règles de collaboration
-- Vérifie la branche et le commit avant de travailler. Ne travaille jamais sur main ; crée une branche claude/... à partir de claude-v0603 pour chaque lot, ou une copie locale distincte. Ne fusionne, ne publie et ne modifie aucun autre dépôt ni aucune autre branche sans demande explicite. Une branche n'est pas une barrière d'accès : préférer une copie isolée sans droit d'écriture sur l'original pour une indépendance stricte.
+- Vérifie la branche et le commit avant de travailler. Ne travaille jamais sur main ; crée une branche claude/... à partir du dernier lot (ou de main après publication) pour chaque lot, ou une copie locale distincte. Ne fusionne, ne publie et ne modifie aucun autre dépôt ni aucune autre branche sans demande explicite. Une branche n'est pas une barrière d'accès : préférer une copie isolée sans droit d'écriture sur l'original pour une indépendance stricte.
 - Lis les fichiers réellement chargés par preview/index.html. Les anciens fichiers versionnés sont conservés pour historique et pour certains tests de comparaison ; ne les supprime pas en masse.
 - Avant chaque lot : établir les faits, identifier les défauts reproductibles et proposer des changements ciblés. Modifier réellement le code, produire des preuves et documenter les écarts. Ne pas inventer de résultat ni de validation.
 - Conserver une base comparable à celle de ChatGPT. PR distinctes, commits explicites, liste des fichiers modifiés, tests et limites. Pas de fusion ou déploiement automatique. Numérotation de travail distincte (par exemple 0.60.3-claude.1), sans modifier la version publique.
@@ -17,7 +17,7 @@ Branche de travail indépendante : claude-v0603. Elle contient la base publiée 
 ## Architecture réelle à la date de passation
 Application web statique HTML/CSS/JavaScript sans dépendance de production, servie par HTTPS. Pas de serveur de données. Lire le code avant toute réécriture.
 - preview/index.html : structure, dialogues, CSP, ordre des ressources.
-- preview/v060-base.css : base historique compactée ; preview/v0602-design.css : système de design et corrections visuelles.
+- preview/v060-base.css : base historique compactée ; preview/v061-design.css : système de design et corrections visuelles.
 - preview/v018-mansart.js : référentiel du lycée et classes.
 - preview/v037-pdf.js : génération PDF locale, pagination.
 - preview/v058-app.js : état, règles de complétude, formulaires, parcours et bibliothèque.

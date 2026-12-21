@@ -462,3 +462,11 @@ done
 - `tools/compare-styles.cjs` : 7 formats par défaut au lieu de 3, navigateur local possible, attente avant la saisie dans la recherche (mesure instable : l'ancienne version différait d'elle-même). Un écart à 320 px venait du passage au 22/12/2026 entre deux mesures ; refait, identique.
 - Tests adaptés : nombre de règles de la base (493) et forme regroupée de la règle de focus. Aucun autre test modifié.
 - Limites : gain modeste, sans effet mesuré sur la vitesse ; états non parcourus couverts par la règle d'équivalence, pas par une mesure ; aucun essai sur iPhone physique. Modèle : Opus 5.6.
+
+## 0.60.3-claude.52 — V0.94 : documents à jour et essai iPhone court (branche claude/v094-documents, partie de claude/v093-allegement 345d52d)
+- Constat : 43 essais iPhone, aucun consigné, et un « essai court » noyé sous le tableau ; `README.md` réduit au titre ; `CLAUDE.md` annonçait la V0.60.3 comme base publiée et une feuille `v0602-design.css` qui n'est pas chargée.
+- `RECETTE-IPHONE.md` : essai court de dix points (E1 à E10, environ 20 minutes, durée estimée et non mesurée) placé en tête ; recette complète M01 à M43 conservée comme référence, identifiants inchangés ; historique des preuves remplacé par un renvoi à ce journal. Les critères M01 à M43 n'ont pas été revérifiés un à un.
+- `CLAUDE.md` : faits mis à jour (version publiée, point de départ d'une branche de lot, nom de la feuille de design). Règles de sécurité et de publication inchangées.
+- `README.md` complété ; V0.50 et V0.60 marqués « document historique » ; fiche direction et système de design à la version 0.94. `CONFORMITE.md` inchangé : les textes officiels n'ont pas été revérifiés.
+- Code : version affichée 0.94 seulement. Pas de dossier de présentation (choix du propriétaire).
+- Preuves : recette Node 538 contrôles ; parcours Chromium complet et axe 0 violation sur 27 états ; audit étendu 224 états. Modèle : Sonnet 5.6.

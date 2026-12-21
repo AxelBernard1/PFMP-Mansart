@@ -1,6 +1,6 @@
 # Recette iPhone avant présentation à la direction
 
-Version candidate 0.93 (versions de travail 0.60.3-claude.N consignées dans docs/CLAUDE-LOTS.md) — données fictives uniquement. Ce document est une procédure d'essai, pas une attestation de conformité ou un relevé de tests réalisés.
+Version candidate 0.94 (versions de travail 0.60.3-claude.N consignées dans docs/CLAUDE-LOTS.md) — données fictives uniquement. Ce document est une procédure d'essai, pas une attestation de conformité ou un relevé de tests réalisés.
 
 ## Conditions
 - Ouvrir la version candidate approuvée directement dans Safari sur iPhone, jamais un dossier réel.
@@ -8,7 +8,29 @@ Version candidate 0.93 (versions de travail 0.60.3-claude.N consignées dans doc
 - Vérifier au minimum un iPhone compact si disponible et un iPhone standard/grand. L'iPad et l'ordinateur restent secondaires.
 - Répéter en clair/sombre et avec la taille de lecture agrandie. Utiliser uniquement des identités et tracés inventés. Ne conserver ni diffuser de preuve contenant des données personnelles.
 
-## Parcours manuel
+## Essai court (environ 20 minutes) — à faire en premier
+Aucun essai sur iPhone physique n'est consigné à ce jour. Ces dix essais visent les nouveautés et les points que les contrôles automatiques ne peuvent pas établir. La version 0.94 n'est pas publiée et le site en ligne est en 0.90 : E2 et E9 portent sur des corrections de 0.91 et 0.92, à essayer seulement après publication. Les huit autres peuvent être faits dès maintenant.
+
+| ID | Faire | Attendu | Résultat |
+|---|---|---|---|
+| E1 (M03) | Nouvelle fiche : saisir avec le clavier, choisir la date, Créer la fiche | Pas de zoom forcé, rien de caché par le clavier ou le bouton | Non testé |
+| E2 (M40) | iPhone en paysage : ouvrir la fiche, puis le parcours guidé et répondre | Question et au moins trois réponses visibles sans défiler ; rien sous l’encoche | Non testé |
+| E3 (M38) | En paysage : signer les trois personnes, annuler un tracé | Cadre, boutons et état visibles sans défiler | Non testé |
+| E4 (M06) | Tourner l’iPhone pendant et entre deux tracés | Tracés terminés conservés, seul le tracé interrompu disparaît | Non testé |
+| E5 (M24) | Pendant une signature, verrouiller l’iPhone puis revenir | Masque au retour ; « Reprendre » rouvre une signature vierge | Non testé |
+| E6 (M20) | Vérifier la fiche, signatures, Préparer le PDF, ouvrir et partager | PDF lisible ; « Retour » ramène au Document de visite | Non testé |
+| E7 (M33) | Toucher des lignes, des dates, des en-têtes, fermer une fenêtre | Aucun cadre ni rond bleu qui reste | Non testé |
+| E8 (M43) | Menu de Safari : texte à 150 %, puis 200 % | Aucun contenu perdu ni bouton hors d’atteinte | Non testé |
+| E9 (M42) | Mes classes : ajouter un élève fictif | Message visible au-dessus de la fenêtre | Non testé |
+| E10 (M27) | Fiche en cours, Safari 15 à 30 minutes en arrière-plan | Noter si la page se recharge et la fiche se perd (limite connue) | Non testé |
+
+## Essai VoiceOver conseillé (15 minutes)
+1. Réglages de l’iPhone > Accessibilité > Raccourci > VoiceOver, pour l’activer et l’arrêter par trois appuis sur le bouton latéral.
+2. Balayer vers la droite pour avancer, toucher deux fois pour activer, tourner deux doigts pour ouvrir le rotor et choisir « Titres », puis balayer vers le bas.
+3. Suivre M41, M42, puis M25 et M12. Noter ce qui est réellement prononcé, surtout si un bouton est lu sans nom ou deux fois.
+4. La signature se trace au doigt : avec VoiceOver, arrêter la lecture par le raccourci avant de signer, puis la réactiver. Noter si cela gêne la visite.
+
+## Recette complète (référence, avant une présentation)
 | ID | Action | Critère d'acceptation | Résultat |
 |---|---|---|---|
 | M01 | Accueil, Nouvelle fiche, configuration Mes classes | Action évidente, aucun débordement, sélection conservée pendant la session | Non testé |
@@ -55,27 +77,8 @@ Version candidate 0.93 (versions de travail 0.60.3-claude.N consignées dans doc
 | M42 | VoiceOver : Mes classes, ajouter un élève fictif ; appréciation : vider le texte puis « Utiliser cette proposition » (0.92) | Le message apparaît au-dessus de la fenêtre et il est annoncé | Non testé |
 | M43 | Safari, menu de la page : texte à 150 %, puis 200 % ; accueil, vue d’ensemble, parcours guidé, Nouvelle fiche (0.92) | Aucun contenu perdu ni bouton hors d’atteinte ; noter les écarts | Non testé |
 
-## Essai court conseillé (20 minutes)
-Dans cet ordre : M28, M29, M30, M18, M20, M06, M24, M22, M21, M27. Noter pour chacun « conforme » ou l’écart observé, avec modèle d’iPhone et version d’iOS.
-
-## Essai VoiceOver conseillé (15 minutes)
-1. Réglages de l’iPhone > Accessibilité > Raccourci > VoiceOver, pour l’activer et l’arrêter par trois appuis sur le bouton latéral.
-2. Balayer vers la droite pour avancer, toucher deux fois pour activer, tourner deux doigts pour ouvrir le rotor et choisir « Titres », puis balayer vers le bas.
-3. Suivre M41, M42, puis M25 et M12. Noter ce qui est réellement prononcé, surtout si un bouton est lu sans nom ou deux fois.
-4. La signature se trace au doigt : avec VoiceOver, arrêter la lecture par le raccourci avant de signer, puis la réactiver. Noter si cela gêne la visite.
-
 ## Gestion des anomalies
 Consigner l'ID, le résultat observé, les étapes de reproduction, le modèle et la version iOS, sans donnée réelle. Une perte de saisie, une erreur de signature, un défaut de confidentialité ou un parcours bloqué empêche la validation. Le contrôle automatique WebKit ne remplace ni Safari sur iPhone physique, ni un audit RGAA, ni l'accord du responsable du traitement.
 
 ## État des preuves automatiques
-V0.60.1 : [CI 50163546942](https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/50163546942), 342 contrôles et les trois parcours WebKit réussis (320×568, 390×844, 430×932). Archive 17165754444 : 21 captures et 6 PDF fictifs. La revue de la capture compacte a révélé un recouvrement de formulaire par la barre de création ; V0.60.2 retire ce positionnement fixe au défilement et ajoute un contrôle de géométrie et d’accessibilité de la date. Vérifier le dernier CI avant publication. Aucun résultat de recette physique n'est déclaré acquis.
-
-V0.60.3 : [CI 50164986820](https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/50164986820), 342 contrôles et trois parcours WebKit réussis, rotation simulée incluse. Les preuves des versions de travail Claude sont consignées dans docs/CLAUDE-LOTS.md. Aucun essai sur iPhone physique n'est consigné à ce jour : le tableau ci-dessus reste à remplir lors d'un essai réel.
-
-V0.75 (candidate) : preuves automatiques des versions 0.71 à 0.75 dans docs/CLAUDE-LOTS.md (CI WebKit des branches claude/v071-allegement à claude/v075-consolidation). Les essais M18 à M27 couvrent les évolutions 0.67 à 0.74. Aucun essai physique consigné à ce jour.
-
-V0.80 (candidate) : essais M28 à M31 ajoutés pour les évolutions 0.76 à 0.79 ; le contrôle automatique des dates françaises couvre les 27 états audités (navigateur de test réglé en anglais). Aucun essai physique consigné à ce jour.
-V0.90 (candidate) : essais M32 à M39 ajoutés pour les évolutions 0.82 à 0.90. Ordre conseillé sur iPhone : M38, M33, M34, M35, M06. Aucun essai physique consigné à ce jour.
-V0.91 (candidate) : essai M40 ajouté. Ordre conseillé sur iPhone : M38, M40, M33, M34, M35, M06. Aucun essai physique consigné à ce jour.
-V0.92 (candidate) : essais M41 à M43 et guide VoiceOver ajoutés. Aucun essai physique consigné à ce jour.
-V0.93 (candidate) : allègement sans changement visible, aucun essai ajouté. Aucun essai physique consigné à ce jour.
+Les preuves de chaque version (contrôles, parcours navigateur, CI WebKit) sont consignées dans [CLAUDE-LOTS.md](CLAUDE-LOTS.md). Elles ne remplacent aucun essai physique, et aucun essai physique n'est consigné à ce jour.
