@@ -533,3 +533,10 @@ done
 - Tests : nouveau `tests/pfmp-visits.test.cjs` (29 contrôles, dans la CI) ; `review100` (parcours complet à 4 formats) ; audits étendus aux nouvelles fenêtres. Contrôles de l'ancien accueil adaptés au nouveau comportement.
 - Preuves locales : recette Node 615 contrôles ; parcours Chromium réussi ; axe 0 violation sur 32 états ; audit étendu 252 états sans écart. CI WebKit [51103028130](https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/51103028130) réussie (commit 1375682). Ressources initiales 408 323 octets sur 409 600.
 - Limites : **il reste 1 277 octets de marge** : alléger ou charger le PDF à la demande avant le lot 1.0-C. Aucun essai sur iPhone physique ni VoiceOver. Version affichée inchangée (0.98) jusqu'à la publication. Modèle : Opus 5.6.
+
+## 0.60.3-claude.58 — Lot 1.0-C, étape 1 : allègement (branche claude/v100c-bilan-classe, partie de claude/v100b-suivi-visites)
+- Objet : retrouver de la marge avant le bilan de classe. Outils `prune-dead-selectors`, `merge-rules` et `factor-selectors` appliqués aux deux feuilles, sans changement visible.
+- Résultat : ressources initiales 408 323 → 407 664 octets (1 936 octets de marge). Gain faible : les styles sont déjà compacts. Code inutilisé : aucun trouvé dans les scripts.
+- Piste principale, à valider par le propriétaire : « Planning et bilan » (Réglages) fait double emploi avec « Mes visites » et le futur bilan ; son retrait libérerait environ 4,6 Ko.
+- Preuves locales : styles calculés identiques sur 37 états à 390 × 844 et à 1024 × 768 (320 × 568 non mené à terme) ; recette Node ; parcours Chromium ; axe 0 violation.
+- Maquettes du bilan (accès, fenêtre, PDF) ajoutées au canvas des maquettes 1.0, non validées à cette date. Modèle : Opus 5.6.
