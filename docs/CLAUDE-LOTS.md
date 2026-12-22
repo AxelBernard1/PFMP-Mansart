@@ -470,3 +470,17 @@ done
 - `README.md` complété ; V0.50 et V0.60 marqués « document historique » ; fiche direction et système de design à la version 0.94. `CONFORMITE.md` inchangé : les textes officiels n'ont pas été revérifiés.
 - Code : version affichée 0.94 seulement. Pas de dossier de présentation (choix du propriétaire).
 - Preuves : recette Node 538 contrôles ; parcours Chromium complet et axe 0 violation sur 27 états ; audit étendu 224 états. CI WebKit [50929832592](https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/50929832592) réussie (commit 0c8399a). Modèle : Sonnet 5.6.
+
+## 0.60.3-claude.53 — V0.95 : revue complète avant publication (branche claude/v095-revue, partie de claude/v094-documents ee6555a)
+- Méthode : relecture des changements de code depuis la version en ligne (0.90), captures de 37 écrans à 320, 390, 844 et 1440 px, puis un contrôle (`review95`, `tests/pfmp-browser.test.cjs`, six formats) écrit avant correction et en échec sur chacun des points ci-dessous.
+- Défauts corrigés :
+  1. deux messages rapprochés : le premier s'affichait à la place du dernier (régression de la 0.92), et un message disparaissait avec sa fenêtre ; il reste désormais visible, sauf sous le masque de confidentialité ;
+  2. fiche élève, « Évolution des critères » : dates affichées « 2026-12-10 » au lieu de « 10/12/2026 » (contraire à la règle des dates françaises ; non vu jusqu'ici car il faut deux visites complètes) ;
+  3. Mes classes, dès 650 px de large : ligne « Mes classes » réduite, valeur au milieu ;
+  4. accueil, à partir de 768 px environ : logo et icônes décalés par rapport au titre et au contenu ;
+  5. écran masqué entre 381 et 600 px de large : bande vide à droite du panneau ;
+  6. en sombre, Nouvelle fiche et visite : choix actif plus foncé que le fond ; même gris que dans Mes fiches désormais (changement visible, sans maquette préalable) ;
+  7. accords : « 0 fiche », « 0 classe sélectionnée », plus de « élément(s) » ni « critère(s) » à l'écran ; guillemets insécables dans l'aide CSV.
+- Fichiers : `v058-app.js`, `v036-classes.js`, `v0603-interface.js` (texte seulement, contrôleur de signature inchangé), `index.html`, fin de `v061-design.css`, `pfmp-browser.test.cjs` (dont l'attente « 0 fiches » devenue « 0 fiche »). `v037-pdf.js` inchangé.
+- Preuves : recette Node 538 contrôles ; parcours Chromium complet ; axe 0 violation sur 27 états ; audit étendu 224 états ; racine 12 contrôles ; PDF fictifs complet et provisoire relus en image. Ressources initiales 375 598 octets sur 409 600.
+- Limites : aucun essai sur iPhone physique, aucun audit RGAA, aucun essai VoiceOver. Modèle : Opus 5.6.

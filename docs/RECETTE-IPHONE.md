@@ -1,6 +1,6 @@
 # Recette iPhone avant présentation à la direction
 
-Version candidate 0.94 (versions de travail 0.60.3-claude.N consignées dans docs/CLAUDE-LOTS.md) — données fictives uniquement. Ce document est une procédure d'essai, pas une attestation de conformité ou un relevé de tests réalisés.
+Version candidate 0.95 (versions de travail 0.60.3-claude.N consignées dans docs/CLAUDE-LOTS.md) — données fictives uniquement. Ce document est une procédure d'essai, pas une attestation de conformité ou un relevé de tests réalisés.
 
 ## Conditions
 - Ouvrir la version candidate approuvée directement dans Safari sur iPhone, jamais un dossier réel.
@@ -9,7 +9,7 @@ Version candidate 0.94 (versions de travail 0.60.3-claude.N consignées dans doc
 - Répéter en clair/sombre et avec la taille de lecture agrandie. Utiliser uniquement des identités et tracés inventés. Ne conserver ni diffuser de preuve contenant des données personnelles.
 
 ## Essai court (environ 20 minutes) — à faire en premier
-Aucun essai sur iPhone physique n'est consigné à ce jour. Ces dix essais visent les nouveautés et les points que les contrôles automatiques ne peuvent pas établir. La version 0.94 n'est pas publiée et le site en ligne est en 0.90 : E2 et E9 portent sur des corrections de 0.91 et 0.92, à essayer seulement après publication. Les huit autres peuvent être faits dès maintenant.
+Aucun essai sur iPhone physique n'est consigné à ce jour. Ces dix essais visent les nouveautés et les points que les contrôles automatiques ne peuvent pas établir. La version 0.95 n'est pas publiée et le site en ligne est en 0.90 : E2 et E9 portent sur des corrections de 0.91 et 0.92, à essayer seulement après publication. Les huit autres peuvent être faits dès maintenant.
 
 | ID | Faire | Attendu | Résultat |
 |---|---|---|---|
