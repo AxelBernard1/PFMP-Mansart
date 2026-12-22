@@ -551,3 +551,12 @@ done
 - Fichiers : `v100-visites.js`, `v037-pdf.js`, `v022-organisation.js`, `v0603-interface.js`, `v061-design.css`, `index.html`. Contrôleur de signature inchangé, rendu de la fiche PDF inchangé (contrôles existants conservés).
 - Preuves locales : recette Node 686 contrôles (bilans de 2, 12 et 100 élèves) ; parcours Chromium ; axe 0 violation sur 33 états ; audit étendu 259 états ; bilans de 12 et 36 élèves relus en image. Ressources initiales 409 286 octets sur 409 600. CI WebKit [51116305824](https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/51116305824) réussie (commit dfa8710).
 - Limites : **314 octets de marge** ; prochaine piste, charger le module PDF seulement à la demande. Aucun essai sur iPhone physique ni VoiceOver. Version affichée inchangée (0.98), rien n'est publié. Modèle : Opus 5.6.
+
+## 0.60.3-claude.60 — Lot 1.0-D, étape 1 : module PDF chargé après l'affichage (branche claude/v100d-pdf-a-la-demande, partie de claude/v100c-bilan-classe)
+- Demande validée par le propriétaire le 22/12/2026. Bilan de classe (lot 1.0-C) validé le même jour.
+- Choix : un chargement seulement au moment du besoin aurait empêché de préparer le PDF sans réseau en entreprise, alors que cela fonctionnait. `v037-pdf.js` est donc chargé en arrière-plan juste après l'affichage, et redemandé au retour du réseau ou à la préparation d'un PDF s'il n'est pas encore là.
+- Si le module n'a jamais pu être chargé : « Impossible de préparer le PDF : vérifiez la connexion, puis réessayez. » ; la saisie reste intacte.
+- Résultat : ressources initiales 409 286 → 393 313 octets (limite 409 600, marge 16 287). Le volume total téléchargé ne baisse pas : les 16 482 octets du module arrivent après l'affichage, avec leur propre limite de 24 Kio.
+- Fichiers : `index.html`, `v058-app.js` (`pdfReady`), `v0603-interface.js`, `v100-visites.js`. `v037-pdf.js`, contrôleur de signature et styles inchangés. Politique de sécurité (CSP) inchangée.
+- Preuves locales : nouveau `reviewLazyPDF` (réseau coupé après ouverture, module bloqué, nouvel essai), en échec sur le code précédent ; recette Node 688 contrôles ; parcours Chromium ; axe 0 violation sur 33 états ; audit étendu 259 états ; racine 12 contrôles. CI WebKit : CI_ICI.
+- Limites : coupure de réseau simulée, non essayée sur iPhone physique. Rien n'est publié. Modèle : Opus 5.6.

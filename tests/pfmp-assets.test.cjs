@@ -10,7 +10,11 @@ check(styles.length===2,'two local stylesheets');
 check(/^v\d+-base\.css$/.test(styles[0])&&/^v\d+-design\.css$/.test(styles[1]),'cascade order');
 check(!/<style\b/i.test(html),'no inline stylesheet');
 check((html.match(/<link\b[^>]*rel="stylesheet"/g)||[]).length===styles.length,'all styles local');
-check(scripts.length===9,'nine active scripts');
+check(scripts.length===8,'eight initial scripts');
+// V1.0 : modules chargés après l’affichage, avec leur propre limite.
+const deferred=scripts.flatMap(f=>[...read(f).matchAll(/\.src='\.\/([^']+\.js)'/g)].map(m=>m[1]));
+check(deferred.length===1&&/^v\d+-pdf\.js$/.test(deferred[0])&&!scripts.includes(deferred[0]),'seul le module PDF est différé');
+const later=deferred.reduce((a,f)=>a+Buffer.byteLength(read(f),'utf8'),0);check(later<=24*1024,'modules différés : 24 Kio');
 const files=['index.html',...styles,...scripts];
 check(new Set(files).size===files.length,'unique resources');
 const sizes=Object.fromEntries(files.map(f=>[f,Buffer.byteLength(read(f),'utf8')]));
@@ -19,4 +23,4 @@ check(styles.every(f=>!/@import\b|url\s*\(/i.test(read(f))),'no stylesheet asset
 const total=Object.values(sizes).reduce((a,b)=>a+b,0);
 check(total<=400*1024,'uncompressed initial resource budget 400 KiB (300 Kio jusqu’en V0.64, 350 Kio jusqu’en V0.69, 370 Kio jusqu’en V0.76 ; relevé en V0.77 : décision du propriétaire, optimisation prévue plus tard)');
 check(html.includes("connect-src 'none'")&&html.includes("form-action 'none'"),'network protections retained');
-console.log(n+' asset budget checks passed; raw UTF-8 bytes: '+JSON.stringify(sizes)+'; total '+total+' (not transfer or timing measurement).');
+console.log(n+' asset budget checks passed; raw UTF-8 bytes: '+JSON.stringify(sizes)+'; total '+total+'; après affichage '+later+' (not transfer or timing measurement).');

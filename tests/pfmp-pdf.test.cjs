@@ -4,7 +4,7 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const root=path.join(__dirname,'..','preview');
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
-const active=html.match(/<script src="\.\/(v\d+-pdf\.js)"><\/script>/)?.[1];
+const active=fs.readFileSync(path.join(root,html.match(/<script src="\.\/(v\d+-app\.js)"><\/script>/)[1]),'utf8').match(/\.src='\.\/(v\d+-pdf\.js)'/)?.[1]; // V1.0 : chargé par l’application après l’affichage;
 assert.ok(active,'active PDF generator');
 const source=fs.readFileSync(path.join(root,active),'utf8');
 const sandbox=vm.createContext({TextEncoder,Blob,atob});

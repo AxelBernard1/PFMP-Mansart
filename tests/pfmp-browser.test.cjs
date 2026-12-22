@@ -765,6 +765,24 @@ async function review98(browser,origin){
  }finally{await context.close()}
 }
 // V1.0-B : suivi des visites, du choix des classes à la visite faite. Horloge fixée au lundi 11/01/2027, navigateur en anglais.
+// V1.0 : module PDF chargé après l'affichage. Réseau coupé ensuite : le PDF se prépare toujours. Module jamais reçu : message clair, saisie intacte, nouvel essai possible.
+async function reviewLazyPDF(browser,origin){
+ const context=await browser.newContext({viewport:{width:390,height:844}});
+ const prepare=async p=>{await p.evaluate(()=>showReview());await p.click('#reviewPDF')},ready=p=>p.waitForSelector('#finishLinks:not([hidden])',{timeout:8000});
+ const enter=p=>p.evaluate(()=>{d.student='ÉLÈVE FICTIF 03';displayScreen('visit');setMode('overview')});
+ try{
+  let page=await context.newPage();await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
+  assert.equal(await page.locator('head script[src$="-pdf.js"], body script[src$="-pdf.js"]').evaluateAll(l=>l.filter(s=>!s.async).length),0,'module PDF absent des scripts qui bloquent l’affichage');
+  await page.waitForFunction(()=>typeof buildVisitPDF==='function',null,{timeout:8000});await enter(page);
+  await context.setOffline(true);await prepare(page);await ready(page);await context.setOffline(false);await page.close();
+  page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.route('**/*-pdf.js',r=>r.abort());await page.goto(origin+'/',{waitUntil:'load'});await enter(page);await prepare(page);
+  await page.waitForFunction(()=>/Impossible de préparer le PDF/.test(document.getElementById('finishState').textContent),null,{timeout:8000});
+  assert.match(await page.locator('#finishState').textContent(),/connexion/,'cause indiquée');assert.equal(await page.evaluate(()=>d.student),'ÉLÈVE FICTIF 03','saisie intacte');assert.deepEqual(errors,[],'aucune erreur non traitée');
+  await page.unroute('**/*-pdf.js');await page.click('#finishClose');await prepare(page);await ready(page);
+  assert.equal(await page.evaluate(()=>document.querySelectorAll('script[src$="-pdf.js"]').length),1,'module chargé une seule fois');
+  console.log('PASS '+engineName+': module PDF après affichage, réseau coupé, nouvel essai');
+ }finally{await context.close()}
+}
 async function review100(browser,origin,width,height){
  const context=await browser.newContext({locale:'en-US',timezoneId:'Europe/Paris',viewport:{width,height},reducedMotion:'reduce'}),page=await context.newPage(),errors=[];page.setDefaultTimeout(12000);page.on('pageerror',e=>errors.push(e.message));let answer=true;page.on('dialog',d=>answer?d.accept():d.dismiss());
  try{
@@ -804,7 +822,7 @@ async function review100(browser,origin,width,height){
 (async()=>{
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});
  const browser=await playwright[engine].launch({headless:true,...launchOptions});
- try{const origin='http://127.0.0.1:'+server.address().port;const failures=[];for(const [w,h] of [[320,568],[390,844],[430,932]]){try{await run(browser,origin,w,h)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err)}}for(const [w,h] of [[320,568],[390,844],[844,390],[1024,768]]){try{await review100(browser,origin,w,h)}catch(err){failures.push(w+'×'+h+' (suivi)');console.error('FAIL suivi '+w+'×'+h,err)}}for(const [w,h] of [[1024,768],[1440,900]]){try{await wide(browser,origin,w,h)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err)}}for(const [w,h,phone] of [[932,370,true],[844,390,true],[750,342,true],[667,331,true],[820,1180,false]]){try{await rotated(browser,origin,w,h,phone)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err)}}for(const [w,h] of [[320,568],[390,844],[768,1024],[844,390],[1024,768],[1440,900]]){try{await review95(browser,origin,w,h)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err.message)}}for(const [w,h] of [[320,568],[390,844],[844,390],[667,331],[1024,768]]){try{await review97(browser,origin,w,h)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err.message)}}try{await review98(browser,origin)}catch(err){failures.push('PDF');console.error('FAIL PDF',err.message)}assert.deepEqual(failures,[],'all screen sizes must pass');
+ try{const origin='http://127.0.0.1:'+server.address().port;const failures=[];for(const [w,h] of [[320,568],[390,844],[430,932]]){try{await run(browser,origin,w,h)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err)}}for(const [w,h] of [[320,568],[390,844],[844,390],[1024,768]]){try{await review100(browser,origin,w,h)}catch(err){failures.push(w+'×'+h+' (suivi)');console.error('FAIL suivi '+w+'×'+h,err)}}for(const [w,h] of [[1024,768],[1440,900]]){try{await wide(browser,origin,w,h)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err)}}for(const [w,h,phone] of [[932,370,true],[844,390,true],[750,342,true],[667,331,true],[820,1180,false]]){try{await rotated(browser,origin,w,h,phone)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err)}}for(const [w,h] of [[320,568],[390,844],[768,1024],[844,390],[1024,768],[1440,900]]){try{await review95(browser,origin,w,h)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err.message)}}for(const [w,h] of [[320,568],[390,844],[844,390],[667,331],[1024,768]]){try{await review97(browser,origin,w,h)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err.message)}}try{await reviewLazyPDF(browser,origin)}catch(err){failures.push('module PDF');console.error('FAIL module PDF',err.message)}try{await review98(browser,origin)}catch(err){failures.push('PDF');console.error('FAIL PDF',err.message)}assert.deepEqual(failures,[],'all screen sizes must pass');
   if(axeSource){
    if(process.env.PFMP_AXE_REPORT)await fs.writeFile(process.env.PFMP_AXE_REPORT,JSON.stringify(axeFindings,null,1));
    const byRule={};for(const f of axeFindings)(byRule[f.rule+' ('+f.impact+')']??=new Set()).add(f.screen+'@'+f.size);

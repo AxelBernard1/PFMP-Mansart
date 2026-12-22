@@ -7,6 +7,8 @@ let n=0;const ok=(v,m)=>{assert.ok(v,m);n++};
 const SCHOOL='Lycée François Mansart';
 const html=read('preview/index.html');
 const active=[...html.matchAll(/<script src="\.\/([^"]+)"><\/script>/g)].map(m=>m[1]);
+// V1.0 : le module PDF est chargé par l’application après l’affichage.
+for(const f of [...active])active.push(...[...read('preview/'+f).matchAll(/\.src='\.\/([^']+\.js)'/g)].map(m=>m[1]));
 const sources=Object.fromEntries(active.map(f=>[f,read('preview/'+f)]));
 const all=html+Object.values(sources).join('\n');
 // 1. Un seul nom d'établissement dans l'application active.
