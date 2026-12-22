@@ -11,7 +11,7 @@ Démonstration du suivi pédagogique des périodes de formation en milieu profes
 - Masquage visuel de l'écran, sauvegarde de démonstration chiffrée et absence de conservation volontaire des fiches au rechargement.
 
 ## Preuves techniques disponibles
-État au 22/12/2026. La version publiée est la V0.90 (`main`, commit `bcf7c8d`, [CI 50895767309](https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/50895767309)). La V0.95, candidate, n'est pas publiée ; sa CI est consignée dans CLAUDE-LOTS.md.
+État au 22/12/2026. La version publiée est la V0.95 (branche `main`) ; ses CI sont consignées dans CLAUDE-LOTS.md.
 
 - 538 contrôles automatisés hors navigateur, rejoués sur le poste de travail.
 - Parcours navigateur à dix formats : trois tailles d'iPhone en portrait, iPad, ordinateur et iPhone en paysage.
