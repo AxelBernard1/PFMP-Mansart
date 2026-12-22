@@ -47,6 +47,7 @@ Sources de référence : WCAG 2.2, critères 1.4.3 et 1.4.11 (https://www.w3.org
 Identité tirée du logo du lycée, vocabulaire du plan et du formulaire :
 - faisceau vert oblique sous l'en-tête, jusqu'au bord droit ; c'est la seule couleur, avec le brun de l'avertissement de démonstration ;
 - cartouche à filets noirs : élève en premier, puis entreprise, période, métier, personnes ;
-- titres de rubrique en marge, contenu sur une colonne ; un filet noir par rubrique, des filets gris entre les lignes ;
+- titres de rubrique en marge, contenu sur une colonne ; les rubriques sont séparées par du blanc, jamais par un filet (décision du propriétaire, 22/12/2026) ;
+- points de conduite entre chaque critère et ses cases, comme sur un formulaire imprimé ;
 - cases de formulaire : noire pour la réponse, vide sinon ; « Non observé » à l'écart et en gris, car ce n'est pas un niveau. Lisible en noir et blanc ;
 - gras réservé au titre, à l'élève, aux rubriques et à l'appréciation globale. Pas de fond coloré, de numéro décoratif ni d'arrondi.

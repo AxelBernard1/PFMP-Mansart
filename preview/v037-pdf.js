@@ -1,9 +1,9 @@
 /* Générateur documentaire autonome : aucun accès au dossier actif. */
 async function buildVisitPDF({snapshot,sections,missingCount,profile},{imageLoad,document}){
- // V0.96 : identité tirée du logo du lycée — traits noirs, faisceau vert oblique, cartouche de plan ; titres de rubrique en marge.
+ // V0.96 : identité tirée du logo du lycée — traits noirs, faisceau vert oblique, cartouche de plan ; titres de rubrique en marge, séparés par du blanc et non par des filets.
  const W=595.28,H=841.89,M=40,R=W-M,X=152,CW=R-X,BOTTOM=H-54,pages=[],images=[];let page,y,logo=null,sectionTitle='',mark=null;
  if(snapshot.logo){let im=await imageLoad(snapshot.logo);if(im){let bytes=Uint8Array.from(atob(snapshot.logo.split(',')[1]),x=>x.charCodeAt(0));logo={id:images.length,w:im.naturalWidth,h:im.naturalHeight};images.push({bytes,w:logo.w,h:logo.h})}}
- const colors={ink:'0.09 0.09 0.09',muted:'0.36 0.36 0.36',green:'0.41 0.71 0.22',hair:'0.80 0.80 0.80',box:'0.60 0.60 0.60',notice:'0.62 0.20 0.08'};
+ const colors={ink:'0.09 0.09 0.09',muted:'0.36 0.36 0.36',green:'0.41 0.71 0.22',box:'0.60 0.60 0.60',notice:'0.62 0.20 0.08'};
  // PDF WinAnsi font encoding, with safe fallback for characters outside Windows-1252.
  const extra={'€':128,'‚':130,'ƒ':131,'„':132,'…':133,'†':134,'‡':135,'ˆ':136,'‰':137,'Š':138,'‹':139,'Œ':140,'Ž':142,'‘':145,'’':146,'“':147,'”':148,'•':149,'–':150,'—':151,'˜':152,'™':153,'š':154,'›':155,'œ':156,'ž':158,'Ÿ':159};
  // Hors Windows-1252 : lettre de base sans accent (Ş → S, ł → l), symboles et emoji retirés, « ? » en dernier recours.
@@ -40,10 +40,9 @@ async function buildVisitPDF({snapshot,sections,missingCount,profile},{imageLoad
   }
  }
  const margin=(t,size=10.5)=>wrap(t,X-M-14,size,true);
- function open(t,note){rect(M,y,W-2*M,1,colors.ink);const l=margin(t);lines(l,M,y+15,12.5,10.5,true,colors.ink);if(note)text(note,M,y+15+l.length*12.5,8,false,colors.muted);mark={page,bottom:y+12+l.length*12.5+(note?10:0)};y+=4}
- function close(){if(mark&&mark.page===page)y=Math.max(y,mark.bottom);y+=9}
+ function open(t,note){const l=margin(t);lines(l,M,y+15,12.5,10.5,true,colors.ink);if(note)text(note,M,y+15+l.length*12.5,8,false,colors.muted);mark={page,bottom:y+12+l.length*12.5+(note?10:0)};y+=4}
+ function close(){if(mark&&mark.page===page)y=Math.max(y,mark.bottom);y+=20}
  function continuation(){newPage();if(sectionTitle)open(sectionTitle,'(suite)')}
- function hair(x=X){rect(x,y,R-x,.5,colors.hair)}
  function paragraph(label,value,size=10){const lead=size+4.5,body=wrap(value,CW-4,size),head=wrap(label,CW-4,8.5);if(y+head.length*11+2*lead+6>BOTTOM)continuation();lines(head,X,y+11,11,8.5,false,colors.muted);y+=head.length*11+4;for(const l of body){if(y+lead>BOTTOM){continuation();text((head.length>1?head[0]+'…':head[0])+' (suite)',X,y+11,8.5,false,colors.muted);y+=15}text(l,X,y+size,size,false,colors.ink);y+=lead}y+=5}
  // Les réponses courtes sont en regard de leur intitulé, les textes libres sur toute la colonne.
  const LW=154,isLong=v=>String(v).includes('\n')||wrap(v,CW-LW-8,10).length>2;
@@ -64,23 +63,25 @@ async function buildVisitPDF({snapshot,sections,missingCount,profile},{imageLoad
  const GAP=10,COL=42,apart=scale=>scale[scale.length-1]==='Non observé';
  function columns(scale){const total=COL*scale.length+(apart(scale)?GAP:0),start=R-total;return {start,x:i=>start+i*COL+(apart(scale)&&i===scale.length-1?GAP:0)+COL/2}}
  function scaleHead(scale){const c=columns(scale),head=scale.map(h=>h.split(' '));const n=Math.max(...head.map(h=>h.length));head.forEach((h,i)=>h.forEach((l,j)=>text(l,c.x(i)-advance(l,7,false)/2,y+9+(n-h.length+j)*8,7,false,colors.ink)));y+=n*8+6}
+ // Points de conduite, calés à droite pour rester alignés d’une ligne à l’autre.
+ function leader(label,top,to){const from=X+advance(label,9,false)+6;if(to>from)page.cmd.push(`q ${colors.box} RG .9 w 1 J [0 4] 0 d ${to.toFixed(2)} ${(H-top).toFixed(2)} m ${from.toFixed(2)} ${(H-top).toFixed(2)} l S Q\n`)}
  const ratingHeight=(label,scale)=>Math.max(16,wrap(label,columns(scale).start-X-6,9).length*11+5);
- function ratingTable(rows,scale){const c=columns(scale);scaleHead(scale);for(const [label,val] of rows){const l=wrap(label,c.start-X-6,9),h=ratingHeight(label,scale);if(y+h>BOTTOM){continuation();scaleHead(scale)}hair();lines(l,X,y+11.2,11,9,false,colors.ink);const at=scale.indexOf(val);scale.forEach((v,i)=>{const bx=c.x(i)-4,by=y+h/2-4;if(i===at)rect(bx-.3,by-.3,8.6,8.6,v==='Non observé'?colors.muted:colors.ink);else stroke(bx,by,8,8,colors.box,.5)});y+=h}}
+ function ratingTable(rows,scale){const c=columns(scale);scaleHead(scale);for(const [label,val] of rows){const l=wrap(label,c.start-X-6,9),h=ratingHeight(label,scale);if(y+h>BOTTOM){continuation();scaleHead(scale)}leader(l[l.length-1],y+11+(l.length-1)*11,c.x(0)-12);lines(l,X,y+11.2,11,9,false,colors.ink);const at=scale.indexOf(val);scale.forEach((v,i)=>{const bx=c.x(i)-4,by=y+h/2-4;if(i===at)rect(bx-.3,by-.3,8.6,8.6,v==='Non observé'?colors.muted:colors.ink);else stroke(bx,by,8,8,colors.box,.5)});y+=h}}
  const strongRow=label=>label==='Appréciation globale';
  function split(s){const rated=s.scale?s.rows.filter(r=>r[3]):[];return {rated,plain:s.rows.filter(r=>!(r[3]&&s.scale)&&!r[2]&&(r[1]||r[0]!=='Nom, fonction, cachet ou remarque')).map(([l,v])=>[l,l==='Date de la visite'?isoDate(v):v])}}
- function sectionHeight(s){const {rated,plain}=split(s);return 13+(rated.length?22+rated.reduce((t,r)=>t+ratingHeight(r[0],s.scale),0):0)+plain.reduce((t,r)=>t+rowHeight(r[0],r[1],strongRow(r[0])),0)}
+ function sectionHeight(s){const {rated,plain}=split(s);return 13+(rated.length?22+rated.reduce((t,r)=>t+ratingHeight(r[0],s.scale),0):0)+plain.reduce((t,r)=>t+rowHeight(r[0],r[1],strongRow(r[0]))+(r[1]&&isLong(r[1])?5:0),0)}
  // Une rubrique courte reste entière sur une page ; une longue démarre avec au moins ses premières lignes.
  function start(s,extra=0){const need=Math.max(sectionHeight(s)+extra,margin(s.title).length*12.5+16);if(y+(need<=190?need:110)>BOTTOM)newPage();sectionTitle=s.title;open(s.title)}
  newPage();for(const [i,s] of sections.entries()){const {rated,plain}=split(s);
   if(i===0){cartouche(s.rows);continue}
   const sign=s.rows.filter(r=>r[2]),boxH=92;start(s,sign.length?boxH+6:0);
-  if(rated.length)ratingTable(rated,s.scale);plain.forEach(([label,val],n)=>{if(n||rated.length)hair();row(label,val,strongRow(label))});
+  if(rated.length)ratingTable(rated,s.scale);plain.forEach(([label,val],n)=>{if(n&&val&&isLong(val))y+=5;row(label,val,strongRow(label))});
   if(sign.length){y+=4;if(y+boxH>BOTTOM)continuation();const cw=(CW-16)/3,names=[['Tuteur','Tuteur'],['Enseignant','Enseignant référent'],['Élève','Élève']],who=identityRows(sections[0].rows);
-   for(const [j,[label,val]] of sign.entries()){const x=X+j*(cw+8);stroke(x,y,cw,boxH,colors.box,.5);rect(x-.25,y,cw+.5,1.4,colors.ink);const field=names.find(n=>label.startsWith(n[0]))?.[1],name=who.find(r=>r[0]===field)?.[1];text(clip(label,cw-12,8.5,true),x+7,y+14,8.5,true,colors.ink);if(name)text(clip(name,cw-12,8),x+7,y+25,8,false,colors.muted);
+   for(const [j,[label,val]] of sign.entries()){const x=X+j*(cw+8);stroke(x,y,cw,boxH,colors.box,.5);const field=names.find(n=>label.startsWith(n[0]))?.[1],name=who.find(r=>r[0]===field)?.[1];text(clip(label,cw-12,8.5,true),x+7,y+14,8.5,true,colors.ink);if(name)text(clip(name,cw-12,8),x+7,y+25,8,false,colors.muted);
     if(val){const im=await imageLoad(val);if(im){const c=document.createElement('canvas');c.width=720;c.height=260;const g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);const bytes=Uint8Array.from(atob(c.toDataURL('image/jpeg',.92).split(',')[1]),v=>v.charCodeAt(0)),id=images.length;images.push({bytes,w:c.width,h:c.height});page.imgs.push(id);const iw=cw-10,ih=iw*260/720;page.cmd.push(`q ${iw.toFixed(2)} 0 0 ${ih.toFixed(2)} ${(x+5).toFixed(2)} ${(H-y-boxH+8).toFixed(2)} cm /I${id} Do Q\n`)}else text('Signature illisible',x+7,y+60,9,false,colors.notice)}else text('Non signée',x+7,y+60,9,false,colors.muted)}y+=boxH}
   close()}
 
- for(const [i,p] of pages.entries()){page=p;rect(M,H-40,W-2*M,.5,colors.ink);text('PFMP Mansart · DÉMONSTRATION · document non chiffré',M,H-28,7.5,false,colors.muted);right(`${i+1} / ${pages.length}`,R,H-28,9,true,colors.ink)}
+ for(const [i,p] of pages.entries()){page=p;text('PFMP Mansart · DÉMONSTRATION · document non chiffré',M,H-28,7.5,false,colors.muted);right(`${i+1} / ${pages.length}`,R,H-28,9,true,colors.ink)}
  const enc=new TextEncoder(),chunks=[],offsets=[0];let pos=0;function add(x){let b=typeof x==='string'?enc.encode(x):x;chunks.push(b);pos+=b.length}function obj(n,parts){offsets[n]=pos;add(n+' 0 obj\n');for(let x of parts)add(x);add('\nendobj\n')}
  add('%PDF-1.4\n');obj(1,['<< /Type /Catalog /Pages 2 0 R >>']);obj(2,[`<< /Type /Pages /Count ${pages.length} /Kids [${pages.map((_,i)=>(5+2*i)+' 0 R').join(' ')}] >>`]);obj(3,['<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>']);obj(4,['<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>']);let base=5+2*pages.length;
  for(let [i,p] of pages.entries()){let id=5+i*2,stream=p.cmd.join('');obj(id,[`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /XObject << ${p.imgs.map(j=>'/I'+j+' '+(base+j)+' 0 R').join(' ')} >> >> /Contents ${id+1} 0 R >>`]);obj(id+1,[`<< /Length ${enc.encode(stream).length} >>\nstream\n`,stream,'endstream'])}

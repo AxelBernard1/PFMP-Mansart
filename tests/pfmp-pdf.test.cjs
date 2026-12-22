@@ -54,6 +54,7 @@ async function inspect(data){
  check(rated.raw.includes(hex('Insuffisant'))&&rated.raw.includes(hex('observé')),'rating scale header');
  check((rated.raw.match(/ 8\.60 8\.6 re f\n/g)||[]).length===1,'one filled box per answered criterion');
  check((rated.raw.match(/ 8\.00 8\.00 re S\n/g)||[]).length===9,'empty boxes for every other level');
+ check((rated.raw.match(/\[0 4\] 0 d/g)||[]).length===2&&!/ 0?\.5 re f\n| 1 re f\n/.test(rated.raw),'V0.96 : points de conduite, aucun filet entre les lignes ni les rubriques');
  const signature=await inspect({...input,missingCount:3,sections:[...input.sections,...Array.from({length:6},(_,i)=>({title:'Rubrique '+i,rows:[]})),{title:'Signatures',rows:[['Tuteur','',true],['Enseignant','',true],['Élève','',true]]}]});
  check(signature.raw.split(hex('Non signée')).length-1===3,'unsigned signatures correctly marked');
  check(signature.raw.split(hex('ÉLÈVE FICTIF 03')).length-1>=2,'V0.96 : nom du signataire dans son cadre');
