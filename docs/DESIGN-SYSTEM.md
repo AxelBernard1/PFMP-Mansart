@@ -1,4 +1,4 @@
-# Système de design PFMP Mansart — état V0.96
+# Système de design PFMP Mansart — état V0.97
 
 Objectif : cohérence et lisibilité de l'interface, sans modification des traitements ni des règles pédagogiques. Les maquettes validées par le propriétaire font foi et s'implémentent strictement.
 
@@ -42,6 +42,9 @@ Deux feuilles actives, dans l'ordre : `preview/v060-base.css` (base historique) 
 Recette Node, parcours navigateur (320 à 1440 px, paysage et iPad compris, avec axe sur les tailles de téléphone), audit `tests/pfmp-browser-a11y.test.cjs` (paysage, iPad, ordinateur, zoom 200 et 400 %, texte agrandi et espacé, clavier, noms lus) puis CI WebKit. Allègement : `tools/merge-rules.cjs` puis `tools/factor-selectors.cjs` (équivalence contrôlée règle par règle). `tools/compare-styles.cjs` compare les styles calculés (allègements) et capture tous les écrans (`SHOTS=`). Les essais sur appareil physique restent nécessaires (RECETTE-IPHONE.md).
 
 Sources de référence : WCAG 2.2, critères 1.4.3 et 1.4.11 (https://www.w3.org/TR/WCAG22/), référentiel RGAA (https://accessibilite.numerique.gouv.fr/), cadre du projet dans CONFORMITE.md.
+
+## Fenêtres (V0.97)
+L'en-tête d'une fenêtre reste en haut au défilement, entier et opaque : son fond est hérité de la fenêtre. Une rubrique a la même pastille (cercle vide ou coche verte) et le même compteur « 4/9 » partout ; pas de numéro « 01, 02 ». La miniature du Document de visite reprend le dessin du PDF : la modifier si le PDF change.
 
 ## Fiche PDF (V0.96)
 Identité tirée du logo du lycée, vocabulaire du plan et du formulaire :

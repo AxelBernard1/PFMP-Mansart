@@ -68,7 +68,7 @@ async function buildVisitPDF({snapshot,sections,missingCount,profile},{imageLoad
  const ratingHeight=(label,scale)=>Math.max(16,wrap(label,columns(scale).start-X-6,9).length*11+5);
  function ratingTable(rows,scale){const c=columns(scale);scaleHead(scale);for(const [label,val] of rows){const l=wrap(label,c.start-X-6,9),h=ratingHeight(label,scale);if(y+h>BOTTOM){continuation();scaleHead(scale)}leader(l[l.length-1],y+11+(l.length-1)*11,c.x(0)-12);lines(l,X,y+11.2,11,9,false,colors.ink);const at=scale.indexOf(val);scale.forEach((v,i)=>{const bx=c.x(i)-4,by=y+h/2-4;if(i===at)rect(bx-.3,by-.3,8.6,8.6,v==='Non observé'?colors.muted:colors.ink);else stroke(bx,by,8,8,colors.box,.5)});y+=h}}
  const strongRow=label=>label==='Appréciation globale';
- function split(s){const rated=s.scale?s.rows.filter(r=>r[3]):[];return {rated,plain:s.rows.filter(r=>!(r[3]&&s.scale)&&!r[2]&&(r[1]||r[0]!=='Nom, fonction, cachet ou remarque')).map(([l,v])=>[l,l==='Date de la visite'?isoDate(v):v])}}
+ function split(s){const rated=s.scale?s.rows.filter(r=>r[3]):[];return {rated,plain:s.rows.filter(r=>!(r[3]&&s.scale)&&!r[2]).map(([l,v])=>[l,l==='Date de la visite'?isoDate(v):v])}}
  function sectionHeight(s){const {rated,plain}=split(s);return 13+(rated.length?22+rated.reduce((t,r)=>t+ratingHeight(r[0],s.scale),0):0)+plain.reduce((t,r)=>t+rowHeight(r[0],r[1],strongRow(r[0]))+(r[1]&&isLong(r[1])?5:0),0)}
  // Une rubrique courte reste entière sur une page ; une longue démarre avec au moins ses premières lignes.
  function start(s,extra=0){const need=Math.max(sectionHeight(s)+extra,margin(s.title).length*12.5+16);if(y+(need<=190?need:110)>BOTTOM)newPage();sectionTitle=s.title;open(s.title)}

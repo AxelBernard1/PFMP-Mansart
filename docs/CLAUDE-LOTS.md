@@ -495,3 +495,16 @@ done
 - Preuves : recette Node 585 contrôles ; parcours Chromium complet ; trois PDF fictifs (complet, provisoire, textes longs) relus en image. Ressources initiales 376 637 octets sur 409 600. CI WebKit [51029916712](https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/51029916712) réussie (commit ea45e1c).
 - Retouche demandée par le propriétaire (22/12/2026) : filets entre rubriques et entre lignes supprimés, remplacés par du blanc et des points de conduite ; filet de pied de page et trait épais des cadres de signature supprimés. Comparé en image avec des lignes alternées gris clair, écartées. Après retouche : 586 contrôles Node, parcours Chromium complet, ressources initiales 376 904 octets, CI WebKit [51032719398](https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/51032719398) réussie (commit 37003f4).
 - Limites : rendu à valider par le propriétaire (pas de maquette préalable) ; non essayé sur iPhone ni imprimé ; logo source de 104 × 104 pixels, donc peu net à l'impression. Modèle : Opus 5.6.
+
+## 0.60.3-claude.55 — V0.97 : revue des écrans modifiés sans maquette (branche claude/v097-ecrans, partie de claude/v096-pdf 24d0090)
+- Objet : lot « écrans sans maquette » avancé, car les résultats des essais iPhone ne sont pas disponibles. Écrans relus en image à 390 (clair et sombre) et 844 px, contrôle automatique à cinq formats.
+- Défauts corrigés, chacun reproduit d'abord par `review97` (`tests/pfmp-browser.test.cjs`) :
+  1. en-tête transparent dans une quinzaine de fenêtres : au défilement, le texte passait sous « Retour » ou « Fermer » ; en paysage, cet en-tête était en plus rogné de 9 px ;
+  2. Document de visite : miniature de l'ancien PDF bleu, redessinée d'après la V0.96 ; « Ouvrir » et « Relire » réunis en un seul groupe ; bouton détaché du texte ;
+  3. « Aller à une rubrique » : numéros « 01, 02 » mal alignés remplacés par les pastilles et compteurs de la vue d'ensemble ;
+  4. paysage : « 100 % » débordait sur l'anneau ; vide réduit sous le titre du guide ;
+  5. « Relire le contenu » : remarque facultative vide masquée, comme dans le PDF.
+- Fichiers : `index.html`, `v061-design.css`, `v058-app.js`, `v037-pdf.js` (règle déplacée dans `reportSections`, rendu inchangé). Contrôleur de signature inchangé.
+- « Options de la visite » : relu, aucun changement.
+- Preuves : recette Node 586 contrôles ; parcours Chromium complet ; audit étendu 224 états ; racine 12 contrôles ; 37 écrans relus en image. Ressources initiales 378 429 octets sur 409 600, HTML 44 850 octets.
+- Limites : rendu à valider par le propriétaire ; aucun essai sur iPhone physique. Modèle : Opus 5.6.
