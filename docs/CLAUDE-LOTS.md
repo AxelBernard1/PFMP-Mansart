@@ -540,3 +540,14 @@ done
 - Piste principale, à valider par le propriétaire : « Planning et bilan » (Réglages) fait double emploi avec « Mes visites » et le futur bilan ; son retrait libérerait environ 4,6 Ko.
 - Preuves locales : styles calculés identiques sur 37 états à 390 × 844 et à 1024 × 768 (320 × 568 non mené à terme) ; recette Node ; parcours Chromium ; axe 0 violation.
 - Maquettes du bilan (accès, fenêtre, PDF) ajoutées au canvas des maquettes 1.0, non validées à cette date. Modèle : Opus 5.6.
+
+## 0.60.3-claude.59 — Lot 1.0-C, étape 2 : bilan de classe en PDF (branche claude/v100c-bilan-classe)
+- Maquettes 5 à 7 et retrait de « Planning et bilan » validés par le propriétaire le 22/12/2026 (« Oui poursuivons »).
+- Réalisé : ligne « Bilan de classe en PDF » dans « Mes visites » ; fenêtre « Bilan de classe » (classe, stage, effectif, comptes, préparation, téléchargement, ouverture) ; PDF « Bilan des visites de stage » avec l'identité de la fiche : visites faites, prévues, à planifier.
+- Règles : comptes par élève (un élève vu deux fois compte une fois) ; le bilan ne reçoit ni évaluation, ni appréciation, ni signature ; changer de classe ou fermer la fenêtre oblige à préparer un nouveau PDF ; ligne masquée tant qu'aucune classe n'est suivie ; l'avertissement de démonstration figure sur chaque page.
+- Retiré : « Planning et bilan » (Réglages), avec sa fenêtre, son code et ses styles.
+- Écart avec les maquettes : une entreprise au nom très long est abrégée par « … » dans le PDF.
+- Défaut corrigé pendant la vérification : titre « Bilan de cl… » coupé à 320 px ; contrôle ajouté.
+- Fichiers : `v100-visites.js`, `v037-pdf.js`, `v022-organisation.js`, `v0603-interface.js`, `v061-design.css`, `index.html`. Contrôleur de signature inchangé, rendu de la fiche PDF inchangé (contrôles existants conservés).
+- Preuves locales : recette Node 686 contrôles (bilans de 2, 12 et 100 élèves) ; parcours Chromium ; axe 0 violation sur 33 états ; audit étendu 259 états ; bilans de 12 et 36 élèves relus en image. Ressources initiales 409 273 octets sur 409 600. CI WebKit : CI_ICI.
+- Limites : **327 octets de marge** ; prochaine piste, charger le module PDF seulement à la demande. Aucun essai sur iPhone physique ni VoiceOver. Version affichée inchangée (0.98), rien n'est publié. Modèle : Opus 5.6.

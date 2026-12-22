@@ -24,7 +24,7 @@ Application web statique HTML/CSS/JavaScript sans dépendance de production, ser
 - preview/v036-classes.js : sélection Mes classes, listes fictives.
 - preview/v022-organisation.js : outils d'organisation et sauvegarde chiffrée.
 - preview/v048-journey.js : création et recherche d'élève, historique.
-- preview/v100-visites.js : suivi des visites (à planifier, prévues, faites), dates de stage par classe.
+- preview/v100-visites.js : suivi des visites (à planifier, prévues, faites), dates de stage par classe, bilan de classe en PDF.
 - preview/v0603-interface.js : apparence, confidentialité et contrôleur transactionnel de signature.
 - preview/v040-viewport.js : clavier et géométrie mobile.
 - tests/pfmp-*.test.cjs et .github/workflows/pfmp-quality.yml : recette de référence.

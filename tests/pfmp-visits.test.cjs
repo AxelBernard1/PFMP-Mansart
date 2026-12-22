@@ -33,4 +33,7 @@ b=run({a:visit('a',1,{done:true,record:'r'})},{r:rec('r',1,{sign:true})});eq(b.d
 b=run({a:visit('a',1,{done:true,date:'2026-10-05'})},{},()=>stage);eq([b.plan.length,b.done.length],[4,0],'visite d’un stage précédent : élève de nouveau à planifier');
 b=run({a:visit('a',1,{date:'2026-10-05'})},{},()=>stage);eq(b.next.length,1,'une visite non confirmée n’est jamais masquée');
 b=run({a:visit('a',1,{date:'2027-01-20'}),b:visit('b',2,{date:'2027-01-13'}),c:visit('c',3,{date:''})});eq(b.next.map(v=>v.id),['b','a','c'],'ordre des dates, sans date en dernier');
+// V1.0-C : bilan de classe
+b=run({a:visit('a',2,{done:true,record:'r',date:'2027-01-12'}),b:visit('b',2,{date:'2027-01-20'}),c:visit('c',1,{date:'2027-01-13'})},{r:rec('r',2,{full:true,overall:'Très positive',sigTutor:'data:x',company:'Entreprise fictive'})});
+const report=V.report(b);eq(report.count,{done:1,next:2,plan:2},'comptes par élève');eq(report.total,4,'un élève vu deux fois compte une fois');eq(report.next.map(v=>v.name),['ÉLÈVE FICTIF 01','ÉLÈVE FICTIF 02'],'prévues par date');eq(report.done,[{name:'ÉLÈVE FICTIF 02',company:'Entreprise fictive',date:'2027-01-12',on:true}],'ni évaluation ni signature transmises');eq(report.plan[0],{name:'ÉLÈVE FICTIF 03',company:'',date:null});
 console.log(n+' visit follow-up assertions passed (real logic; no browser rendering).');

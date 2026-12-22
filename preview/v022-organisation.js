@@ -91,27 +91,6 @@ function backupCrypto(){
  const oldSettings=q('settingsBtn').onclick;q('settingsBtn').onclick=()=>{oldSettings();syncClassPicker('defaultLevel','defaultClass','defaultClassPicker')};
  q('defaultLevel').onchange=()=>syncClassPicker('defaultLevel','defaultClass','defaultClassPicker',true);
  const oldRoster=q('rosterDefaultLevel').onchange;q('rosterDefaultLevel').onchange=()=>{oldRoster?.();syncClassPicker('rosterDefaultLevel','rosterDefaultClass','rosterDefaultClassPicker',true)};
- function schoolYear(date){if(!/^\d{4}-\d{2}-\d{2}$/.test(date||''))return '';let y=Number(date.slice(0,4)),m=Number(date.slice(5,7));return String(m>=9?y:y-1)}
- const yearNow=()=>{let t=new Date();return String(t.getFullYear()-(t.getMonth()<8?1:0))};
- const yearLabel=y=>y+'–'+(Number(y)+1);
- let planEntries=[];
- function updatePlan(){
-  let records=Object.values(db.records).filter(r=>metrics(r.data).started),year=q('planYear').value,lev=q('planLevel').value,cl=q('planClass').value,period=q('planPeriod').value;
-  let dated=records.filter(r=>!year||(year==='__undated__'?!schoolYear(r.data.visit):schoolYear(r.data.visit)===year));
-  let byLevel=dated.filter(r=>!lev||profileOf(r.data)===lev),classes=[...new Set([...(lev?MANSART_CLASSES[lev]:Object.values(MANSART_CLASSES).flat()),...byLevel.map(r=>r.data.class).filter(Boolean)])].sort((a,b)=>a.localeCompare(b,'fr'));
-  q('planClass').innerHTML=opts(classes.map(c=>[c,c]),'Toutes les classes');if(classes.includes(cl))q('planClass').value=cl;else cl='';
-  let byClass=byLevel.filter(r=>!cl||r.data.class===cl),periods=[...new Set(byClass.map(r=>r.data.period).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr'));
-  q('planPeriod').innerHTML=opts(periods.map(p=>[p,p]),'Toutes les périodes');if(periods.includes(period))q('planPeriod').value=period;else period='';
-  planEntries=byClass.filter(r=>!period||r.data.period===period).sort((a,b)=>(a.data.visit||'9999').localeCompare(b.data.visit||'9999')||String(a.data.student||'').localeCompare(String(b.data.student||''),'fr'));
-  const complete=planEntries.filter(r=>metrics(r.data).complete).length;
-  q('planStats').innerHTML=[[planEntries.length,'Fiches'],[complete,'Complètes'],[planEntries.length-complete,'À terminer']].map(([n,t])=>'<div class="stat"><strong>'+n+'</strong><span>'+t+'</span></div>').join('');
-  let prev=null;q('planList').innerHTML=planEntries.length?planEntries.map(r=>{let date=r.data.visit||'Sans date',heading=date!==prev?'<h3 class="roster-section">'+esc(date==='Sans date'?date:date.split('-').reverse().join('/'))+'</h3>':'';prev=date;return heading+'<button class="recentrow roster-row" data-plan-id="'+esc(r.id)+'"><span><strong>'+esc(r.data.student||'Fiche sans nom')+'</strong><small>'+esc([r.data.class,r.data.company,r.data.period,metrics(r.data).complete?'Complète':'À terminer'].filter(Boolean).join(' · '))+'</small></span><span aria-hidden="true">›</span></button>'}).join(''):'<p class="note">Aucune fiche pour cette sélection.</p>';
- }
- q('openPlanning').onclick=()=>{let yrs=[...new Set([yearNow(),...Object.values(db.records).map(r=>schoolYear(r.data.visit)).filter(Boolean)])].sort().reverse();q('planYear').innerHTML=opts([...yrs.map(y=>[y,yearLabel(y)]),['__undated__','Sans date']],'Toutes les années');q('planYear').value=yearNow();q('planLevel').innerHTML=opts(levelOptions,'Toutes les formations');q('planClass').value='';q('planPeriod').value='';updatePlan();q('planningDialog').showModal()};
- q('closePlanning').onclick=()=>q('planningDialog').close();
- for(let id of ['planYear','planLevel','planClass','planPeriod'])q(id).onchange=()=>{if(id==='planLevel'){q('planClass').value='';q('planPeriod').value=''}if(id==='planClass')q('planPeriod').value='';updatePlan()};
- q('planList').onclick=e=>{let b=e.target.closest('[data-plan-id]');if(b){q('planningDialog').close();switchRecord(b.dataset.planId)}};
- q('planExport').onclick=()=>DEMO_MODE?toast('Export nominatif désactivé dans la démonstration.'):download(new Blob([rosterCore().csv([['Élève','Classe','Formation','Entreprise','Période','Date de visite','État de la fiche'],...planEntries.map(r=>[r.data.student,r.data.class,profiles[profileOf(r.data)].label,r.data.company,r.data.period,r.data.visit,metrics(r.data).complete?'Complète':'À terminer'])])],{type:'text/csv;charset=utf-8'}),'bilan-annuel-mansart.csv');
  function gridKey(){let k=q('gridClass').value||'profil:'+q('gridLevel').value;if(['__proto__','constructor','prototype'].includes(k))throw Error('Nom de classe non autorisé.');return k}
  function showGridText(){let k=gridKey();q('gridText').value=(db.grids[k]??[]).join('\n');q('gridStatus').textContent=k.startsWith('profil:')?'Grille par défaut de la formation.':Object.hasOwn(db.grids,k)?'Grille spécifique à cette classe.':'Aucune grille spécifique : la formation est utilisée.'}
  function setGridClass(selected=''){let level=q('gridLevel').value;let classes=[...new Set([...(MANSART_CLASSES[level]||[]),...Object.values(db.records).filter(r=>profileOf(r.data)===level).map(r=>r.data.class).filter(Boolean)])];q('gridClass').innerHTML=opts(classes.map(c=>[c,c]),'Toute la formation');if(classes.includes(selected))q('gridClass').value=selected;showGridText()}

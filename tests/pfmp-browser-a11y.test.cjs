@@ -88,10 +88,10 @@ async function walk(browser,origin,[label,width,height,touch]){
   if(await pg.locator('#finishPreview summary').isVisible()){await pg.click('#finishPreview summary');await take('relecture');await tabbing(pg,add,'relecture',3)}await close();
   await pg.evaluate(()=>scrollTo(0,0));await pg.click('#concealVisit');await take('confidentialite');await pg.click('#privacyResume');
   await pg.evaluate(()=>displayScreen('home'));await take('accueil-en-cours');await spoken(pg,add,'accueil-en-cours');await pg.click('#theme');await take('apparence');await close();
-  await pg.click('#homePlanned');await take('visites-prevues');await pg.locator('#visitsList .visit-row').first().click();await take('visite-prevue');await close();
+  await pg.click('#homePlanned');await take('visites-prevues');await pg.locator('#visitsList .visit-row').first().click();await take('visite-prevue');await close();await pg.click('#homePlanned');await pg.click('#openBilan');await take('bilan');await pg.click('#bilanMake');await pg.waitForSelector('#bilanLinks:not([hidden])');await take('bilan-pret');await close();
   await pg.click('#homeAllToPlan');await take('a-planifier');await pg.locator('#visitsList .visit-fix').first().click();await pg.click('#fixStage summary');await take('fixer-visite');await tabbing(pg,add,'fixer-visite',10);await close();
   await pg.click('#homeRecords');await take('mes-fiches');await spoken(pg,add,'mes-fiches');await close();await pg.click('#openHomeMore');await take('reglages');await close();
-  for(const [opener,name] of [['moreSettings','preferences'],['openPlanning','planning'],['openGrid','grilles'],['openFullBackup','sauvegarde']]){await pg.click('#openHomeMore');if(!(await pg.locator('#'+opener).isVisible()))await pg.locator('#homeAdvancedTools summary').click();await pg.click('#'+opener);await take(name);await close()}
+  for(const [opener,name] of [['moreSettings','preferences'],['openGrid','grilles'],['openFullBackup','sauvegarde']]){await pg.click('#openHomeMore');if(!(await pg.locator('#'+opener).isVisible()))await pg.locator('#homeAdvancedTools summary').click();await pg.click('#'+opener);await take(name);await close()}
   await pg.click('#homeClasses');await pg.click('#rosterAll');await take('mes-classes');await pg.locator('#rosterDialog .roster-row').first().click();await take('fiche-eleve');await close();
   await pg.click('#homeClasses');await pg.click('#openRosterImport');await take('ajout-eleve');await close();
   assert.deepEqual(errors,[],'no uncaught browser errors');

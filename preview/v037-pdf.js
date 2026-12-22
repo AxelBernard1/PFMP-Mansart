@@ -1,5 +1,5 @@
 /* Générateur documentaire autonome : aucun accès au dossier actif. */
-async function buildVisitPDF({snapshot,sections,missingCount,profile},{imageLoad,document}){
+async function buildVisitPDF({snapshot,sections,missingCount,profile,report},{imageLoad,document}){
  // V0.96 : identité tirée du logo du lycée — traits noirs, faisceau vert oblique, cartouche de plan ; titres de rubrique en marge, séparés par du blanc et non par des filets.
  const W=595.28,H=841.89,M=40,R=W-M,X=152,CW=R-X,BOTTOM=H-54,pages=[],images=[];let page,y,logo=null,sectionTitle='',mark=null;
  if(snapshot.logo){let im=await imageLoad(snapshot.logo);if(im){let bytes=Uint8Array.from(atob(snapshot.logo.split(',')[1]),x=>x.charCodeAt(0));logo={id:images.length,w:im.naturalWidth,h:im.naturalHeight};images.push({bytes,w:logo.w,h:logo.h})}}
@@ -18,7 +18,7 @@ async function buildVisitPDF({snapshot,sections,missingCount,profile},{imageLoad
  function rect(x,top,w,h,col){page.cmd.push(`${col} rg ${x} ${(H-top-h).toFixed(2)} ${w.toFixed(2)} ${h} re f\n`)}
  const missing=missingCount,isoDate=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'')?v.split('-').reverse().join('/'):v||'';
  const visitRaw=snapshot.visit||sections[0]?.rows.find(r=>r[0]==='Date de la visite')?.[1]||'',visitDate=/^\d{4}-\d{2}-\d{2}$/.test(visitRaw)?isoDate(visitRaw):'',school=snapshot.school||'Lycée François Mansart';
- const status=missing?'Document provisoire — '+missing+(missing>1?' éléments manquants':' élément manquant'):'Fiche complète';
+ const title=report?'Bilan des visites de stage':'Fiche de visite de stage',when=report?'Situation au':'Date de visite',status=report?'':missing?'Document provisoire — '+missing+(missing>1?' éléments manquants':' élément manquant'):'Fiche complète';
  function stroke(x,top,w,h,col,lw=.5){page.cmd.push(`${col} RG ${lw} w ${x.toFixed(2)} ${(H-top-h).toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re S\n`)}
  function right(t,x,top,size,bold,col){text(t,x-advance(t,size,bold),top,size,bold,col)}
  function lines(list,x,top,lead,size,bold,col){list.forEach((l,i)=>text(l,x,top+i*lead,size,bold,col))}
@@ -29,13 +29,13 @@ async function buildVisitPDF({snapshot,sections,missingCount,profile},{imageLoad
   page={cmd:[],imgs:[]};pages.push(page);
   if(pages.length===1){
    let tx=M;if(logo){const ratio=Math.min(58/logo.w,58/logo.h),iw=logo.w*ratio,ih=logo.h*ratio;page.imgs.push(logo.id);page.cmd.push(`q ${iw.toFixed(2)} 0 0 ${ih.toFixed(2)} ${M} ${(H-30-ih).toFixed(2)} cm /I${logo.id} Do Q\n`);tx=X-42}
-   text(school,tx,42,9,false,colors.muted);text('Fiche de visite de stage',tx,65,21,true,colors.ink);text('Période de formation en milieu professionnel (PFMP)',tx,80,9,false,colors.muted);
-   right('Date de visite',R,42,8,false,colors.muted);right(visitDate||'Non renseignée',R,62,visitDate?14:10,!!visitDate,visitDate?colors.ink:colors.muted);
+   text(school,tx,42,9,false,colors.muted);text(title,tx,65,21,true,colors.ink);text('Période de formation en milieu professionnel (PFMP)',tx,80,9,false,colors.muted);
+   right(when,R,42,8,false,colors.muted);right(visitDate||'Non renseignée',R,62,visitDate?14:10,!!visitDate,visitDate?colors.ink:colors.muted);
    beam(106,6,5);notice(122);y=132;
   }else{
    const tail=snapshot.class?' · '+clip(snapshot.class,150,11,true):'';
    text(clip(snapshot.student||'Élève non renseigné',W-2*M-110-width(tail,11,true),11,true)+tail,M,40,11,true,colors.ink);
-   text(school+' · Fiche de visite de stage',M,53,8,false,colors.muted);if(visitDate)right('Visite du '+visitDate,R,40,9,false,colors.ink);
+   text(school+' · '+title,M,53,8,false,colors.muted);if(visitDate)right((report?'Situation au ':'Visite du ')+visitDate,R,40,9,false,colors.ink);
    beam(70,3,3);notice(84);y=100;
   }
  }
@@ -54,10 +54,11 @@ async function buildVisitPDF({snapshot,sections,missingCount,profile},{imageLoad
   const rest=identityRows(rows),take=label=>{const i=rest.findIndex(r=>r[0]===label);return i<0?null:rest.splice(i,1)[0]},third=(W-2*M)/3;
   const grid=[[['Élève',2],['Classe',1]],[['Entreprise',2],['Période de stage',1]],[['Métier découvert',1],['Enseignant référent',1],['Tuteur',1]]].map(r=>r.map(([l,n])=>[take(l),n]).filter(c=>c[0]));
   while(rest.length)grid.push(rest.splice(0,3).map(c=>[c,1]));
+  if(report)grid.splice(0,grid.length,...report.grid);
   // Une saisie démesurée est abrégée par « … » plutôt que d’être écrite hors de la page.
   const cell=(t,max,size,bold)=>{t=String(t);const l=wrap(t.slice(0,600),max,size,bold);if(t.length<=600&&l.length<=10)return l;return [...l.slice(0,9),shorten(l[9]||'',max,size,bold)]};
   const top=y;grid.filter(r=>r.length).forEach((cells,ri)=>{
-   const lead=ri===0,made=cells.map(([[label,val],n])=>{const size=lead&&label==='Élève'?16:lead?12:10,bold=!!val&&(lead||label==='Entreprise');return {label,val,n,size,bold,l:cell(val||'Non renseigné',third*n-18,size,bold)}}),h=Math.max(...made.map(c=>c.l.length*(c.size+2.5)))+(lead?25:21);
+   const lead=ri===0,made=cells.map(([[label,val],n])=>{const size=lead&&(label==='Élève'||report&&label==='Classe')?16:lead&&!report?12:report?11:10,bold=!!val&&(lead||!!report||label==='Entreprise');return {label,val,n,size,bold,l:cell(val||'Non renseigné',third*n-18,size,bold)}}),h=Math.max(...made.map(c=>c.l.length*(c.size+2.5)))+(lead?25:21);
    if(ri)rect(M,y,W-2*M,.6,colors.ink);let x=M;for(const [ci,c] of made.entries()){if(ci)rect(x,y,.6,h,colors.ink);text(c.label,x+9,y+12,8,false,colors.muted);lines(c.l,x+9,y+(lead?31:25),c.size+2.5,c.size,c.bold,c.val?colors.ink:colors.muted);x+=third*c.n}y+=h});
   stroke(M,top,W-2*M,y-top,colors.ink,1.4);y+=14;
  }
@@ -66,7 +67,8 @@ async function buildVisitPDF({snapshot,sections,missingCount,profile},{imageLoad
  function columns(scale){const total=COL*scale.length+(apart(scale)?GAP:0),start=R-total;return {start,x:i=>start+i*COL+(apart(scale)&&i===scale.length-1?GAP:0)+COL/2}}
  function scaleHead(scale){const c=columns(scale),head=scale.map(h=>h.split(' '));const n=Math.max(...head.map(h=>h.length));head.forEach((h,i)=>h.forEach((l,j)=>text(l,c.x(i)-advance(l,7,false)/2,y+9+(n-h.length+j)*8,7,false,colors.ink)));y+=n*8+6}
  // Points de conduite, calés à droite pour rester alignés d’une ligne à l’autre.
- function leader(label,top,to){const from=X+advance(label,9,false)+6;if(to>from)page.cmd.push(`q ${colors.box} RG .9 w 1 J [0 4] 0 d ${to.toFixed(2)} ${(H-top).toFixed(2)} m ${from.toFixed(2)} ${(H-top).toFixed(2)} l S Q\n`)}
+ function leader(label,top,to){dots(X+advance(label,9,false)+6,top,to)}
+ function dots(from,top,to){if(to>from)page.cmd.push(`q ${colors.box} RG .9 w 1 J [0 4] 0 d ${to.toFixed(2)} ${(H-top).toFixed(2)} m ${from.toFixed(2)} ${(H-top).toFixed(2)} l S Q\n`)}
  const ratingHeight=(label,scale)=>Math.max(16,wrap(label,columns(scale).start-X-6,9).length*11+5);
  function ratingTable(rows,scale){const c=columns(scale);scaleHead(scale);for(const [label,val] of rows){const l=wrap(label,c.start-X-6,9),h=ratingHeight(label,scale);if(y+h>BOTTOM){continuation();scaleHead(scale)}leader(l[l.length-1],y+11+(l.length-1)*11,c.x(0)-12);lines(l,X,y+11.2,11,9,false,colors.ink);const at=scale.indexOf(val);scale.forEach((v,i)=>{const bx=c.x(i)-4,by=y+h/2-4;if(i===at)rect(bx-.3,by-.3,8.6,8.6,v==='Non observé'?colors.muted:colors.ink);else stroke(bx,by,8,8,colors.box,.5)});y+=h}}
  const strongRow=label=>label==='Appréciation globale';
@@ -74,7 +76,17 @@ async function buildVisitPDF({snapshot,sections,missingCount,profile},{imageLoad
  function sectionHeight(s){const {rated,plain}=split(s);return 13+(rated.length?22+rated.reduce((t,r)=>t+ratingHeight(r[0],s.scale),0):0)+plain.reduce((t,r)=>t+rowHeight(r[0],r[1],strongRow(r[0]))+(r[1]&&isLong(r[1])?5:0),0)}
  // Une rubrique courte reste entière sur une page ; une longue démarre avec au moins ses premières lignes.
  function start(s,extra=0){const need=Math.max(sectionHeight(s)+extra,margin(s.title).length*12.5+16);if(y+(need<=190?need:110)>BOTTOM)newPage();sectionTitle=s.title;open(s.title)}
- newPage();for(const [i,s] of sections.entries()){const {rated,plain}=split(s);
+ // V1.0-C : bilan de classe — une ligne par élève, sans évaluation, appréciation ni signature.
+ const DC=69;function middle(t,x,top,size,col){text(t,x-advance(t,size,false)/2,top,size,false,col)}
+ function reportHead(heads){heads.forEach((h,i)=>h.split('/').forEach((l,j)=>middle(l,R-DC*(heads.length-i-.5),y+9+j*8.5,7.5,colors.ink)));y+=heads.length?25:4}
+ function reportGroup(g){const head=()=>reportHead(g.rows.length?g.heads:[]);if(y+25+19*Math.min(3,g.rows.length||1)>BOTTOM)newPage();sectionTitle=g.title;open(g.title,g.note);head();
+  if(!g.rows.length){text('Aucun élève',X,y+13,9,false,colors.muted);y+=19}
+  for(const r of g.rows){if(y+19>BOTTOM){continuation();head()}const end=R-2*DC-6,name=clip(r.name,170,10,false),nx=X+advance(name,10,false)+7,firm=clip(r.company||'Entreprise non renseignée',Math.max(40,end-nx-26),9,false);
+   text(name,X,y+13,10,false,colors.ink);text(firm,nx,y+13,9,false,colors.muted);dots(nx+advance(firm,9,false)+6,y+12.5,end);
+   if(r.date===null)middle('Aucune date',R-DC,y+13,9.5,colors.muted);else{middle(isoDate(r.date)||'Sans date',R-1.5*DC,y+13,10,colors.ink);const bx=R-.5*DC-4,by=y+5.5;if(r.on)rect(bx-.3,by-.3,8.6,8.6,colors.ink);else stroke(bx,by,8,8,colors.box,.5)}y+=19}
+  close()}
+ newPage();if(report){cartouche([]);report.groups.forEach(reportGroup)}
+ for(const [i,s] of sections.entries()){const {rated,plain}=split(s);
   if(i===0){cartouche(s.rows);continue}
   const sign=s.rows.filter(r=>r[2]),boxH=92;start(s,sign.length?boxH+6:0);
   if(rated.length)ratingTable(rated,s.scale);plain.forEach(([label,val],n)=>{if(n&&val&&isLong(val))y+=5;row(label,val,strongRow(label))});

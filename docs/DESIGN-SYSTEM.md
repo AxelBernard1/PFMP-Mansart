@@ -57,3 +57,6 @@ Identité tirée du logo du lycée, vocabulaire du plan et du formulaire :
 
 ## Suivi des visites (lot 1.0-B)
 Trois états, toujours nommés en toutes lettres : « À planifier » (`--warning`), « Prévues » (`--primary`), « Faites » (`--success`). Une ligne d'état sous le nom précise la fiche. « Mes visites » occupe tout l'écran jusqu'à 600 px de large, puis devient une fenêtre centrée. Calendrier : jours de 44 px, point pour un jour déjà pris, gris pour le week-end et les jours hors stage.
+
+## Bilan de classe (lot 1.0-C)
+Même identité que la fiche PDF : cartouche, titres en marge, points de conduite, cases pleines ou vides, aucun trait entre les groupes. Ordre : visites faites, prévues, à planifier. Dans la fenêtre, le bouton principal passe de « Préparer le PDF » à « Télécharger le PDF ». Le bilan ne contient jamais d'évaluation, d'appréciation ni de signature.

@@ -462,8 +462,8 @@ async function run(browser,origin,width,height){
   await click('openHomeMore');await checkDialogHeader('homeMoreDialog');await audit('a5-reglages');
   assert.ok(await q('moreSettings').isVisible(),'preferences visible');
   // V0.70 : les outils restent hors de l'accueil (un niveau plus bas), groupés dans Réglages selon la maquette validée.
-  for(const id of ['openPlanning','openGrid','openFullBackup'])assert.ok(!(await q(id).evaluate(e=>!!e.closest('#homeView'))),id+' absent from home screen');
-  for(const id of ['moreAppearance','openPlanning','openGrid','moreImport','openFullBackup'])assert.ok(await q(id).isVisible(),id+' accessible in Réglages');
+  for(const id of ['openGrid','openFullBackup'])assert.ok(!(await q(id).evaluate(e=>!!e.closest('#homeView'))),id+' absent from home screen');
+  for(const id of ['moreAppearance','openGrid','moreImport','openFullBackup'])assert.ok(await q(id).isVisible(),id+' accessible in Réglages');
   await click('openFullBackup');await assertVisible(q('fullBackupDialog'));await audit('a8-sauvegarde');
   await q('exportPassword').fill('Fictif-test-1234');await q('exportPasswordConfirm').fill('Fictif-test-1234');
   await interruptAndResume('fullBackupDialog');
@@ -590,11 +590,11 @@ async function run(browser,origin,width,height){
   console.log('PASS '+width+'×'+height+' : nouvel accueil, filtres directs, étapes de finalisation et thèmes');
   // Écrans secondaires hors parcours principal : ouverture réelle, audit, fermeture par Échap.
   const closeAll=async()=>{for(let i=0;i<4&&(await page.evaluate(()=>document.querySelectorAll('dialog[open]').length));i++){await page.keyboard.press('Escape');await page.waitForTimeout(50)}assert.equal(await page.evaluate(()=>document.querySelectorAll('dialog[open]').length),0,'dialogs closed with Escape')};
-  for(const [opener,dialog,name] of [['moreSettings','settings','a11-preferences'],['openPlanning','planningDialog','a12-planning'],['openGrid','gridDialog','a13-grilles']]){
+  for(const [opener,dialog,name] of [['moreSettings','settings','a11-preferences'],['openGrid','gridDialog','a13-grilles']]){
    await click('openHomeMore');
    await click(opener);await assertVisible(q(dialog));await audit(name);await closeAll();
   }
-  await click('homeAllToPlan');await audit('a20-a-planifier');await page.locator('#visitsList .visit-fix').first().click();await assertVisible(q('visitFix'));await checkDialogHeader('visitFix');await page.locator('#fixStage summary').click();await audit('a21-fixer-visite');await closeAll();
+  await click('homeAllToPlan');await audit('a20-a-planifier');await click('openBilan');await assertVisible(q('bilanDialog'));await checkDialogHeader('bilanDialog');await audit('a12-bilan');await click('bilanMake');await assertVisible(q('bilanDownload'));await audit('a22-bilan-pret');await click('closeBilan');await page.locator('#visitsList .visit-fix').first().click();await assertVisible(q('visitFix'));await checkDialogHeader('visitFix');await page.locator('#fixStage summary').click();await audit('a21-fixer-visite');await closeAll();
   await click('homeClasses');await assertVisible(q('rosterDialog'));await click('rosterAll');await audit('a14-mes-classes');
   await page.locator('#rosterDialog .roster-row').first().click();await assertVisible(q('rosterStudent'));await audit('a15-fiche-eleve');await closeAll();
   await click('homeClasses');await click('openRosterImport');await assertVisible(q('rosterImport'));await audit('a16-ajout-eleve');await closeAll();
@@ -640,9 +640,9 @@ async function wide(browser,origin,width,height){
    const head=await page.evaluate(id=>{const d=document.getElementById(id),r=d.getBoundingClientRect(),h=d.querySelector('h2').getBoundingClientRect(),b=d.querySelector('.dialoghead button').getBoundingClientRect(),row=[...d.querySelectorAll('button')].filter(x=>x.offsetParent&&!x.closest('.dialoghead'));return{centre:Math.abs(h.left+h.width/2-r.left-r.width/2),left:b.right<h.left+h.width/2,rows:row.length,small:row.filter(x=>x.getBoundingClientRect().height<44).length}},id);
    check(head.centre<=16&&head.left&&head.rows>4&&head.small===0,id+' : titre centré, « Fermer » à gauche, lignes de 44 px',head);await page.keyboard.press('Escape');await page.waitForTimeout(60)}
   await page.click('#openGuideOptions');const before=await page.locator('#autoNext').textContent();await page.click('#autoNext');check(await page.locator('#autoNext').getAttribute('aria-pressed')==='false'&&await page.locator('#autoNext').textContent()!==before,'enchaînement automatique : état mis à jour',before);if(!await page.locator('#guideOptions').isVisible())await page.click('#openGuideOptions');await page.click('#autoNext');await page.keyboard.press('Escape');await page.waitForTimeout(60);
-  await page.evaluate(()=>displayScreen('home'));await page.click('#openHomeMore');await page.click('#openPlanning');
-  const plan=await page.evaluate(()=>{const row=document.querySelector('#planList .roster-row'),r=row.getBoundingClientRect(),t=row.querySelector('strong').getBoundingClientRect();return{pad:Math.round(t.left-r.left),h:Math.round(r.height)}});
-  check(plan.pad>=12&&plan.h>=44,'planning : texte des lignes décalé du bord de la carte',plan);
+  await page.evaluate(()=>displayScreen('home'));await page.click('#homePlanned');
+  const plan=await page.evaluate(()=>{const row=document.querySelector('#visitsList .visit-row'),r=row.getBoundingClientRect(),t=row.querySelector('strong').getBoundingClientRect();return{pad:Math.round(t.left-r.left),h:Math.round(r.height)}});
+  check(plan.pad>=12&&plan.h>=44,'Mes visites : texte des lignes décalé du bord de la carte',plan);
   assert.deepEqual(errors,[],'no uncaught browser errors');assert.deepEqual(failures,[],'grands écrans');
   console.log('PASS '+engineName+' '+width+'×'+height+': accueil deux colonnes, bilan de rubrique, date de la relecture');
  }finally{await context.close()}
@@ -791,6 +791,10 @@ async function review100(browser,origin,width,height){
   await page.locator('#visitsList .visit-row').first().click();assert.equal(await text('#visitSheetTitle'),'Visite faite');await page.click('#seeDone');assert.match(await text('#visitsList'),/Aucune visite faite/);await page.click('#closeVisits');assert.equal(await counts(),'8/2/0');
   await fix(0,'2027-01-20','Entreprise fictive Gamma');assert.equal(await counts(),'7/3/0');const last=page.locator('#homeNextList .visit-next',{hasText:'FICTIF 03'});answer=false;await last.click();await page.click('#seeCancel');assert.ok(await page.locator('#visitSheet').isVisible(),'annulation refusée : rien ne change');answer=true;await page.click('#seeMove');await page.click('[data-day="2027-01-21"]');await page.click('#fixSubmit');assert.match(await text('#homeNextList'),/21/);await last.click();await page.click('#seeCancel');assert.equal(await counts(),'8/2/0');
   await page.click('#homeAllToPlan');await page.selectOption('#visitsClass','2TMA');assert.match(await text('.visit-tabs'),/À planifier 5/);await page.click('#closeVisits');
+  // V1.0-C : bilan de classe, ouvert sur la classe choisie ; comptes, PDF sans évaluation, remis à zéro au changement de classe.
+  await page.click('#homePlanned');await page.selectOption('#visitsClass','1C-MEN');await page.click('#openBilan');assert.equal(await page.locator('#bilanClass option:checked').innerText(),'1C-MEN');assert.equal(await text('#bilanStage'),'04/01/2027 au 29/01/2027');assert.equal((await page.locator('#bilanStats strong').allInnerTexts()).join('/'),'0/2/3');await fits('#bilanDialog');assert.ok(await page.locator('#bilanDialog h2').evaluate(h=>h.scrollWidth<=h.clientWidth),'titre du bilan entier');
+  await page.click('#bilanMake');await page.waitForSelector('#bilanLinks:not([hidden])');assert.equal(await text('#bilanState'),'PDF prêt · 1 page');assert.equal(await page.getAttribute('#bilanDownload','download'),'demo-bilan-visites-1C-MEN-2027-01-11.pdf');
+  await page.selectOption('#bilanClass',{label:'2TMA'});assert.ok(await page.locator('#bilanMake').isVisible()&&!(await page.locator('#bilanLinks').isVisible()),'autre classe : PDF à préparer de nouveau');assert.equal((await page.locator('#bilanStats strong').allInnerTexts()).join('/'),'0/0/5');await page.click('#closeBilan');await page.click('#closeVisits');
   // La sauvegarde chiffrée emporte le suivi ; un état falsifié est refusé.
   const saved=await page.evaluate(()=>{const V=validateBackupCore(),ok=V.state({format:'mansart-2',state:structuredClone(db)}),bad=[s=>{Object.values(s.visits)[0].date='12/01/2027'},s=>{Object.values(s.visits)[0].done='oui'},s=>{s.stages={x:{start:'',end:''}}},s=>{s.followed=[3]}].filter(f=>{const s=structuredClone(db);f(s);try{V.state({format:'mansart-2',state:s});return true}catch{return false}}).length;const old=structuredClone(db);delete old.visits;delete old.stages;delete old.followed;const o=V.state({format:'mansart-2',state:old});return [Object.keys(ok.visits).length,Object.keys(ok.stages).length,ok.followed.length,bad,Object.keys(o.visits).length]});
   assert.deepEqual(saved,[2,1,2,0,0],'suivi sauvegardé, contrôlé, anciennes sauvegardes acceptées');
