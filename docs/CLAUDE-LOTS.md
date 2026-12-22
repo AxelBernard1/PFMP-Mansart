@@ -485,3 +485,40 @@ done
 - Preuves : recette Node 538 contrôles ; parcours Chromium complet ; axe 0 violation sur 27 états ; audit étendu 224 états ; racine 12 contrôles ; PDF fictifs complet et provisoire relus en image. Ressources initiales 375 598 octets sur 409 600. CI WebKit [50933497459](https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/50933497459) réussie (commit ba8662d).
 - Laissé tel quel : le PDF provisoire écrit encore « 28 élément(s) manquant(s) » (détail de texte, PDF non modifié dans ce lot).
 - Limites : aucun essai sur iPhone physique, aucun audit RGAA, aucun essai VoiceOver. Modèle : Opus 5.6.
+
+## 0.60.3-claude.54 — V0.96 : nouvelle identité de la fiche PDF (branche claude/v096-pdf, partie de main 3fc9790)
+- Demande du propriétaire (22/12/2026) : PDF très professionnel, clair et lisible, avec une vraie identité.
+- Constat sur la V0.95 : bandeau orangé, numéros bleus « 01, 02 », bleu sans lien avec le logo, gras sur toutes les réponses (pas de hiérarchie), points isolés difficiles à rattacher à leur colonne, noms absents des cadres de signature, « élément(s) manquant(s) ».
+- `v037-pdf.js` : en-tête et faisceau vert tirés du logo, cartouche de plan pour l'identité, titres de rubrique en marge, cases de formulaire (« Non observé » à l'écart), appréciation globale mise en valeur, nom de chaque signataire, accords corrigés, nom trop long abrégé par « … » avec la classe conservée. Détail dans DESIGN-SYSTEM.md. « Nom, fonction, cachet ou remarque » (facultatif) n'apparaît plus s'il est vide.
+- Conservés : avertissement de démonstration en haut et en bas de chaque page, dates françaises, pagination, « (suite) », aucune police ni dépendance ajoutée, contenu des réponses. Contrôleur de signature inchangé.
+- Tests : `pfmp-pdf.test.cjs` adapté (cases, titre, pagination en pied de page) et complété (accords, nom abrégé, signataires).
+- Preuves : recette Node 585 contrôles ; parcours Chromium complet ; trois PDF fictifs (complet, provisoire, textes longs) relus en image. Ressources initiales 376 637 octets sur 409 600. CI WebKit [51029916712](https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/51029916712) réussie (commit ea45e1c).
+- Retouche demandée par le propriétaire (22/12/2026) : filets entre rubriques et entre lignes supprimés, remplacés par du blanc et des points de conduite ; filet de pied de page et trait épais des cadres de signature supprimés. Comparé en image avec des lignes alternées gris clair, écartées. Après retouche : 586 contrôles Node, parcours Chromium complet, ressources initiales 376 904 octets, CI WebKit [51032719398](https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/51032719398) réussie (commit 37003f4).
+- Limites : rendu à valider par le propriétaire (pas de maquette préalable) ; non essayé sur iPhone ni imprimé ; logo source de 104 × 104 pixels, donc peu net à l'impression. Modèle : Opus 5.6.
+
+## 0.60.3-claude.55 — V0.97 : revue des écrans modifiés sans maquette (branche claude/v097-ecrans, partie de claude/v096-pdf 24d0090)
+- Objet : lot « écrans sans maquette » avancé, car les résultats des essais iPhone ne sont pas disponibles. Écrans relus en image à 390 (clair et sombre) et 844 px, contrôle automatique à cinq formats.
+- Défauts corrigés, chacun reproduit d'abord par `review97` (`tests/pfmp-browser.test.cjs`) :
+  1. en-tête transparent dans une quinzaine de fenêtres : au défilement, le texte passait sous « Retour » ou « Fermer » ; en paysage, cet en-tête était en plus rogné de 9 px ;
+  2. Document de visite : miniature de l'ancien PDF bleu, redessinée d'après la V0.96 ; « Ouvrir » et « Relire » réunis en un seul groupe ; bouton détaché du texte ;
+  3. « Aller à une rubrique » : numéros « 01, 02 » mal alignés remplacés par les pastilles et compteurs de la vue d'ensemble ;
+  4. paysage : « 100 % » débordait sur l'anneau ; vide réduit sous le titre du guide ;
+  5. « Relire le contenu » : remarque facultative vide masquée, comme dans le PDF.
+- Fichiers : `index.html`, `v061-design.css`, `v058-app.js`, `v037-pdf.js` (règle déplacée dans `reportSections`, rendu inchangé). Contrôleur de signature inchangé.
+- « Options de la visite » : relu, aucun changement.
+- Première CI WebKit (51036474736) en échec : police de substitution plus large, « 100 % » trop grand dans l'anneau en paysage (12 px désormais). Contrôle de l'anneau limité au paysage : en portrait, la taille suit la maquette validée et la police de la CI n'est pas celle de l'iPhone. CI WebKit [51037243700](https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/51037243700) réussie (commit f67a5d2).
+- Preuves : recette Node 586 contrôles ; parcours Chromium complet ; audit étendu 224 états ; racine 12 contrôles ; 37 écrans relus en image. Ressources initiales 378 429 octets sur 409 600, HTML 44 850 octets.
+- Limites : rendu à valider par le propriétaire ; aucun essai sur iPhone physique. Modèle : Opus 5.6.
+
+## 0.60.3-claude.56 — V0.98 : intégrité des saisies et du PDF (branche claude/v098-integrite, partie de claude/v097-ecrans)
+- Objet : les essais iPhone et VoiceOver n'étant pas disponibles, recherche de pertes de données (P0) par des essais automatiques extrêmes, sur données fictives.
+- Défaut trouvé et corrigé : Entreprise, Enseignant, Tuteur et Établissement acceptaient 50 000 caractères ; à partir de quelques milliers (texte collé par erreur), le cadre d'identité sortait de la page du PDF et le contenu était perdu sans avertissement. La saisie est limitée à 160 caractères, comme le nom de l'élève, et le PDF abrège par « … » une valeur démesurée. Les textes libres gardent 50 000 caractères.
+- Aucun autre défaut trouvé : 28 sessions de 70 gestes aléatoires sans réponse perdue, non enregistrée ni fiche en double ; doubles appuis sur « Créer la fiche », « Suivant » et « Préparer le PDF » sans effet en trop. Ces essais n'incluent pas le tracé des signatures, couvert par ses contrôles dédiés.
+- Fichiers : `v058-app.js`, `v037-pdf.js`, `index.html` (version), `tests/pfmp-browser.test.cjs` (`review98` : 80 fiches extrêmes, 248 pages, dans la CI ; limite attendue 50 000 → 160), nouvel outil `tools/random-entry.cjs` (hors CI).
+- Preuves : recette Node 586 contrôles ; parcours Chromium complet. Ressources initiales 378 772 octets sur 409 600. CI WebKit [51041426683](https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/51041426683) réussie (commit 3103069). Contrôleur de signature et feuilles de style inchangés.
+- Limites : aucun essai sur iPhone physique ni VoiceOver. Modèle : Opus 5.6.
+
+## Publication de la V0.98 (22/12/2026, à la demande du propriétaire)
+- Pull request de `claude/v098-integrite` vers `main` (V0.96, V0.97 et V0.98). Documents mis à jour : CLAUDE.md, RECETTE-IPHONE.md, RECETTE-DIRECTION.md. Aucun code modifié.
+- Les mentions « non publiée » des entrées 0.96 à 0.98 sont dépassées.
+- Limites : aucun essai sur iPhone physique ni VoiceOver.

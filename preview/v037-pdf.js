@@ -1,8 +1,9 @@
 /* Générateur documentaire autonome : aucun accès au dossier actif. */
 async function buildVisitPDF({snapshot,sections,missingCount,profile},{imageLoad,document}){
- const W=595.28,H=841.89,M=43,R=W-M, pages=[], images=[];let page,y,logo=null,sectionTitle='';
+ // V0.96 : identité tirée du logo du lycée — traits noirs, faisceau vert oblique, cartouche de plan ; titres de rubrique en marge, séparés par du blanc et non par des filets.
+ const W=595.28,H=841.89,M=40,R=W-M,X=152,CW=R-X,BOTTOM=H-54,pages=[],images=[];let page,y,logo=null,sectionTitle='',mark=null;
  if(snapshot.logo){let im=await imageLoad(snapshot.logo);if(im){let bytes=Uint8Array.from(atob(snapshot.logo.split(',')[1]),x=>x.charCodeAt(0));logo={id:images.length,w:im.naturalWidth,h:im.naturalHeight};images.push({bytes,w:logo.w,h:logo.h})}}
- const colors={nav:'0.11 0.11 0.12',ink:'0.11 0.11 0.12',muted:'0.38 0.38 0.41',accent:'0.00 0.30 0.60',soft:'0.94 0.96 0.99',line:'0.87 0.88 0.89'};
+ const colors={ink:'0.09 0.09 0.09',muted:'0.36 0.36 0.36',green:'0.41 0.71 0.22',box:'0.60 0.60 0.60',notice:'0.62 0.20 0.08'};
  // PDF WinAnsi font encoding, with safe fallback for characters outside Windows-1252.
  const extra={'€':128,'‚':130,'ƒ':131,'„':132,'…':133,'†':134,'‡':135,'ˆ':136,'‰':137,'Š':138,'‹':139,'Œ':140,'Ž':142,'‘':145,'’':146,'“':147,'”':148,'•':149,'–':150,'—':151,'˜':152,'™':153,'š':154,'›':155,'œ':156,'ž':158,'Ÿ':159};
  // Hors Windows-1252 : lettre de base sans accent (Ş → S, ł → l), symboles et emoji retirés, « ? » en dernier recours.
@@ -10,50 +11,79 @@ async function buildVisitPDF({snapshot,sections,missingCount,profile},{imageLoad
  const fits=c=>c in extra||(c.codePointAt(0)>=32&&c.codePointAt(0)<=255);
  function latin(t){let z='';for(const ch of String(t).normalize('NFC')){if(ch==='\n'||fits(ch)){z+=ch;continue}if(near[ch]){z+=near[ch];continue}const base=ch.normalize('NFD').replace(/\p{M}/gu,'');if(base&&[...base].every(fits)){z+=base;continue}if(/[\p{Extended_Pictographic}\p{M}\u200d\ufe0f\p{Cf}]/u.test(ch))continue;z+='?'}return z.replace(/ {2,}/g,' ').replace(/^ +/gm,'')}
  function pdfstr(t){let z='';for(const ch of latin(t)){let n=extra[ch]??ch.codePointAt(0);if(n>255||n<32)n=63;z+=n.toString(16).padStart(2,'0')}return '<'+z+'>'}
- const measure=document.createElement('canvas').getContext('2d');function width(t,size,bold){measure.font=(bold?'bold ':'')+size+'px Arial';return measure.measureText(latin(t)).width*1.025;}
+ const measure=document.createElement('canvas').getContext('2d');function advance(t,size,bold){measure.font=(bold?'bold ':'')+size+'px Arial';return measure.measureText(latin(t)).width}function width(t,size,bold){return advance(t,size,bold)*1.025}
  function wrap(t,max,size,bold=false){let lines=[];for(let para of String(t??'').split('\n')){let l='';for(let word of para.split(/\s+/)){while(width(word,size,bold)>max){let a=word;while(a.length>1&&width(a,size,bold)>max)a=a.slice(0,-1);if(l){lines.push(l);l=''}lines.push(a);word=word.slice(a.length)}let next=l?l+' '+word:word;if(l&&width(next,size,bold)>max){lines.push(l);l=word}else l=next}lines.push(l)}return lines}
+ const shorten=(t,max,size,bold)=>{while(t&&width(t+'…',size,bold)>max)t=t.slice(0,-1);return t.trimEnd()+'…'},clip=(t,max,size,bold)=>{t=String(t);return t.length<=300&&width(t,size,bold)<=max?t:shorten(t.slice(0,300),max,size,bold)};
  function text(t,x,top,size=10,bold=false,col=colors.ink){page.cmd.push(`BT /${bold?'F2':'F1'} ${size} Tf ${col} rg 1 0 0 1 ${x.toFixed(2)} ${(H-top).toFixed(2)} Tm ${pdfstr(t)} Tj ET\n`)}
  function rect(x,top,w,h,col){page.cmd.push(`${col} rg ${x} ${(H-top-h).toFixed(2)} ${w.toFixed(2)} ${h} re f\n`)}
- const missing=missingCount,warn='0.54 0.33 0.00',warnBg='1.00 0.96 0.90',sep='0.85 0.85 0.86';
- const visitDate=/^\d{4}-\d{2}-\d{2}$/.test(snapshot.visit||'')?snapshot.visit.split('-').reverse().join('/'):'';
- const status=missing?'Document provisoire — '+missing+' élément(s) manquant(s)':'Fiche complète';
- function circle(cx,top,r,col){const cy=H-top,k=r*.5523;page.cmd.push(`${col} rg ${(cx+r).toFixed(2)} ${cy.toFixed(2)} m ${(cx+r).toFixed(2)} ${(cy+k).toFixed(2)} ${(cx+k).toFixed(2)} ${(cy+r).toFixed(2)} ${cx.toFixed(2)} ${(cy+r).toFixed(2)} c ${(cx-k).toFixed(2)} ${(cy+r).toFixed(2)} ${(cx-r).toFixed(2)} ${(cy+k).toFixed(2)} ${(cx-r).toFixed(2)} ${cy.toFixed(2)} c ${(cx-r).toFixed(2)} ${(cy-k).toFixed(2)} ${(cx-k).toFixed(2)} ${(cy-r).toFixed(2)} ${cx.toFixed(2)} ${(cy-r).toFixed(2)} c ${(cx+k).toFixed(2)} ${(cy-r).toFixed(2)} ${(cx+r).toFixed(2)} ${(cy-k).toFixed(2)} ${(cx+r).toFixed(2)} ${cy.toFixed(2)} c f\n`)}
+ const missing=missingCount,isoDate=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'')?v.split('-').reverse().join('/'):v||'';
+ const visitRaw=snapshot.visit||sections[0]?.rows.find(r=>r[0]==='Date de la visite')?.[1]||'',visitDate=/^\d{4}-\d{2}-\d{2}$/.test(visitRaw)?isoDate(visitRaw):'',school=snapshot.school||'Lycée François Mansart';
+ const status=missing?'Document provisoire — '+missing+(missing>1?' éléments manquants':' élément manquant'):'Fiche complète';
  function stroke(x,top,w,h,col,lw=.5){page.cmd.push(`${col} RG ${lw} w ${x.toFixed(2)} ${(H-top-h).toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re S\n`)}
- function right(t,top,size,bold,col){text(t,R-width(t,size,bold),top,size,bold,col)}
- function band(top){rect(M,top,W-2*M,15,warnBg);text('DÉMONSTRATION — données fictives, sans valeur officielle · '+status,M+6,top+10.5,7.5,true,warn)}
+ function right(t,x,top,size,bold,col){text(t,x-advance(t,size,bold),top,size,bold,col)}
+ function lines(list,x,top,lead,size,bold,col){list.forEach((l,i)=>text(l,x,top+i*lead,size,bold,col))}
+ // Faisceau du logo : il s’élargit de la marge gauche jusqu’au bord droit de la page.
+ function beam(top,rise,thick){const f=v=>(H-v).toFixed(2);page.cmd.push(`${colors.green} rg ${M} ${f(top)} m ${W} ${f(top-rise-thick)} l ${W} ${f(top-rise)} l f\n`)}
+ function notice(top){text('DÉMONSTRATION — données fictives, sans valeur officielle',M,top,7.5,true,colors.notice);right(status,R,top,7.5,true,missing?colors.notice:colors.ink)}
  function newPage(){
   page={cmd:[],imgs:[]};pages.push(page);
-  const first=pages.length===1;let tx=M;
-  if(first){
-   if(logo){const ratio=Math.min(44/logo.w,44/logo.h),iw=logo.w*ratio,ih=logo.h*ratio;page.imgs.push(logo.id);page.cmd.push(`q ${iw.toFixed(2)} 0 0 ${ih.toFixed(2)} ${(M+(44-iw)/2).toFixed(2)} ${(H-36-(44+ih)/2).toFixed(2)} cm /I${logo.id} Do Q\n`);tx=M+56}
-   text(snapshot.school||'Lycée François Mansart',tx,50,9,false,colors.muted);
-   text('Fiche de visite de stage — PFMP',tx,70,17,true,colors.ink);
-   if(visitDate)right('Visite du '+visitDate,52,8,false,colors.muted);
-   band(92);y=124;
+  if(pages.length===1){
+   let tx=M;if(logo){const ratio=Math.min(58/logo.w,58/logo.h),iw=logo.w*ratio,ih=logo.h*ratio;page.imgs.push(logo.id);page.cmd.push(`q ${iw.toFixed(2)} 0 0 ${ih.toFixed(2)} ${M} ${(H-30-ih).toFixed(2)} cm /I${logo.id} Do Q\n`);tx=X-42}
+   text(school,tx,42,9,false,colors.muted);text('Fiche de visite de stage',tx,65,21,true,colors.ink);text('Période de formation en milieu professionnel (PFMP)',tx,80,9,false,colors.muted);
+   right('Date de visite',R,42,8,false,colors.muted);right(visitDate||'Non renseignée',R,62,visitDate?14:10,!!visitDate,visitDate?colors.ink:colors.muted);
+   beam(106,6,5);notice(122);y=132;
   }else{
-   text((snapshot.school||'Lycée François Mansart')+' · Fiche de visite de stage — PFMP',M,36,8,false,colors.muted);
-   const identity=[snapshot.student||'Élève non renseigné',snapshot.class].filter(Boolean).join(' · ');
-   wrap(identity,W-2*M-90,11,true).slice(0,1).forEach(l=>text(l,M,52,11,true,colors.ink));
-   if(visitDate)right('Visite du '+visitDate,38,8,false,colors.muted);
-   band(64);y=96;
+   const tail=snapshot.class?' · '+clip(snapshot.class,150,11,true):'';
+   text(clip(snapshot.student||'Élève non renseigné',W-2*M-110-width(tail,11,true),11,true)+tail,M,40,11,true,colors.ink);
+   text(school+' · Fiche de visite de stage',M,53,8,false,colors.muted);if(visitDate)right('Visite du '+visitDate,R,40,9,false,colors.ink);
+   beam(70,3,3);notice(84);y=100;
   }
  }
- function ensure(h){if(y+h>H-57)newPage()}
- function heading(t,num){const lines=wrap(t,W-2*M-24,11,true),height=lines.length*14;ensure(height+40);y+=10;if(num)text(num,M,y+11,9,true,colors.accent);lines.forEach((line,i)=>text(line,M+(num?18:0),y+11+i*14,11,true,colors.ink));y+=height+2;rect(M,y,W-2*M,1.5,colors.accent);y+=8}
- function continuation(){newPage();if(sectionTitle){const lines=wrap(sectionTitle+' — suite',W-2*M,9,true);lines.forEach((line,i)=>text(line,M,y+i*12,9,true,colors.accent));y+=lines.length*12+5}}
- function paragraph(label,value){const lines=wrap(value,W-2*M-6,10);const labels=wrap(label,W-2*M-6,9);if(y+labels.length*12+30>H-57)continuation();for(const l of labels){text(l,M,y+10,9,false,colors.muted);y+=12}y+=3;for(const l of lines){if(y+15>H-57){continuation();text((labels.length>1?labels[0]+'…':labels[0])+' (suite)',M,y+10,9,false,colors.muted);y+=15}text(l,M,y+11,10,false,colors.ink);y+=15}rect(M,y+2,W-2*M,.5,sep);y+=8}
- function row(label,value){if(value&&(String(value).length>180||String(value).includes('\n'))){paragraph(label,String(value));return}let val=value||'Non renseigné',ll=wrap(label,150,9),vl=wrap(val,W-2*M-162,9.5,!!value),n=Math.max(ll.length,vl.length);if(y+Math.min(n*12+8,36)>H-57)continuation();rect(M,y,W-2*M,.5,sep);let i=0;while(i<n){if(y+14>H-57){continuation();}let k=Math.min(n-i,Math.max(1,Math.floor((H-57-y)/12)));for(let j=0;j<k;j++){if(ll[i+j])text(ll[i+j],M,y+11+j*12,9,false,colors.muted);if(vl[i+j]!==undefined)text(vl[i+j],M+162,y+11+j*12,9.5,!!value,value?colors.ink:colors.muted)}y+=k*12;i+=k;}y+=5}
- function identityRows(rows){const short={'Nom et prénom de l’élève':'Élève','Entreprise / structure':'Entreprise','Tuteur / maître de stage':'Tuteur','Date de la visite':'Date de visite'},order=['Élève','Classe','Entreprise','Métier découvert','Période de stage','Date de visite','Enseignant référent','Tuteur'];const list=rows.filter(([l])=>l!=='Établissement').map(([l,v])=>{const label=short[l]||l;if(label==='Classe'&&v&&profile?.label)v=v+' · '+profile.label;if(label==='Date de visite'&&/^\d{4}-\d{2}-\d{2}$/.test(v||''))v=v.split('-').reverse().join('/');return [label,v]});return list.sort((a,b)=>{const i=order.indexOf(a[0]),j=order.indexOf(b[0]);return (i<0?99:i)-(j<0?99:j)})}
- function identityGrid(rows){rows=identityRows(rows);const cw=(W-2*M-20)/2,lw=86,vw=cw-lw-6;const cells=rows.map(([label,val])=>{if(label==='Date de la visite'&&/^\d{4}-\d{2}-\d{2}$/.test(val||''))val=val.split('-').reverse().join('/');const ll=wrap(label,lw,8.5),vl=wrap(val||'Non renseigné',vw,9,!!val);return {ll,vl,val,h:Math.max(ll.length,vl.length)*11+6}});const half=Math.ceil(cells.length/2);for(let r=0;r<half;r++){const a=cells[r],b=cells[r+half],h=Math.max(a.h,b?b.h:0);ensure(h+2);for(const [c,x] of [[a,M],[b,M+cw+20]]){if(!c)continue;rect(x,y,cw,.5,sep);c.ll.forEach((l,i)=>text(l,x,y+10+i*11,8.5,false,colors.muted));c.vl.forEach((l,i)=>text(l,x+lw+6,y+10+i*11,9,!!c.val,c.val?colors.ink:colors.muted))}y+=h}y+=4}
- function ratingTable(rows,scale){const cw=54,lx=W-M-cw*scale.length,lw=lx-M-8;const head=scale.map(s=>({'Très satisfaisant':'Très satisf.'})[s]||s);ensure(40);head.forEach((h,i)=>{const t=wrap(h,cw-4,7.5,true);t.slice(0,2).forEach((l,j)=>text(l,lx+i*cw+(cw-width(l,7.5,true))/2,y+8+j*9,7.5,true,colors.muted))});y+=head.some(h=>wrap(h,cw-4,7.5,true).length>1)?22:14;for(const [label,val] of rows){const ll=wrap(label,lw,9),h=Math.max(16,ll.length*11+5);if(y+h>H-57)continuation();rect(M,y,W-2*M,.5,sep);ll.forEach((l,i)=>text(l,M,y+11+i*11,9,false,colors.ink));const idx=scale.indexOf(val);if(idx>=0)circle(lx+idx*cw+cw/2,y+h/2,3.6,colors.accent);y+=h}rect(M,y,W-2*M,.5,sep);y+=8}
- // V0.72+ : une rubrique courte reste entière sur une page ; une longue démarre avec au moins ses premières lignes.
- function sectionHeight(s,i){if(i===0)return Math.ceil(identityRows(s.rows).length/2)*17+4;let h=0;const rated=s.scale?s.rows.filter(r=>r[3]):[];if(rated.length)h+=30+rated.reduce((t,[l])=>t+Math.max(16,wrap(l,W-M-54*s.scale.length-M-8,9).length*11+5),0);for(const [label,val,,isRating] of s.rows){if(isRating&&s.scale)continue;const v=val?String(val):'';if(v&&(v.length>180||v.includes('\n')))h+=wrap(label,W-2*M-6,9).length*12+3+wrap(v,W-2*M-6,10).length*15+10;else h+=Math.max(wrap(label,150,9).length,wrap(v||'Non renseigné',W-2*M-162,9.5,!!v).length)*12+5}return h+4}
- function keepWith(s,i){const lines=wrap(s.title,W-2*M-24,11,true).length*14+40,h=sectionHeight(s,i);return lines+(h<=160?h:80)}
- newPage();for(let [i,s] of sections.entries()){const num=String(i+1).padStart(2,'0');sectionTitle=num+'  '+s.title;
- if(i===7){ensure(150);heading('Signatures',num);for(let [label,val,isSig] of s.rows){if(!isSig)row(label,val)}if(y+84>H-57)continuation();const cw=(W-2*M-20)/3;for(let [j,[label,val]] of s.rows.filter(r=>r[2]).entries()){let x=M+j*(cw+10);stroke(x,y,cw,74,'0.78 0.78 0.80');wrap(label,cw-12,8,false).slice(0,2).forEach((line,index)=>text(line,x+7,y+12+index*10,8,false,colors.muted));if(val){const im=await imageLoad(val);if(im){const c=document.createElement('canvas');c.width=720;c.height=260;const g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);let bytes=Uint8Array.from(atob(c.toDataURL('image/jpeg',.92).split(',')[1]),x=>x.charCodeAt(0));let id=images.length;images.push({bytes,w:c.width,h:c.height});page.imgs.push(id);const ih=50,iw=ih*720/260>cw-14?cw-14:ih*720/260,rh=iw*260/720;page.cmd.push(`q ${iw.toFixed(2)} 0 0 ${rh.toFixed(2)} ${x+7} ${(H-y-70).toFixed(2)} cm /I${id} Do Q\n`)}else text('Signature illisible',x+7,y+44,9)}else text('Non signée',x+7,y+44,9,false,colors.muted)}y+=84;continue;}
- ensure(keepWith(s,i));heading(s.title,num);if(i===0){identityGrid(s.rows);continue}const rated=s.scale?s.rows.filter(r=>r[3]):[];if(rated.length)ratingTable(rated,s.scale);for(let [label,val,,isRating] of s.rows){if(isRating&&s.scale)continue;if(label==='Date de la visite'&&/^\d{4}-\d{2}-\d{2}$/.test(val))val=val.split('-').reverse().join('/');row(label,val)}y+=4}
+ const margin=(t,size=10.5)=>wrap(t,X-M-14,size,true);
+ function open(t,note){const l=margin(t);lines(l,M,y+15,12.5,10.5,true,colors.ink);if(note)text(note,M,y+15+l.length*12.5,8,false,colors.muted);mark={page,bottom:y+12+l.length*12.5+(note?10:0)};y+=4}
+ function close(){if(mark&&mark.page===page)y=Math.max(y,mark.bottom);y+=20}
+ function continuation(){newPage();if(sectionTitle)open(sectionTitle,'(suite)')}
+ function paragraph(label,value,size=10){const lead=size+4.5,body=wrap(value,CW-4,size),head=wrap(label,CW-4,8.5);if(y+head.length*11+2*lead+6>BOTTOM)continuation();lines(head,X,y+11,11,8.5,false,colors.muted);y+=head.length*11+4;for(const l of body){if(y+lead>BOTTOM){continuation();text((head.length>1?head[0]+'…':head[0])+' (suite)',X,y+11,8.5,false,colors.muted);y+=15}text(l,X,y+size,size,false,colors.ink);y+=lead}y+=5}
+ // Les réponses courtes sont en regard de leur intitulé, les textes libres sur toute la colonne.
+ const LW=154,isLong=v=>String(v).includes('\n')||wrap(v,CW-LW-8,10).length>2;
+ function row(label,value,strong){if(value&&isLong(value)){paragraph(label,String(value));return}const ll=wrap(label,LW-10,8.5),size=strong?13:10,vl=wrap(value||'Non renseigné',CW-LW-8,size,!!strong&&!!value),h=Math.max(ll.length*11,vl.length*(size+3))+6;if(y+h>BOTTOM)continuation();lines(ll,X,y+12,11,8.5,false,colors.muted);lines(vl,X+LW,y+(strong&&value?13.5:12),size+3,value?size:9,!!strong&&!!value,value?colors.ink:colors.muted);y+=h}
+ function rowHeight(label,value,strong){if(value&&isLong(value))return wrap(label,CW-4,8.5).length*11+wrap(value,CW-4,10).length*14.5+9;const size=strong?13:10;return Math.max(wrap(label,LW-10,8.5).length*11,wrap(value||'Non renseigné',CW-LW-8,size,!!strong&&!!value).length*(size+3))+6}
+ function identityRows(rows){const short={'Nom et prénom de l’élève':'Élève','Entreprise / structure':'Entreprise','Tuteur / maître de stage':'Tuteur'};return rows.filter(([l])=>l!=='Établissement'&&l!=='Date de la visite').map(([l,v])=>{const label=short[l]||l;if(label==='Classe'&&v&&profile?.label)v=v+' · '+profile.label;return [label,isoDate(v)]})}
+ // Cartouche : l’élève d’abord, puis le stage et les personnes, comme sur un plan.
+ function cartouche(rows){
+  const rest=identityRows(rows),take=label=>{const i=rest.findIndex(r=>r[0]===label);return i<0?null:rest.splice(i,1)[0]},third=(W-2*M)/3;
+  const grid=[[['Élève',2],['Classe',1]],[['Entreprise',2],['Période de stage',1]],[['Métier découvert',1],['Enseignant référent',1],['Tuteur',1]]].map(r=>r.map(([l,n])=>[take(l),n]).filter(c=>c[0]));
+  while(rest.length)grid.push(rest.splice(0,3).map(c=>[c,1]));
+  // Une saisie démesurée est abrégée par « … » plutôt que d’être écrite hors de la page.
+  const cell=(t,max,size,bold)=>{t=String(t);const l=wrap(t.slice(0,600),max,size,bold);if(t.length<=600&&l.length<=10)return l;return [...l.slice(0,9),shorten(l[9]||'',max,size,bold)]};
+  const top=y;grid.filter(r=>r.length).forEach((cells,ri)=>{
+   const lead=ri===0,made=cells.map(([[label,val],n])=>{const size=lead&&label==='Élève'?16:lead?12:10,bold=!!val&&(lead||label==='Entreprise');return {label,val,n,size,bold,l:cell(val||'Non renseigné',third*n-18,size,bold)}}),h=Math.max(...made.map(c=>c.l.length*(c.size+2.5)))+(lead?25:21);
+   if(ri)rect(M,y,W-2*M,.6,colors.ink);let x=M;for(const [ci,c] of made.entries()){if(ci)rect(x,y,.6,h,colors.ink);text(c.label,x+9,y+12,8,false,colors.muted);lines(c.l,x+9,y+(lead?31:25),c.size+2.5,c.size,c.bold,c.val?colors.ink:colors.muted);x+=third*c.n}y+=h});
+  stroke(M,top,W-2*M,y-top,colors.ink,1.4);y+=14;
+ }
+ // Cases de formulaire ; « Non observé » est à l’écart car ce n’est pas un niveau.
+ const GAP=10,COL=42,apart=scale=>scale[scale.length-1]==='Non observé';
+ function columns(scale){const total=COL*scale.length+(apart(scale)?GAP:0),start=R-total;return {start,x:i=>start+i*COL+(apart(scale)&&i===scale.length-1?GAP:0)+COL/2}}
+ function scaleHead(scale){const c=columns(scale),head=scale.map(h=>h.split(' '));const n=Math.max(...head.map(h=>h.length));head.forEach((h,i)=>h.forEach((l,j)=>text(l,c.x(i)-advance(l,7,false)/2,y+9+(n-h.length+j)*8,7,false,colors.ink)));y+=n*8+6}
+ // Points de conduite, calés à droite pour rester alignés d’une ligne à l’autre.
+ function leader(label,top,to){const from=X+advance(label,9,false)+6;if(to>from)page.cmd.push(`q ${colors.box} RG .9 w 1 J [0 4] 0 d ${to.toFixed(2)} ${(H-top).toFixed(2)} m ${from.toFixed(2)} ${(H-top).toFixed(2)} l S Q\n`)}
+ const ratingHeight=(label,scale)=>Math.max(16,wrap(label,columns(scale).start-X-6,9).length*11+5);
+ function ratingTable(rows,scale){const c=columns(scale);scaleHead(scale);for(const [label,val] of rows){const l=wrap(label,c.start-X-6,9),h=ratingHeight(label,scale);if(y+h>BOTTOM){continuation();scaleHead(scale)}leader(l[l.length-1],y+11+(l.length-1)*11,c.x(0)-12);lines(l,X,y+11.2,11,9,false,colors.ink);const at=scale.indexOf(val);scale.forEach((v,i)=>{const bx=c.x(i)-4,by=y+h/2-4;if(i===at)rect(bx-.3,by-.3,8.6,8.6,v==='Non observé'?colors.muted:colors.ink);else stroke(bx,by,8,8,colors.box,.5)});y+=h}}
+ const strongRow=label=>label==='Appréciation globale';
+ function split(s){const rated=s.scale?s.rows.filter(r=>r[3]):[];return {rated,plain:s.rows.filter(r=>!(r[3]&&s.scale)&&!r[2]).map(([l,v])=>[l,l==='Date de la visite'?isoDate(v):v])}}
+ function sectionHeight(s){const {rated,plain}=split(s);return 13+(rated.length?22+rated.reduce((t,r)=>t+ratingHeight(r[0],s.scale),0):0)+plain.reduce((t,r)=>t+rowHeight(r[0],r[1],strongRow(r[0]))+(r[1]&&isLong(r[1])?5:0),0)}
+ // Une rubrique courte reste entière sur une page ; une longue démarre avec au moins ses premières lignes.
+ function start(s,extra=0){const need=Math.max(sectionHeight(s)+extra,margin(s.title).length*12.5+16);if(y+(need<=190?need:110)>BOTTOM)newPage();sectionTitle=s.title;open(s.title)}
+ newPage();for(const [i,s] of sections.entries()){const {rated,plain}=split(s);
+  if(i===0){cartouche(s.rows);continue}
+  const sign=s.rows.filter(r=>r[2]),boxH=92;start(s,sign.length?boxH+6:0);
+  if(rated.length)ratingTable(rated,s.scale);plain.forEach(([label,val],n)=>{if(n&&val&&isLong(val))y+=5;row(label,val,strongRow(label))});
+  if(sign.length){y+=4;if(y+boxH>BOTTOM)continuation();const cw=(CW-16)/3,names=[['Tuteur','Tuteur'],['Enseignant','Enseignant référent'],['Élève','Élève']],who=identityRows(sections[0].rows);
+   for(const [j,[label,val]] of sign.entries()){const x=X+j*(cw+8);stroke(x,y,cw,boxH,colors.box,.5);const field=names.find(n=>label.startsWith(n[0]))?.[1],name=who.find(r=>r[0]===field)?.[1];text(clip(label,cw-12,8.5,true),x+7,y+14,8.5,true,colors.ink);if(name)text(clip(name,cw-12,8),x+7,y+25,8,false,colors.muted);
+    if(val){const im=await imageLoad(val);if(im){const c=document.createElement('canvas');c.width=720;c.height=260;const g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);const bytes=Uint8Array.from(atob(c.toDataURL('image/jpeg',.92).split(',')[1]),v=>v.charCodeAt(0)),id=images.length;images.push({bytes,w:c.width,h:c.height});page.imgs.push(id);const iw=cw-10,ih=iw*260/720;page.cmd.push(`q ${iw.toFixed(2)} 0 0 ${ih.toFixed(2)} ${(x+5).toFixed(2)} ${(H-y-boxH+8).toFixed(2)} cm /I${id} Do Q\n`)}else text('Signature illisible',x+7,y+60,9,false,colors.notice)}else text('Non signée',x+7,y+60,9,false,colors.muted)}y+=boxH}
+  close()}
 
- for(let [i,p] of pages.entries()){page=p;rect(M,H-42,W-2*M,0.5,sep);text('PFMP Mansart · DÉMONSTRATION · document non chiffré',M,H-28,7.5,false,colors.muted);const pagination=`${i+1} / ${pages.length}`;text(pagination,R-width(pagination,7.5,false),H-28,7.5,false,colors.muted);if(i===0){const pg=`Page 1 sur ${pages.length}`;text(pg,R-width(pg,8,false),63,8,false,colors.muted)}}
+ for(const [i,p] of pages.entries()){page=p;text('PFMP Mansart · DÉMONSTRATION · document non chiffré',M,H-28,7.5,false,colors.muted);right(`${i+1} / ${pages.length}`,R,H-28,9,true,colors.ink)}
  const enc=new TextEncoder(),chunks=[],offsets=[0];let pos=0;function add(x){let b=typeof x==='string'?enc.encode(x):x;chunks.push(b);pos+=b.length}function obj(n,parts){offsets[n]=pos;add(n+' 0 obj\n');for(let x of parts)add(x);add('\nendobj\n')}
  add('%PDF-1.4\n');obj(1,['<< /Type /Catalog /Pages 2 0 R >>']);obj(2,[`<< /Type /Pages /Count ${pages.length} /Kids [${pages.map((_,i)=>(5+2*i)+' 0 R').join(' ')}] >>`]);obj(3,['<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>']);obj(4,['<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>']);let base=5+2*pages.length;
  for(let [i,p] of pages.entries()){let id=5+i*2,stream=p.cmd.join('');obj(id,[`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /XObject << ${p.imgs.map(j=>'/I'+j+' '+(base+j)+' 0 R').join(' ')} >> >> /Contents ${id+1} 0 R >>`]);obj(id+1,[`<< /Length ${enc.encode(stream).length} >>\nstream\n`,stream,'endstream'])}

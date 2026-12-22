@@ -27,11 +27,11 @@ async function inspect(data){
  check(raw.slice(xref,xref+4)==='xref','xref location');
  const lines=raw.slice(xref).split('\n'),size=Number(lines[1].split(' ')[1]);
  for(let i=1;i<size;i++){const offset=Number(lines[i+2].slice(0,10));check(raw.slice(offset).startsWith(i+' 0 obj\n'),'xref object '+i)}
- check(raw.includes(hex('Fiche de visite de stage ')),'document title');
+ check(raw.includes(hex('Fiche de visite de stage')),'document title');
  check(raw.includes(hex('17/12/2026')),'French date');
  check(raw.includes(hex('ÉLÈVE FICTIF 03')),'accented text');
  check(raw.split(warning).length-1>=2*n,'demo notice in header and footer');
- for(let i=1;i<=n;i++)check(raw.includes(hex(i+' / '+n)),'page number '+i);check(raw.includes(hex('Page 1 sur '+n)),'page count in header');
+ for(let i=1;i<=n;i++)check(raw.includes(hex(i+' / '+n)),'page number '+i);check(raw.includes('0.41 0.71 0.22 rg 40 '),'V0.96 : faisceau du logo sur la page');
  return {raw,n};
 }
 (async()=>{
@@ -40,7 +40,9 @@ async function inspect(data){
  check(short.raw.includes(hex('Fiche complète')),'complete status');
  const long=await inspect({...input,missingCount:3,sections:[...input.sections,{title:'Appréciation',rows:[['Observations',Array(180).fill('Exemple fictif d’évaluation.').join(' ')],['Mot long','X'.repeat(800)]]}]});
  check(long.n>=2,'long content paginated');
- check(long.raw.includes(hex('Document provisoire')),'provisional status');
+ check(long.raw.includes(hex('Document provisoire ')+'97'+hex(' 3 éléments manquants')),'provisional status, plural');
+ const one=await inspect({...input,missingCount:1});check(one.raw.includes(hex(' 1 élément manquant'))&&!one.raw.includes(hex('manquants')),'provisional status, singular');
+ const wide=await inspect({...input,snapshot:{...input.snapshot,student:'ÉLÈVE FICTIF '+'TRÈS LONG '.repeat(12)},missingCount:0,sections:[...input.sections,{title:'Appréciation',rows:[['Observations',Array(180).fill('Exemple fictif.').join(' ')],['Suite',Array(180).fill('Exemple fictif.').join(' ')]]}]});check(wide.n>1&&wide.raw.includes('85'+hex(' · 1C-MAC')),'long name shortened with an ellipsis, class kept, on continuation pages');
  check(long.raw.includes(hex('1C-MAC')),'class on continuation');
  check(long.raw.includes(hex('Observations (suite)')),'V0.74 : intitulé rappelé quand un texte continue sur la page suivante');
  // V0.74 : une rubrique courte qui ne tient pas en bas de page part entière sur la page suivante.
@@ -49,10 +51,13 @@ async function inspect(data){
  const kept=await inspect({...input,missingCount:0,sections:[...input.sections,{title:'Remplissage',rows:filler},{title:'Rubrique courte',rows:[['Premier point','A'],['Second point','B']]}]});
  check(pageOf(kept.raw,'Rubrique courte')===pageOf(kept.raw,'Second point')&&pageOf(kept.raw,'Rubrique courte')===pageOf(kept.raw,'Premier point'),'short section kept on one page');
  const rated=await inspect({...input,missingCount:0,sections:[...input.sections,{title:'Savoir-être',scale:['Très satisfaisant','Satisfaisant','À renforcer','Insuffisant','Non observé'],rows:[['Ponctualité','Satisfaisant',false,true],['Politesse','',false,true]]}]});
- check(rated.raw.includes(hex('Insuffisant'))&&rated.raw.includes(hex('Non observ')),'rating scale header');
- check((rated.raw.match(/ c f\n/g)||[]).length===1,'one dot per answered criterion');
+ check(rated.raw.includes(hex('Insuffisant'))&&rated.raw.includes(hex('observé')),'rating scale header');
+ check((rated.raw.match(/ 8\.60 8\.6 re f\n/g)||[]).length===1,'one filled box per answered criterion');
+ check((rated.raw.match(/ 8\.00 8\.00 re S\n/g)||[]).length===9,'empty boxes for every other level');
+ check((rated.raw.match(/\[0 4\] 0 d/g)||[]).length===2&&!/ 0?\.5 re f\n| 1 re f\n/.test(rated.raw),'V0.96 : points de conduite, aucun filet entre les lignes ni les rubriques');
  const signature=await inspect({...input,missingCount:3,sections:[...input.sections,...Array.from({length:6},(_,i)=>({title:'Rubrique '+i,rows:[]})),{title:'Signatures',rows:[['Tuteur','',true],['Enseignant','',true],['Élève','',true]]}]});
  check(signature.raw.split(hex('Non signée')).length-1===3,'unsigned signatures correctly marked');
+ check(signature.raw.split(hex('ÉLÈVE FICTIF 03')).length-1>=2,'V0.96 : nom du signataire dans son cadre');
  // V0.72 : noms hors Windows-1252 (fictifs) rendus par la lettre de base au lieu de « ? » ; emoji retirés.
  const names=await inspect({...input,missingCount:0,sections:[{title:'Identité',rows:[['Date de la visite','2026-12-17'],['Élève','ÉLÈVE FICTIF 03'],['Tuteur','ÉLÈVE Ştefan Łukasz Yılmaz 😀'],['Enseignant référent','Dvořák Œdipe']]}]});
  check(names.raw.includes(hex('ÉLÈVE Stefan Lukasz Yilmaz')),'transliterated letters outside Windows-1252');

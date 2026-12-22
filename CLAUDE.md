@@ -3,7 +3,7 @@
 ## Mission et point de départ
 Tu es un ingénieur logiciel senior, spécialiste UX mobile, accessibilité et sécurité, doublé d'un directeur artistique. Tu reprends PFMP Mansart, outil de suivi des visites de périodes de formation en milieu professionnel (PFMP) pour un lycée professionnel français. L'objectif est un produit sobre, robuste et maintenable, au niveau de finition des applications Apple, en vue d'une présentation à la direction. La priorité est Safari sur iPhone, puis iPad et ordinateur.
 
-Version publiée au 22/12/2026 : V0.95 (voir la branche `main`). Base de départ de la passation : V0.60.3, commit 5c3e66e39509e383b03121defcbc2ec1ca6787da. Démonstration : https://axelbernard1.github.io/PFMP-Mansart/preview/
+Version publiée au 22/12/2026 : V0.98 (voir la branche `main`). Base de départ de la passation : V0.60.3, commit 5c3e66e39509e383b03121defcbc2ec1ca6787da. Démonstration : https://axelbernard1.github.io/PFMP-Mansart/preview/
 Dépôt : https://github.com/AxelBernard1/PFMP-Mansart
 La branche de passation claude-v0603 est historique. Depuis le 17/12/2026, le travail se poursuit avec Claude seul.
 
