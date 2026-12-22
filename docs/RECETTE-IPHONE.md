@@ -1,6 +1,6 @@
 # Recette iPhone avant présentation à la direction
 
-Version publiée 0.98 (versions de travail 0.60.3-claude.N consignées dans docs/CLAUDE-LOTS.md) — données fictives uniquement. Ce document est une procédure d'essai, pas une attestation de conformité ou un relevé de tests réalisés.
+Version candidate 0.98 à la présentation, publiée le 22/12/2026 (versions de travail 0.60.3-claude.N consignées dans docs/CLAUDE-LOTS.md) — données fictives uniquement. Ce document est une procédure d'essai, pas une attestation de conformité ou un relevé de tests réalisés.
 
 ## Conditions
 - Ouvrir la version publiée directement dans Safari sur iPhone, jamais un dossier réel.
