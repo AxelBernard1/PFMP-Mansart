@@ -54,3 +54,6 @@ Identité tirée du logo du lycée, vocabulaire du plan et du formulaire :
 - points de conduite entre chaque critère et ses cases, comme sur un formulaire imprimé ;
 - cases de formulaire : noire pour la réponse, vide sinon ; « Non observé » à l'écart et en gris, car ce n'est pas un niveau. Lisible en noir et blanc ;
 - gras réservé au titre, à l'élève, aux rubriques et à l'appréciation globale. Pas de fond coloré, de numéro décoratif ni d'arrondi.
+
+## Suivi des visites (lot 1.0-B)
+Trois états, toujours nommés en toutes lettres : « À planifier » (`--warning`), « Prévues » (`--primary`), « Faites » (`--success`). Une ligne d'état sous le nom précise la fiche. « Mes visites » occupe tout l'écran jusqu'à 600 px de large, puis devient une fenêtre centrée. Calendrier : jours de 44 px, point pour un jour déjà pris, gris pour le week-end et les jours hors stage.

@@ -74,7 +74,7 @@ privacyController({doc:document,win:window,closeSensitive:()=>{if($('#fullBackup
 })();
 
 /* Avertir avant de quitter une session qui contient des fiches commencées : elles ne vivent qu'en mémoire. Rien n'est enregistré. Safari iOS n'affiche pas cette alerte. */
-(function(){addEventListener('beforeunload',e=>{if(Object.values(db.records).some(r=>metrics(r.data).started)){e.preventDefault();e.returnValue=''}})})();
+(function(){addEventListener('beforeunload',e=>{if(Object.values(db.records).some(r=>metrics(r.data).started)||Object.keys(db.visits||{}).length){e.preventDefault();e.returnValue=''}})})();
 
 /* V0.61 — date du jour au-dessus du titre de l'accueil, comme les écrans de résumé d'iOS. */
 (function(){const el=document.getElementById('homeDate');if(!el)return;const show=()=>{const t=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});el.textContent=t.charAt(0).toUpperCase()+t.slice(1)};show();document.addEventListener('visibilitychange',()=>{if(!document.hidden)show()})})();
@@ -101,7 +101,7 @@ q('closeAppearance').setAttribute('aria-label','Fermer l’apparence');})();
 (function(){const open=globalThis.openSignature;if(typeof open!=='function')return;globalThis.openSignature=function(k,...r){globalThis.lastSignatureKey=k;return open.call(this,k,...r)};
 document.getElementById('privacyResume').addEventListener('click',()=>{const k=globalThis.reopenSignatureKey;if(!k)return;globalThis.reopenSignatureKey=null;setTimeout(()=>{if(!document.documentElement.classList.contains('privacy-paused')&&screen==='visit'&&!document.getElementById('signatureDialog').open)globalThis.openSignature(k)},0)})})();
 /* V0.76 — accueil : nombre de classes suivies à droite de « Mes classes ». */
-(function(){const q=id=>document.getElementById(id),v=q('homeClassesValue'),src=q('rosterCount');if(!v||!src)return;const sync=()=>{const n=window.pfmpClassCount?window.pfmpClassCount():0,t=n?n+' classe'+(n>1?'s':''):'Aucune';if(v.textContent!==t)v.textContent=t};new MutationObserver(sync).observe(src,{childList:true,characterData:true,subtree:true});sync()})();
+(function(){const q=id=>document.getElementById(id),v=q('homeClassesValue'),src=q('rosterCount');if(!v||!src)return;const sync=()=>{const n=window.pfmpClassCount?window.pfmpClassCount():0,names=window.pfmpClassNames?.()||[],t=n?n<3&&names.length===n?names.join(', '):n+' classe'+(n>1?'s':''):'Aucune';if(v.textContent!==t)v.textContent=t};new MutationObserver(sync).observe(src,{childList:true,characterData:true,subtree:true});sync()})();
 
 /* V0.83 : l’anneau de focus n’apparaît qu’en navigation au clavier (touche Tab) ; tout toucher ou clic le retire. */
 (function(){const root=document.documentElement;addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.metaKey&&!e.ctrlKey&&!e.altKey)root.classList.add('kbd-nav')},true);addEventListener('pointerdown',()=>root.classList.remove('kbd-nav'),true);

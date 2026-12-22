@@ -63,7 +63,7 @@ const design=read('preview/'+[...html.matchAll(/<link rel="stylesheet" href="\.\
 ok(/href="\.\/v061-design\.css"/.test(html),'feuille de design V0.61 active');
 ok(!/@import|url\s*\(/i.test(design),'feuille de design locale, sans ressource externe');
 ok(/\.record-mark\{/.test(design)&&/\.visit-ring::before\{/.test(design)&&/forced-colors: ?active\) ?\{\.record-mark/.test(design),'anneaux d’avancement (fiches récentes et Mes fiches, V0.76), avec repli en contraste forcé');
-ok(/mark\.style\.setProperty\('--p',progress\.pct\)/.test(sources[active.find(f=>/-app\.js$/.test(f))]),'anneau des fiches récentes alimenté par la progression réelle (V0.76)');
+ok(!html.includes('homeRecentList')&&active.includes('v100-visites.js'),'accueil : « Récentes » remplacée par le suivi des visites (V1.0-B)');
 ok(/toLocaleDateString\('fr-FR',\{weekday:'long',day:'numeric',month:'long'\}\)/.test(sources[active.find(f=>/-interface\.js$/.test(f))]),'date du jour en français');
 ok(/<button id="signatureUndo" disabled>Annuler le trait<\/button>/.test(html),'libellé de signature court (une ligne à 320 px)');
 {// V0.84 : la recette navigateur choisit son moteur (PFMP_BROWSER) et l’annonce sans le confondre avec WebKit.

@@ -54,7 +54,12 @@ function validateBackupCore(){
   if(rosterCore().mergeRoster([],roster).items.length!==roster.length)throw Error('Doublons dans la liste de classe.');
   if(!object(d.grids??{})||Object.keys(d.grids??{}).length>500)throw Error('Grilles invalides.');
   let grids={};for(let [k,v] of Object.entries(d.grids??{})){if(k.startsWith('profil:')?!Object.hasOwn(profiles,k.slice(7)):!k.trim()||k.length>80||['__proto__','constructor','prototype'].includes(k))throw Error('Nom de grille invalide.');grids[k]=gridLabels(v)}
-  return {records,active:d.active,settings,theme:d.theme,autoNext:d.autoNext!==false,roster,grids};
+  /* V1.0-B : visites fixées, dates de stage par classe et classes suivies ; absentes des anciennes sauvegardes. */
+  const day=x=>x===''||typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x),classKey=k=>textValue(k,200)&&/^\["(3e|cap|bac|cs|tp|dec)",".+"\]$/.test(k);
+  if(!object(d.visits??{})||Object.keys(d.visits??{}).length>1000||!object(d.stages??{})||Object.keys(d.stages??{}).length>500||!Array.isArray(d.followed??[])||(d.followed??[]).length>500)throw Error('Suivi des visites invalide.');
+  const visits=Object.fromEntries(Object.entries(d.visits??{}).map(([id,v])=>{if(!object(v)||!safeKey(id)||!Object.hasOwn(profiles,v.level)||!textValue(v.student,160)||!v.student.trim()||!textValue(v.class,80)||!textValue(v.company,160)||!textValue(v.tutor,160)||!day(v.date)||typeof v.done!=='boolean'||v.record!==null&&!safeKey(v.record))throw Error('Visite prévue invalide.');return [id,{id,student:v.student,class:v.class,level:v.level,company:v.company,tutor:v.tutor,date:v.date,done:v.done,record:v.record!==null&&Object.hasOwn(records,v.record)?v.record:null}]}));
+  const stages=Object.fromEntries(Object.entries(d.stages??{}).map(([k,s])=>{if(!classKey(k)||!object(s)||!day(s.start)||!day(s.end))throw Error('Dates de stage invalides.');return [k,{start:s.start,end:s.end}]})),followed=(d.followed??[]).map(k=>{if(!classKey(k))throw Error('Classe suivie invalide.');return k});
+  return {records,active:d.active,settings,theme:d.theme,autoNext:d.autoNext!==false,roster,grids,visits,stages,followed};
  }
  return {data,record,state};
 }

@@ -7,8 +7,7 @@ const active=html.match(/<script src="\.\/(v\d+-app\.js)"><\/script>/)?.[1];
 assert.ok(active);
 const source=read(active);
 let n=0;function check(v,label){assert.ok(v,label);n++}
-check(source.includes("openRecords('pending',true)")&&source.includes("openRecords('complete',true)"),'session shortcuts use all classes');
-check(source.includes("setText($('#homePendingNumber'),unfinished.length)"),'derived unfinished count');
+check(source.includes("setText($('#homeSessionCount'),recs.length)")&&source.includes("setText($('#homeCompleteCount'),complete)"),'derived record counts');
 const openStart=source.indexOf('function openRecords('),openEnd=source.indexOf("$('#myRecords').onclick=",openStart);
 const resetStart=source.indexOf('function resetRecordFilters('),resetEnd=source.indexOf('for(const b of document.querySelectorAll',resetStart);
 const calls=[],elements=new Map();
@@ -26,7 +25,7 @@ const view={style:{v:'',getPropertyValue(){return this.v},setProperty(k,x){this.
 vm.runInNewContext(ringSrc+';refreshVisitRing({pct:64})',{$:()=>view,screen:'visit',setAttributeIfChanged:(e,k,v)=>{e[k]=v}});check(view.style.v==='64','progress ring fed by real progress');check(view['aria-label']==='Fiche remplie à 64 %','progress ring announced');
 vm.runInNewContext(ringSrc+';refreshVisitRing({pct:10})',{$:()=>view,screen:'home',setAttributeIfChanged:()=>{throw Error('unexpected')}});check(view.style.v==='64','ring untouched outside the visit screen');
 check(!html.includes('visitDashboard')&&!source.includes('visitDashboard')&&!source.includes('function visitStage'),'dashboard card and its code removed');
-for(const id of ['homeNew','homeAllVisits','homePendingVisits','homeDoneVisits','modeGuide','recordCreate'])check(html.includes('id="'+id+'"'),'control '+id);
+for(const id of ['homeNew','homeToPlan','homePlanned','homeDoneVisits','modeGuide','recordCreate'])check(html.includes('id="'+id+'"'),'control '+id);
 check(html.includes('Données fictives uniquement'),'demo notice retained');
 check(html.includes("connect-src 'none'")&&html.includes("form-action 'none'"),'CSP retained');
 console.log(n+' workspace assertions passed (logic and source; browser interaction checked separately).');

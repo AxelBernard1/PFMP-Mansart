@@ -10,7 +10,7 @@ check(styles.length===2,'two local stylesheets');
 check(/^v\d+-base\.css$/.test(styles[0])&&/^v\d+-design\.css$/.test(styles[1]),'cascade order');
 check(!/<style\b/i.test(html),'no inline stylesheet');
 check((html.match(/<link\b[^>]*rel="stylesheet"/g)||[]).length===styles.length,'all styles local');
-check(scripts.length===8,'eight active scripts');
+check(scripts.length===9,'nine active scripts');
 const files=['index.html',...styles,...scripts];
 check(new Set(files).size===files.length,'unique resources');
 const sizes=Object.fromEntries(files.map(f=>[f,Buffer.byteLength(read(f),'utf8')]));

@@ -20,7 +20,7 @@ const server=http.createServer(async(req,res)=>{
 });
 const axeSource=process.env.PFMP_AXE?require('node:fs').readFileSync(process.env.PFMP_AXE,'utf8'):null;
 const axeFindings=[],axeAudited=[];
-const EXPECTED_BASE_RULES=493; // V0.93 : 535 avant réunion des règles de même sélecteur ou de mêmes déclarations (tools/merge-rules.cjs). V0.82 : règles du pied de page « Brouillon · % » et du bouton « Replier » retirées avec ces éléments. V0.81 : déclarations toujours battues retirées (tools/prune-beaten.cjs) et règles identiques regroupées (csso), styles calculés identiques sur 111 états et 3 tailles. V0.76 : règles de l’ancienne carte « Reprendre » retirées (classes disparues). V0.71 : déclarations jamais appliquées retirées (tools/compare-styles.cjs MODE=cascade), styles calculés identiques sur 96 états et 3 tailles.
+const EXPECTED_BASE_RULES=492; // V1.0-B : styles de la liste « Récentes » retirés avec elle (493 auparavant). V0.93 : 535 avant réunion des règles de même sélecteur ou de mêmes déclarations (tools/merge-rules.cjs). V0.82 : règles du pied de page « Brouillon · % » et du bouton « Replier » retirées avec ces éléments. V0.81 : déclarations toujours battues retirées (tools/prune-beaten.cjs) et règles identiques regroupées (csso), styles calculés identiques sur 111 états et 3 tailles. V0.76 : règles de l’ancienne carte « Reprendre » retirées (classes disparues). V0.71 : déclarations jamais appliquées retirées (tools/compare-styles.cjs MODE=cascade), styles calculés identiques sur 96 états et 3 tailles.
 const assertVisible=async locator=>{await locator.waitFor({state:'visible'});assert.ok(await locator.isVisible())};
 async function run(browser,origin,width,height){
  const context=await browser.newContext({...devices['iPhone 13'],locale:'fr-FR',timezoneId:'Europe/Paris',viewport:{width,height},screen:{width,height},acceptDownloads:true,reducedMotion:'reduce'});
@@ -178,8 +178,9 @@ async function run(browser,origin,width,height){
   await capture('01-accueil');
   assert.ok(startup.sheets.every(s=>s.rules>0),'styles parsed');
   console.log('MEASURE '+engineName+' '+width+'×'+height+' local cold load '+JSON.stringify(startup));
-  await checkText('homeAllNumber',/^0$/);await checkText('homePendingNumber',/^0$/);await checkText('homeDoneNumber',/^0$/);
-  for(const id of ['homeNew','homeAllVisits','homePendingVisits','homeDoneVisits']){
+  // V1.0-B : les compteurs suivent les visites (À planifier, Prévues, Faites) et non plus les fiches de la session.
+  await checkText('homeToPlanNumber',/^0$/);await checkText('homePlannedNumber',/^0$/);await checkText('homeDoneNumber',/^0$/);await checkText('homeEmptyTitle',/^Aucune classe suivie$/);
+  for(const id of ['homeNew','homeToPlan','homePlanned','homeDoneVisits','homeChoose']){
    const rect=await q(id).boundingBox();assert.ok(rect&&rect.height>=44&&rect.width>=44,id+' touch target');
   }
   await click('theme');await checkDialogHeader('appearanceDialog');await audit('a1-apparence');await page.locator('[data-appearance="dark"]').click();await page.locator('[data-reading="large"]').click();await checkDialogHeader('appearanceDialog');await click('closeAppearance');
@@ -191,7 +192,7 @@ async function run(browser,origin,width,height){
   await click('theme');await page.locator('[data-appearance="light"]').click();await page.locator('[data-reading="normal"]').click();await click('closeAppearance');
   await page.setViewportSize({width:1024,height:768});await checkHomeTitle('wide screen');await noHorizontalOverflow('wide screen');
   await page.setViewportSize({width,height});await checkHomeTitle('restored mobile');
-  await click('homeAllVisits');await assertVisible(q('records'));await checkText('recordResultCount',/^0 fiche$/);await checkDialogHeader('records');await audit('a2-mes-fiches');
+  await click('homeRecords');await assertVisible(q('records'));await checkText('recordResultCount',/^0 fiche$/);await checkDialogHeader('records');await audit('a2-mes-fiches');
   await assertVisible(q('recordCreate'));await click('recordCreate');await assertVisible(q('quickStart'));assert.ok(await q('quickForm').getByText('Données fictives uniquement. N’utilisez aucun dossier réel.',{exact:true}).isVisible());await click('quickClose');
   await click('homeNew');await assertVisible(q('quickStart'));assert.ok(await q('quickSubmit').isDisabled());
   await checkQuickGroups();await capture('03-nouvelle-fiche');
@@ -490,10 +491,11 @@ async function run(browser,origin,width,height){
   // V0.70b : une feuille ouverte depuis Réglages y ramène.
   await assertVisible(q('homeMoreDialog'));await click('closeHomeMore');
   console.log('PASS '+width+'×'+height+' : interruptions et export chiffré vérifié');
-  await checkText('homeAllNumber',/^1$/);await checkText('homePendingNumber',/^1$/);await checkText('homeDoneNumber',/^0$/);
-  await click('homeDoneVisits');await assertVisible(q('records'));await checkText('recordResultCount',/^0 fiche$/);
+  // Une fiche commencée sans visite fixée est une visite prévue ; elle ne passe jamais seule dans « Faites ».
+  await checkText('homePlannedNumber',/^1$/);await checkText('homeDoneNumber',/^0$/);await checkText('homeSessionCount',/^1$/);
+  await click('homeRecords');await assertVisible(q('records'));await page.locator('[data-record-scope="all"]').click();await page.locator('[data-record-status="complete"]').click();await checkText('recordResultCount',/^0 fiche$/);
   assert.equal(await page.locator('[data-record-status="complete"]').getAttribute('aria-pressed'),'true');
-  await click('closeRecords');await click('homePendingVisits');await checkText('recordResultCount',/^1 fiche$/);
+  await page.locator('[data-record-status="pending"]').click();await checkText('recordResultCount',/^1 fiche$/);
   assert.equal(await page.locator('[data-record-status="pending"]').getAttribute('aria-pressed'),'true');
   assert.equal(await page.locator('[data-record-scope="all"]').getAttribute('aria-pressed'),'true');
   await click('closeRecords');await click('homeRecords');await assertVisible(q('records'));
@@ -580,8 +582,11 @@ async function run(browser,origin,width,height){
   await click('reviewPDF');await assertVisible(q('finishDownload'));assert.ok(!(await q('finishContext').textContent()).includes('pfmp-probe'),'clean final sample');await capture('08-document-final');
   if(evidenceDir){const event=page.waitForEvent('download');await click('finishDownload');const final=await event;const data=await fs.readFile(await final.path());assert.equal(data.subarray(0,8).toString(),'%PDF-1.4');assert.ok(data.includes(Buffer.from('DÉMONSTRATION','latin1').toString('hex')));await final.saveAs(path.join(evidenceDir,'09-fiche-complete-fictive.pdf'))}
   await click('finishClose');
-  await click('backHome');await checkText('homeDoneNumber',/^1$/);await checkText('homePendingNumber',/^0$/);
-  await click('homeDoneVisits');await checkText('recordResultCount',/^1 fiche$/);await click('closeRecords');
+  await click('backHome');await checkText('homeDoneNumber',/^0$/);await checkText('homeCompleteCount',/^1$/);
+  // Fiche complète : la visite reste « Prévue » jusqu’à l’action de l’enseignant.
+  await click('homePlanned');await assertVisible(q('visitsDialog'));await checkDialogHeader('visitsDialog');await audit('a17-visites-prevues');
+  await page.locator('#visitsList .visit-row',{hasText:'Fiche complète'}).first().click();await assertVisible(q('visitSheet'));await checkDialogHeader('visitSheet');await audit('a18-visite-prevue');await click('seeDone');
+  await page.locator('[data-visit-tab="done"]').click();await checkText('visitsList',/Fiche complète.*PDF disponible/s);await audit('a19-visites-faites');await click('closeVisits');await checkText('homeDoneNumber',/^1$/);
   console.log('PASS '+width+'×'+height+' : nouvel accueil, filtres directs, étapes de finalisation et thèmes');
   // Écrans secondaires hors parcours principal : ouverture réelle, audit, fermeture par Échap.
   const closeAll=async()=>{for(let i=0;i<4&&(await page.evaluate(()=>document.querySelectorAll('dialog[open]').length));i++){await page.keyboard.press('Escape');await page.waitForTimeout(50)}assert.equal(await page.evaluate(()=>document.querySelectorAll('dialog[open]').length),0,'dialogs closed with Escape')};
@@ -589,6 +594,7 @@ async function run(browser,origin,width,height){
    await click('openHomeMore');
    await click(opener);await assertVisible(q(dialog));await audit(name);await closeAll();
   }
+  await click('homeAllToPlan');await audit('a20-a-planifier');await page.locator('#visitsList .visit-fix').first().click();await assertVisible(q('visitFix'));await checkDialogHeader('visitFix');await page.locator('#fixStage summary').click();await audit('a21-fixer-visite');await closeAll();
   await click('homeClasses');await assertVisible(q('rosterDialog'));await click('rosterAll');await audit('a14-mes-classes');
   await page.locator('#rosterDialog .roster-row').first().click();await assertVisible(q('rosterStudent'));await audit('a15-fiche-eleve');await closeAll();
   await click('homeClasses');await click('openRosterImport');await assertVisible(q('rosterImport'));await audit('a16-ajout-eleve');await closeAll();
@@ -758,10 +764,43 @@ async function review98(browser,origin){
   assert.ok(out.pages>150,'enough synthetic pages');assert.deepEqual(errors,[]);assert.equal(out.count,0,'PDF intègre '+JSON.stringify(out.faults));console.log('PASS '+engineName+': 80 fiches fictives extrêmes, '+out.pages+' pages PDF sans perte, débordement ni superposition');
  }finally{await context.close()}
 }
+// V1.0-B : suivi des visites, du choix des classes à la visite faite. Horloge fixée au lundi 11/01/2027, navigateur en anglais.
+async function review100(browser,origin,width,height){
+ const context=await browser.newContext({locale:'en-US',timezoneId:'Europe/Paris',viewport:{width,height},reducedMotion:'reduce'}),page=await context.newPage(),errors=[];page.setDefaultTimeout(12000);page.on('pageerror',e=>errors.push(e.message));let answer=true;page.on('dialog',d=>answer?d.accept():d.dismiss());
+ try{
+  await page.clock.setFixedTime(new Date('2027-01-11T09:00:00+01:00'));await page.goto(origin+'/');await page.waitForSelector('#homeNew');
+  const text=s=>page.locator(s).innerText(),counts=async()=>(await Promise.all(['#homeToPlanNumber','#homePlannedNumber','#homeDoneNumber'].map(text))).join('/'),fits=async s=>assert.ok(await page.evaluate(s=>{const e=s?document.querySelector(s):document.documentElement;return e.scrollWidth<=e.clientWidth+1},s),(s||'accueil')+' sans débordement '+width);
+  const fix=async(i,day,company)=>{await page.locator('#homePlanList .visit-fix').nth(i).click();await page.fill('#fixCompany',company);await page.click('[data-day="'+day+'"]');await page.click('#fixSubmit')};
+  assert.equal(await counts(),'0/0/0');await page.click('#homeChoose');for(const c of ['2TMA','1C-MEN'])await page.getByLabel(c,{exact:true}).check();await page.click('#rosterApplyClasses');
+  assert.equal(await counts(),'10/0/0','tous les élèves des classes suivies sont à planifier');assert.equal(await text('#homeStudents'),'10 élèves suivis');assert.equal(await text('#homeClassesValue'),'1C-MEN, 2TMA');await fits();
+  // Fixer : dates du stage par classe, cohérence, date hors stage, date choisie en français.
+  await page.locator('#homePlanList .visit-fix').first().click();assert.ok(await page.locator('#fixSubmit').isDisabled(),'aucune date : bouton inactif');await page.fill('#fixCompany','Entreprise fictive Alpha');await page.fill('#fixTutor','Tuteur fictif');
+  await page.click('#fixStage summary');await page.fill('#fixStart','2027-01-04');await page.fill('#fixEnd','2027-01-02');assert.match(await text('#fixNote'),/fin du stage doit suivre/);await page.click('[data-day="2027-01-12"]');assert.ok(await page.locator('#fixSubmit').isDisabled(),'dates de stage incohérentes : bouton inactif');
+  await page.fill('#fixEnd','2027-01-29');assert.equal(await text('#fixMeta'),'1C-MEN · Stage du 04/01/2027 au 29/01/2027');await page.click('[data-day="2027-01-30"]');assert.match(await text('#fixNote'),/en dehors du stage/);
+  await page.click('#fixNext');assert.equal(await text('#fixMonth'),'Février 2027');await page.click('#fixPrev');await page.locator('[data-day="2027-01-13"]').focus();await page.keyboard.press('ArrowLeft');await page.keyboard.press('Enter');assert.equal(await text('#fixChosen'),'Mardi 12/01/2027','choix au clavier');await fits('#visitFix');await page.click('#fixSubmit');
+  assert.equal(await counts(),'9/1/0');assert.match((await text('#homeNextList')).replace(/\s+/g,' '),/mar\. 12 .*ÉLÈVE FICTIF 01 .*1C-MEN · Entreprise fictive Alpha/);
+  await page.locator('#homePlanList .visit-fix').first().click();await page.click('[data-day="2027-01-12"]');assert.equal(await text('#fixNote'),'Déjà prévu ce jour : ÉLÈVE FICTIF 01.');await page.click('#closeVisitFix');assert.equal(await counts(),'9/1/0','« Annuler » ne fixe rien');
+  await fix(0,'2027-01-08','Entreprise fictive Delta');assert.match(await text('#homeNextList .visit-next:first-child'),/Date passée, à confirmer/);assert.equal(await counts(),'8/2/0','une date passée ne passe pas seule dans « Faites »');
+  // Commencer la fiche : informations reprises ; « Nouvelle fiche » rejoint la visite prévue du même élève.
+  await page.locator('#homeNextList .visit-next',{hasText:'FICTIF 01'}).click();assert.equal(await text('#seeDate'),'Mardi 12/01/2027');await fits('#visitSheet');await page.click('#seeOpen');await page.waitForSelector('#visitView:not([hidden])');
+  assert.deepEqual(await page.evaluate(()=>[d.student,d.class,d.company,d.tutor,d.visit,d.period]),['ÉLÈVE FICTIF 01','1C-MEN','Entreprise fictive Alpha','Tuteur fictif','2027-01-12','Du 04/01/2027 au 29/01/2027']);await page.click('#backHome');assert.equal(await counts(),'8/2/0');
+  await page.evaluate(()=>{const r=fresh();Object.assign(r.data,{level:'cap',class:'1C-MEN',student:'ÉLÈVE FICTIF 02',visit:'2027-01-11'});db.records[r.id]=r;pfmpLinkVisit(r);persist(false)});assert.equal(await counts(),'8/2/0','pas de visite en double');
+  // Marquer comme faite, revenir en arrière, puis annuler une visite (refus, puis accord).
+  await page.locator('#homeNextList .visit-next',{hasText:'FICTIF 02'}).click();assert.ok(!(await page.locator('#seeCancel').isVisible())&&!(await page.locator('#seeMove').isVisible()),'fiche commencée : date modifiable dans la fiche, visite non annulable');await page.click('#seeDone');assert.equal(await counts(),'8/1/1');
+  await page.click('#homeDoneVisits');assert.match(await text('#visitsList'),/Fiche à terminer[\s\S]*Faite le 11\/01\/2027[\s\S]*Fiche remplie à \d+ %/);await fits('#visitsDialog');if(width<=600)assert.ok(await page.evaluate(()=>{const r=document.getElementById('visitsDialog').getBoundingClientRect();return r.top<=0&&r.bottom>=innerHeight-1&&r.width>=innerWidth-1}),'« Mes visites » en plein écran (maquette)');
+  await page.locator('#visitsList .visit-row').first().click();assert.equal(await text('#visitSheetTitle'),'Visite faite');await page.click('#seeDone');assert.match(await text('#visitsList'),/Aucune visite faite/);await page.click('#closeVisits');assert.equal(await counts(),'8/2/0');
+  await fix(0,'2027-01-20','Entreprise fictive Gamma');assert.equal(await counts(),'7/3/0');const last=page.locator('#homeNextList .visit-next',{hasText:'FICTIF 03'});answer=false;await last.click();await page.click('#seeCancel');assert.ok(await page.locator('#visitSheet').isVisible(),'annulation refusée : rien ne change');answer=true;await page.click('#seeMove');await page.click('[data-day="2027-01-21"]');await page.click('#fixSubmit');assert.match(await text('#homeNextList'),/21/);await last.click();await page.click('#seeCancel');assert.equal(await counts(),'8/2/0');
+  await page.click('#homeAllToPlan');await page.selectOption('#visitsClass','2TMA');assert.match(await text('.visit-tabs'),/À planifier 5/);await page.click('#closeVisits');
+  // La sauvegarde chiffrée emporte le suivi ; un état falsifié est refusé.
+  const saved=await page.evaluate(()=>{const V=validateBackupCore(),ok=V.state({format:'mansart-2',state:structuredClone(db)}),bad=[s=>{Object.values(s.visits)[0].date='12/01/2027'},s=>{Object.values(s.visits)[0].done='oui'},s=>{s.stages={x:{start:'',end:''}}},s=>{s.followed=[3]}].filter(f=>{const s=structuredClone(db);f(s);try{V.state({format:'mansart-2',state:s});return true}catch{return false}}).length;const old=structuredClone(db);delete old.visits;delete old.stages;delete old.followed;const o=V.state({format:'mansart-2',state:old});return [Object.keys(ok.visits).length,Object.keys(ok.stages).length,ok.followed.length,bad,Object.keys(o.visits).length]});
+  assert.deepEqual(saved,[2,1,2,0,0],'suivi sauvegardé, contrôlé, anciennes sauvegardes acceptées');
+  assert.deepEqual(errors,[]);console.log('PASS '+engineName+' '+width+'×'+height+': suivi des visites V1.0-B');
+ }finally{await context.close()}
+}
 (async()=>{
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});
  const browser=await playwright[engine].launch({headless:true,...launchOptions});
- try{const origin='http://127.0.0.1:'+server.address().port;const failures=[];for(const [w,h] of [[320,568],[390,844],[430,932]]){try{await run(browser,origin,w,h)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err)}}for(const [w,h] of [[1024,768],[1440,900]]){try{await wide(browser,origin,w,h)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err)}}for(const [w,h,phone] of [[932,370,true],[844,390,true],[750,342,true],[667,331,true],[820,1180,false]]){try{await rotated(browser,origin,w,h,phone)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err)}}for(const [w,h] of [[320,568],[390,844],[768,1024],[844,390],[1024,768],[1440,900]]){try{await review95(browser,origin,w,h)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err.message)}}for(const [w,h] of [[320,568],[390,844],[844,390],[667,331],[1024,768]]){try{await review97(browser,origin,w,h)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err.message)}}try{await review98(browser,origin)}catch(err){failures.push('PDF');console.error('FAIL PDF',err.message)}assert.deepEqual(failures,[],'all screen sizes must pass');
+ try{const origin='http://127.0.0.1:'+server.address().port;const failures=[];for(const [w,h] of [[320,568],[390,844],[430,932]]){try{await run(browser,origin,w,h)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err)}}for(const [w,h] of [[320,568],[390,844],[844,390],[1024,768]]){try{await review100(browser,origin,w,h)}catch(err){failures.push(w+'×'+h+' (suivi)');console.error('FAIL suivi '+w+'×'+h,err)}}for(const [w,h] of [[1024,768],[1440,900]]){try{await wide(browser,origin,w,h)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err)}}for(const [w,h,phone] of [[932,370,true],[844,390,true],[750,342,true],[667,331,true],[820,1180,false]]){try{await rotated(browser,origin,w,h,phone)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err)}}for(const [w,h] of [[320,568],[390,844],[768,1024],[844,390],[1024,768],[1440,900]]){try{await review95(browser,origin,w,h)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err.message)}}for(const [w,h] of [[320,568],[390,844],[844,390],[667,331],[1024,768]]){try{await review97(browser,origin,w,h)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err.message)}}try{await review98(browser,origin)}catch(err){failures.push('PDF');console.error('FAIL PDF',err.message)}assert.deepEqual(failures,[],'all screen sizes must pass');
   if(axeSource){
    if(process.env.PFMP_AXE_REPORT)await fs.writeFile(process.env.PFMP_AXE_REPORT,JSON.stringify(axeFindings,null,1));
    const byRule={};for(const f of axeFindings)(byRule[f.rule+' ('+f.impact+')']??=new Set()).add(f.screen+'@'+f.size);
