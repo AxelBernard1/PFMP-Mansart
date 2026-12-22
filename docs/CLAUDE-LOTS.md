@@ -517,3 +517,8 @@ done
 - Fichiers : `v058-app.js`, `v037-pdf.js`, `index.html` (version), `tests/pfmp-browser.test.cjs` (`review98` : 80 fiches extrêmes, 248 pages, dans la CI ; limite attendue 50 000 → 160), nouvel outil `tools/random-entry.cjs` (hors CI).
 - Preuves : recette Node 586 contrôles ; parcours Chromium complet. Ressources initiales 378 772 octets sur 409 600. CI WebKit [51041426683](https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/51041426683) réussie (commit 3103069). Contrôleur de signature et feuilles de style inchangés.
 - Limites : aucun essai sur iPhone physique ni VoiceOver. Modèle : Opus 5.6.
+
+## Publication de la V0.98 (22/12/2026, à la demande du propriétaire)
+- Pull request de `claude/v098-integrite` vers `main` (V0.96, V0.97 et V0.98). Documents mis à jour : CLAUDE.md, RECETTE-IPHONE.md, RECETTE-DIRECTION.md. Aucun code modifié.
+- Les mentions « non publiée » des entrées 0.96 à 0.98 sont dépassées.
+- Limites : aucun essai sur iPhone physique ni VoiceOver.

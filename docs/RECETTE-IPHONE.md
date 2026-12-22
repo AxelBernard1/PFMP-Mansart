@@ -1,15 +1,15 @@
 # Recette iPhone avant présentation à la direction
 
-Version candidate 0.98 (versions de travail 0.60.3-claude.N consignées dans docs/CLAUDE-LOTS.md) — données fictives uniquement. Ce document est une procédure d'essai, pas une attestation de conformité ou un relevé de tests réalisés.
+Version publiée 0.98 (versions de travail 0.60.3-claude.N consignées dans docs/CLAUDE-LOTS.md) — données fictives uniquement. Ce document est une procédure d'essai, pas une attestation de conformité ou un relevé de tests réalisés.
 
 ## Conditions
-- Ouvrir la version candidate approuvée directement dans Safari sur iPhone, jamais un dossier réel.
+- Ouvrir la version publiée directement dans Safari sur iPhone, jamais un dossier réel.
 - Noter le commit, le modèle, la version iOS, la date et le mode d'ouverture (Safari, et éventuellement navigateur intégré séparément).
 - Vérifier au minimum un iPhone compact si disponible et un iPhone standard/grand. L'iPad et l'ordinateur restent secondaires.
 - Répéter en clair/sombre et avec la taille de lecture agrandie. Utiliser uniquement des identités et tracés inventés. Ne conserver ni diffuser de preuve contenant des données personnelles.
 
 ## Essai court (environ 20 minutes) — à faire en premier
-Aucun essai sur iPhone physique n'est consigné à ce jour. Ces dix essais visent les nouveautés et les points que les contrôles automatiques ne peuvent pas établir. La version 0.95 est publiée : vérifier « Version 0.95 » en bas des Réglages avant de commencer.
+Aucun essai sur iPhone physique n'est consigné à ce jour. Ces dix essais visent les nouveautés et les points que les contrôles automatiques ne peuvent pas établir. La version 0.98 est publiée : vérifier « Version 0.98 » en bas des Réglages avant de commencer.
 
 | ID | Faire | Attendu | Résultat |
 |---|---|---|---|
@@ -18,7 +18,7 @@ Aucun essai sur iPhone physique n'est consigné à ce jour. Ces dix essais visen
 | E3 (M38) | En paysage : signer les trois personnes, annuler un tracé | Cadre, boutons et état visibles sans défiler | Non testé |
 | E4 (M06) | Tourner l’iPhone pendant et entre deux tracés | Tracés terminés conservés, seul le tracé interrompu disparaît | Non testé |
 | E5 (M24) | Pendant une signature, verrouiller l’iPhone puis revenir | Masque au retour ; « Reprendre » rouvre une signature vierge | Non testé |
-| E6 (M20) | Vérifier la fiche, signatures, Préparer le PDF, ouvrir et partager, imprimer si possible | PDF lisible, cases cochées nettes, noms sous « Tuteur », « Enseignant », « Élève » (0.96, après publication) ; « Retour » ramène au Document de visite | Non testé |
+| E6 (M20) | Vérifier la fiche, signatures, Préparer le PDF, ouvrir et partager, imprimer si possible | PDF lisible, cases cochées nettes, noms sous « Tuteur », « Enseignant », « Élève » ; « Retour » ramène au Document de visite | Non testé |
 | E7 (M33) | Toucher des lignes, des dates, des en-têtes, fermer une fenêtre | Aucun cadre ni rond bleu qui reste | Non testé |
 | E8 (M43) | Menu de Safari : texte à 150 %, puis 200 % | Aucun contenu perdu ni bouton hors d’atteinte | Non testé |
 | E9 (M42) | Mes classes : ajouter un élève fictif | Message visible au-dessus de la fenêtre | Non testé |
