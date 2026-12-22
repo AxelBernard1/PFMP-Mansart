@@ -547,7 +547,7 @@ done
 - Règles : comptes par élève (un élève vu deux fois compte une fois) ; le bilan ne reçoit ni évaluation, ni appréciation, ni signature ; changer de classe ou fermer la fenêtre oblige à préparer un nouveau PDF ; ligne masquée tant qu'aucune classe n'est suivie ; l'avertissement de démonstration figure sur chaque page.
 - Retiré : « Planning et bilan » (Réglages), avec sa fenêtre, son code et ses styles.
 - Écart avec les maquettes : une entreprise au nom très long est abrégée par « … » dans le PDF.
-- Défaut corrigé pendant la vérification : titre « Bilan de cl… » coupé à 320 px ; contrôle ajouté.
+- Défaut corrigé pendant la vérification : titre « Bilan de cl… » coupé à 320 px ; contrôle ajouté. Première CI WebKit (51114182285) en échec sur ce contrôle : police de substitution plus large ; le titre peut désormais passer à la ligne au lieu d'être coupé.
 - Fichiers : `v100-visites.js`, `v037-pdf.js`, `v022-organisation.js`, `v0603-interface.js`, `v061-design.css`, `index.html`. Contrôleur de signature inchangé, rendu de la fiche PDF inchangé (contrôles existants conservés).
-- Preuves locales : recette Node 686 contrôles (bilans de 2, 12 et 100 élèves) ; parcours Chromium ; axe 0 violation sur 33 états ; audit étendu 259 états ; bilans de 12 et 36 élèves relus en image. Ressources initiales 409 273 octets sur 409 600. CI WebKit : CI_ICI.
-- Limites : **327 octets de marge** ; prochaine piste, charger le module PDF seulement à la demande. Aucun essai sur iPhone physique ni VoiceOver. Version affichée inchangée (0.98), rien n'est publié. Modèle : Opus 5.6.
+- Preuves locales : recette Node 686 contrôles (bilans de 2, 12 et 100 élèves) ; parcours Chromium ; axe 0 violation sur 33 états ; audit étendu 259 états ; bilans de 12 et 36 élèves relus en image. Ressources initiales 409 286 octets sur 409 600. CI WebKit : CI_ICI.
+- Limites : **314 octets de marge** ; prochaine piste, charger le module PDF seulement à la demande. Aucun essai sur iPhone physique ni VoiceOver. Version affichée inchangée (0.98), rien n'est publié. Modèle : Opus 5.6.
