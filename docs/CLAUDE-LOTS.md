@@ -558,5 +558,5 @@ done
 - Si le module n'a jamais pu être chargé : « Impossible de préparer le PDF : vérifiez la connexion, puis réessayez. » ; la saisie reste intacte.
 - Résultat : ressources initiales 409 286 → 393 313 octets (limite 409 600, marge 16 287). Le volume total téléchargé ne baisse pas : les 16 482 octets du module arrivent après l'affichage, avec leur propre limite de 24 Kio.
 - Fichiers : `index.html`, `v058-app.js` (`pdfReady`), `v0603-interface.js`, `v100-visites.js`. `v037-pdf.js`, contrôleur de signature et styles inchangés. Politique de sécurité (CSP) inchangée.
-- Preuves locales : nouveau `reviewLazyPDF` (réseau coupé après ouverture, module bloqué, nouvel essai), en échec sur le code précédent ; recette Node 688 contrôles ; parcours Chromium ; axe 0 violation sur 33 états ; audit étendu 259 états ; racine 12 contrôles. CI WebKit : CI_ICI.
+- Preuves locales : nouveau `reviewLazyPDF` (réseau coupé après ouverture, module bloqué, nouvel essai), en échec sur le code précédent ; recette Node 688 contrôles ; parcours Chromium ; axe 0 violation sur 33 états ; audit étendu 259 états ; racine 12 contrôles. CI WebKit [51120656343](https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/51120656343) réussie (commit 11d59ab).
 - Limites : coupure de réseau simulée, non essayée sur iPhone physique. Rien n'est publié. Modèle : Opus 5.6.
