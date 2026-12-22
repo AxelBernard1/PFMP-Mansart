@@ -509,3 +509,11 @@ done
 - Première CI WebKit (51036474736) en échec : police de substitution plus large, « 100 % » trop grand dans l'anneau en paysage (12 px désormais). Contrôle de l'anneau limité au paysage : en portrait, la taille suit la maquette validée et la police de la CI n'est pas celle de l'iPhone. CI WebKit [51037243700](https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/51037243700) réussie (commit f67a5d2).
 - Preuves : recette Node 586 contrôles ; parcours Chromium complet ; audit étendu 224 états ; racine 12 contrôles ; 37 écrans relus en image. Ressources initiales 378 429 octets sur 409 600, HTML 44 850 octets.
 - Limites : rendu à valider par le propriétaire ; aucun essai sur iPhone physique. Modèle : Opus 5.6.
+
+## 0.60.3-claude.56 — V0.98 : intégrité des saisies et du PDF (branche claude/v098-integrite, partie de claude/v097-ecrans)
+- Objet : les essais iPhone et VoiceOver n'étant pas disponibles, recherche de pertes de données (P0) par des essais automatiques extrêmes, sur données fictives.
+- Défaut trouvé et corrigé : Entreprise, Enseignant, Tuteur et Établissement acceptaient 50 000 caractères ; à partir de quelques milliers (texte collé par erreur), le cadre d'identité sortait de la page du PDF et le contenu était perdu sans avertissement. La saisie est limitée à 160 caractères, comme le nom de l'élève, et le PDF abrège par « … » une valeur démesurée. Les textes libres gardent 50 000 caractères.
+- Aucun autre défaut trouvé : 28 sessions de 70 gestes aléatoires sans réponse perdue, non enregistrée ni fiche en double ; doubles appuis sur « Créer la fiche », « Suivant » et « Préparer le PDF » sans effet en trop. Ces essais n'incluent pas le tracé des signatures, couvert par ses contrôles dédiés.
+- Fichiers : `v058-app.js`, `v037-pdf.js`, `index.html` (version), `tests/pfmp-browser.test.cjs` (`review98` : 80 fiches extrêmes, 248 pages, dans la CI ; limite attendue 50 000 → 160), nouvel outil `tools/random-entry.cjs` (hors CI).
+- Preuves : recette Node 586 contrôles ; parcours Chromium complet. Ressources initiales 378 772 octets sur 409 600. Contrôleur de signature et feuilles de style inchangés.
+- Limites : aucun essai sur iPhone physique ni VoiceOver. Modèle : Opus 5.6.

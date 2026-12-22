@@ -13,7 +13,7 @@ async function buildVisitPDF({snapshot,sections,missingCount,profile},{imageLoad
  function pdfstr(t){let z='';for(const ch of latin(t)){let n=extra[ch]??ch.codePointAt(0);if(n>255||n<32)n=63;z+=n.toString(16).padStart(2,'0')}return '<'+z+'>'}
  const measure=document.createElement('canvas').getContext('2d');function advance(t,size,bold){measure.font=(bold?'bold ':'')+size+'px Arial';return measure.measureText(latin(t)).width}function width(t,size,bold){return advance(t,size,bold)*1.025}
  function wrap(t,max,size,bold=false){let lines=[];for(let para of String(t??'').split('\n')){let l='';for(let word of para.split(/\s+/)){while(width(word,size,bold)>max){let a=word;while(a.length>1&&width(a,size,bold)>max)a=a.slice(0,-1);if(l){lines.push(l);l=''}lines.push(a);word=word.slice(a.length)}let next=l?l+' '+word:word;if(l&&width(next,size,bold)>max){lines.push(l);l=word}else l=next}lines.push(l)}return lines}
- const clip=(t,max,size,bold)=>{t=String(t);if(width(t,size,bold)<=max)return t;while(t&&width(t+'…',size,bold)>max)t=t.slice(0,-1);return t.trimEnd()+'…'};
+ const shorten=(t,max,size,bold)=>{while(t&&width(t+'…',size,bold)>max)t=t.slice(0,-1);return t.trimEnd()+'…'},clip=(t,max,size,bold)=>{t=String(t);return t.length<=300&&width(t,size,bold)<=max?t:shorten(t.slice(0,300),max,size,bold)};
  function text(t,x,top,size=10,bold=false,col=colors.ink){page.cmd.push(`BT /${bold?'F2':'F1'} ${size} Tf ${col} rg 1 0 0 1 ${x.toFixed(2)} ${(H-top).toFixed(2)} Tm ${pdfstr(t)} Tj ET\n`)}
  function rect(x,top,w,h,col){page.cmd.push(`${col} rg ${x} ${(H-top-h).toFixed(2)} ${w.toFixed(2)} ${h} re f\n`)}
  const missing=missingCount,isoDate=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'')?v.split('-').reverse().join('/'):v||'';
@@ -54,8 +54,10 @@ async function buildVisitPDF({snapshot,sections,missingCount,profile},{imageLoad
   const rest=identityRows(rows),take=label=>{const i=rest.findIndex(r=>r[0]===label);return i<0?null:rest.splice(i,1)[0]},third=(W-2*M)/3;
   const grid=[[['Élève',2],['Classe',1]],[['Entreprise',2],['Période de stage',1]],[['Métier découvert',1],['Enseignant référent',1],['Tuteur',1]]].map(r=>r.map(([l,n])=>[take(l),n]).filter(c=>c[0]));
   while(rest.length)grid.push(rest.splice(0,3).map(c=>[c,1]));
+  // Une saisie démesurée est abrégée par « … » plutôt que d’être écrite hors de la page.
+  const cell=(t,max,size,bold)=>{t=String(t);const l=wrap(t.slice(0,600),max,size,bold);if(t.length<=600&&l.length<=10)return l;return [...l.slice(0,9),shorten(l[9]||'',max,size,bold)]};
   const top=y;grid.filter(r=>r.length).forEach((cells,ri)=>{
-   const lead=ri===0,made=cells.map(([[label,val],n])=>{const size=lead&&label==='Élève'?16:lead?12:10,bold=!!val&&(lead||label==='Entreprise');return {label,val,n,size,bold,l:wrap(val||'Non renseigné',third*n-18,size,bold)}}),h=Math.max(...made.map(c=>c.l.length*(c.size+2.5)))+(lead?25:21);
+   const lead=ri===0,made=cells.map(([[label,val],n])=>{const size=lead&&label==='Élève'?16:lead?12:10,bold=!!val&&(lead||label==='Entreprise');return {label,val,n,size,bold,l:cell(val||'Non renseigné',third*n-18,size,bold)}}),h=Math.max(...made.map(c=>c.l.length*(c.size+2.5)))+(lead?25:21);
    if(ri)rect(M,y,W-2*M,.6,colors.ink);let x=M;for(const [ci,c] of made.entries()){if(ci)rect(x,y,.6,h,colors.ink);text(c.label,x+9,y+12,8,false,colors.muted);lines(c.l,x+9,y+(lead?31:25),c.size+2.5,c.size,c.bold,c.val?colors.ink:colors.muted);x+=third*c.n}y+=h});
   stroke(M,top,W-2*M,y-top,colors.ink,1.4);y+=14;
  }

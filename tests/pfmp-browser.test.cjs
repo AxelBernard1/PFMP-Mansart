@@ -517,7 +517,7 @@ async function run(browser,origin,width,height){
   const probe='<span id="pfmp-probe">Fictif</span> & "test"';
   if(await q('modeOverview').getAttribute('aria-pressed')!=='true')await click('backHome');
   if(!(await identity.evaluate(e=>e.open)))await identity.locator('summary').click();
-  assert.equal(await company.getAttribute('maxlength'),'50000','text limit');
+  assert.equal(await company.getAttribute('maxlength'),'160','text limit');
   assert.equal(await identity.locator('[data-field="student"]').getAttribute('maxlength'),'160','student limit');
   await company.fill(probe);
   const summarySection=page.locator('#sections > .section[data-index="6"]');
@@ -739,10 +739,29 @@ async function review97(browser,origin,width,height){
   assert.deepEqual(errors,[],'no uncaught browser errors');assert.deepEqual(failures,[],'revue V0.97');console.log('PASS '+engineName+' '+width+'×'+height+': écrans revus en V0.97');
  }finally{await context.close()}
 }
+// V0.98 : le PDF ne perd aucun mot et n’écrit rien hors de la page, sur des fiches fictives extrêmes (police réelle du moteur).
+async function review98(browser,origin){
+ const context=await browser.newContext({locale:'fr-FR',timezoneId:'Europe/Paris'}),page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ try{
+  await page.goto(origin,{waitUntil:'networkidle'});
+  const out=await page.evaluate(async()=>{
+   let seed=98,wid=0;const R=()=>(seed=(seed*1103515245+12345)&0x7fffffff)/0x7fffffff,I=n=>Math.floor(R()*n),pick=a=>a[I(a.length)],g=document.createElement('canvas').getContext('2d');
+   const word=()=>'m'+(wid++).toString(36)+pick(['','é','ç','œuvre','ification','’s','-bis','x'.repeat(I(30))]),text=n=>Array.from({length:n},()=>word()+(R()<.06?'\n':' ')).join('').trim(),line=n=>text(n).replace(/\n/g,' ');
+   const dec=h=>new TextDecoder('windows-1252').decode(Uint8Array.from(h.match(/../g)||[],x=>parseInt(x,16))),faults=[];let pages=0;
+   for(let t=0;t<80;t++){wid=0;d={level:pick(['3e','cap','bac','cs','tp','dec']),logo:MANSART_LOGO,school:'Lycée François Mansart',class:pick(['1C-MAC',line(4)]).slice(0,80),visit:'2026-12-17',customGrid:R()<.4?Array.from({length:1+I(12)},()=>line(1+I(12))):undefined};cfg=configFor(d);const dense=pick([.2,.6,1]),big=pick([2,20,150]);
+    for(const s of cfg){for(const f of s.fields||[])if(!['class','school','visit'].includes(f[0])&&R()<dense)d[f[0]]=f[2]==='textarea'?text(1+I(big*2)):line(1+I(Math.min(big,20)));for(const r of s.ratings||[])if(R()<dense)d[r[0]]=pick(scales);for(const x of s.groups||[])if(R()<dense)d[x[0]]=x[3]?x[2].filter(()=>R()<.7):pick(x[2])}
+    const long=t%20===19;if(long){d.company='mot '.repeat(750);d.tutor='W'.repeat(3000)}
+    const raw=await (await makePDF()).text(),streams=[...raw.matchAll(/stream\n([\s\S]*?)endstream/g)].map(x=>x[1]).filter(x=>x.includes(' Tf '));pages+=streams.length;let all='';
+    for(const s of streams){const items=[];for(const x of s.matchAll(/BT \/(F\d) ([\d.]+) Tf .*? 1 0 0 1 (-?[\d.]+) (-?[\d.]+) Tm <([0-9a-f]*)> Tj/g)){const tx=dec(x[5]),size=+x[2];g.font=(x[1]==='F2'?'bold ':'')+size+'px Arial';const it={tx,x:+x[3],y:841.89-x[4],w:g.measureText(tx).width,size};all+=tx;if(it.x<39||it.x+it.w>558||it.y<20||it.y>820||(it.y>790&&it.y<812))faults.push('hors page '+t+' '+tx.slice(0,40)+' '+Math.round(it.x+it.w)+','+Math.round(it.y));for(const o of items)if(o.tx.trim()&&tx.trim()&&Math.abs(o.y-it.y)<Math.min(o.size,size)*.72&&o.x<it.x+it.w-1&&it.x<o.x+o.w-1)faults.push('superposé '+t+' '+tx.slice(0,40));items.push(it)}}
+    const flat=all.replace(/\s/g,'');for(const s of reportSections())for(const [l,v,sig] of s.rows)if(!sig&&v&&l!=='Date de la visite'&&!(long&&/Entreprise|Tuteur/.test(l)))for(const w of String(v).split(/\s+/))if(w&&w!=='·'&&!scales.some(z=>z.includes(w))&&!flat.includes(w))faults.push('perdu '+t+' '+l+' '+w.slice(0,40));if(long&&!all.includes('…'))faults.push('abrégé sans signe '+t)}
+   return {pages,faults:faults.slice(0,12),count:faults.length}});
+  assert.ok(out.pages>150,'enough synthetic pages');assert.deepEqual(errors,[]);assert.equal(out.count,0,'PDF intègre '+JSON.stringify(out.faults));console.log('PASS '+engineName+': 80 fiches fictives extrêmes, '+out.pages+' pages PDF sans perte, débordement ni superposition');
+ }finally{await context.close()}
+}
 (async()=>{
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});
  const browser=await playwright[engine].launch({headless:true,...launchOptions});
- try{const origin='http://127.0.0.1:'+server.address().port;const failures=[];for(const [w,h] of [[320,568],[390,844],[430,932]]){try{await run(browser,origin,w,h)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err)}}for(const [w,h] of [[1024,768],[1440,900]]){try{await wide(browser,origin,w,h)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err)}}for(const [w,h,phone] of [[932,370,true],[844,390,true],[750,342,true],[667,331,true],[820,1180,false]]){try{await rotated(browser,origin,w,h,phone)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err)}}for(const [w,h] of [[320,568],[390,844],[768,1024],[844,390],[1024,768],[1440,900]]){try{await review95(browser,origin,w,h)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err.message)}}for(const [w,h] of [[320,568],[390,844],[844,390],[667,331],[1024,768]]){try{await review97(browser,origin,w,h)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err.message)}}assert.deepEqual(failures,[],'all screen sizes must pass');
+ try{const origin='http://127.0.0.1:'+server.address().port;const failures=[];for(const [w,h] of [[320,568],[390,844],[430,932]]){try{await run(browser,origin,w,h)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err)}}for(const [w,h] of [[1024,768],[1440,900]]){try{await wide(browser,origin,w,h)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err)}}for(const [w,h,phone] of [[932,370,true],[844,390,true],[750,342,true],[667,331,true],[820,1180,false]]){try{await rotated(browser,origin,w,h,phone)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err)}}for(const [w,h] of [[320,568],[390,844],[768,1024],[844,390],[1024,768],[1440,900]]){try{await review95(browser,origin,w,h)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err.message)}}for(const [w,h] of [[320,568],[390,844],[844,390],[667,331],[1024,768]]){try{await review97(browser,origin,w,h)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err.message)}}try{await review98(browser,origin)}catch(err){failures.push('PDF');console.error('FAIL PDF',err.message)}assert.deepEqual(failures,[],'all screen sizes must pass');
   if(axeSource){
    if(process.env.PFMP_AXE_REPORT)await fs.writeFile(process.env.PFMP_AXE_REPORT,JSON.stringify(axeFindings,null,1));
    const byRule={};for(const f of axeFindings)(byRule[f.rule+' ('+f.impact+')']??=new Set()).add(f.screen+'@'+f.size);
