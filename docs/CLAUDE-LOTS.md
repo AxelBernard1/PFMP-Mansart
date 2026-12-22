@@ -506,5 +506,6 @@ done
   5. « Relire le contenu » : remarque facultative vide masquée, comme dans le PDF.
 - Fichiers : `index.html`, `v061-design.css`, `v058-app.js`, `v037-pdf.js` (règle déplacée dans `reportSections`, rendu inchangé). Contrôleur de signature inchangé.
 - « Options de la visite » : relu, aucun changement.
+- Première CI WebKit (51036474736) en échec : police de substitution plus large, « 100 % » trop grand dans l'anneau en paysage (12 px désormais). Contrôle de l'anneau limité au paysage : en portrait, la taille suit la maquette validée et la police de la CI n'est pas celle de l'iPhone.
 - Preuves : recette Node 586 contrôles ; parcours Chromium complet ; audit étendu 224 états ; racine 12 contrôles ; 37 écrans relus en image. Ressources initiales 378 429 octets sur 409 600, HTML 44 850 octets.
 - Limites : rendu à valider par le propriétaire ; aucun essai sur iPhone physique. Modèle : Opus 5.6.
