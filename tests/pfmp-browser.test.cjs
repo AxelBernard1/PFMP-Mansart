@@ -20,7 +20,7 @@ const server=http.createServer(async(req,res)=>{
 });
 const axeSource=process.env.PFMP_AXE?require('node:fs').readFileSync(process.env.PFMP_AXE,'utf8'):null;
 const axeFindings=[],axeAudited=[];
-const EXPECTED_BASE_RULES=535; // V0.82 : règles du pied de page « Brouillon · % » et du bouton « Replier » retirées avec ces éléments. V0.81 : déclarations toujours battues retirées (tools/prune-beaten.cjs) et règles identiques regroupées (csso), styles calculés identiques sur 111 états et 3 tailles. V0.76 : règles de l’ancienne carte « Reprendre » retirées (classes disparues). V0.71 : déclarations jamais appliquées retirées (tools/compare-styles.cjs MODE=cascade), styles calculés identiques sur 96 états et 3 tailles.
+const EXPECTED_BASE_RULES=493; // V0.93 : 535 avant réunion des règles de même sélecteur ou de mêmes déclarations (tools/merge-rules.cjs). V0.82 : règles du pied de page « Brouillon · % » et du bouton « Replier » retirées avec ces éléments. V0.81 : déclarations toujours battues retirées (tools/prune-beaten.cjs) et règles identiques regroupées (csso), styles calculés identiques sur 111 états et 3 tailles. V0.76 : règles de l’ancienne carte « Reprendre » retirées (classes disparues). V0.71 : déclarations jamais appliquées retirées (tools/compare-styles.cjs MODE=cascade), styles calculés identiques sur 96 états et 3 tailles.
 const assertVisible=async locator=>{await locator.waitFor({state:'visible'});assert.ok(await locator.isVisible())};
 async function run(browser,origin,width,height){
  const context=await browser.newContext({...devices['iPhone 13'],locale:'fr-FR',timezoneId:'Europe/Paris',viewport:{width,height},screen:{width,height},acceptDownloads:true,reducedMotion:'reduce'});
@@ -191,7 +191,7 @@ async function run(browser,origin,width,height){
   await click('theme');await page.locator('[data-appearance="light"]').click();await page.locator('[data-reading="normal"]').click();await click('closeAppearance');
   await page.setViewportSize({width:1024,height:768});await checkHomeTitle('wide screen');await noHorizontalOverflow('wide screen');
   await page.setViewportSize({width,height});await checkHomeTitle('restored mobile');
-  await click('homeAllVisits');await assertVisible(q('records'));await checkText('recordResultCount',/^0 fiches$/);await checkDialogHeader('records');await audit('a2-mes-fiches');
+  await click('homeAllVisits');await assertVisible(q('records'));await checkText('recordResultCount',/^0 fiche$/);await checkDialogHeader('records');await audit('a2-mes-fiches');
   await assertVisible(q('recordCreate'));await click('recordCreate');await assertVisible(q('quickStart'));assert.ok(await q('quickForm').getByText('Données fictives uniquement. N’utilisez aucun dossier réel.',{exact:true}).isVisible());await click('quickClose');
   await click('homeNew');await assertVisible(q('quickStart'));assert.ok(await q('quickSubmit').isDisabled());
   await checkQuickGroups();await capture('03-nouvelle-fiche');
@@ -491,7 +491,7 @@ async function run(browser,origin,width,height){
   await assertVisible(q('homeMoreDialog'));await click('closeHomeMore');
   console.log('PASS '+width+'×'+height+' : interruptions et export chiffré vérifié');
   await checkText('homeAllNumber',/^1$/);await checkText('homePendingNumber',/^1$/);await checkText('homeDoneNumber',/^0$/);
-  await click('homeDoneVisits');await assertVisible(q('records'));await checkText('recordResultCount',/^0 fiches$/);
+  await click('homeDoneVisits');await assertVisible(q('records'));await checkText('recordResultCount',/^0 fiche$/);
   assert.equal(await page.locator('[data-record-status="complete"]').getAttribute('aria-pressed'),'true');
   await click('closeRecords');await click('homePendingVisits');await checkText('recordResultCount',/^1 fiche$/);
   assert.equal(await page.locator('[data-record-status="pending"]').getAttribute('aria-pressed'),'true');
@@ -507,7 +507,7 @@ async function run(browser,origin,width,height){
   });
   assert.deepEqual(libraryRefresh.changes,[0,0,1],'stable filters and counters, one list replacement');
   assert.ok(libraryRefresh.optionRetained&&libraryRefresh.counterRetained,'unchanged nodes retained');
-  await q('recordSearch').fill('aucun-resultat-fictif');await checkText('recordResultCount',/^0 fiches$/);
+  await q('recordSearch').fill('aucun-resultat-fictif');await checkText('recordResultCount',/^0 fiche$/);
   await checkText('recordStatTotal',/^0$/);
   await q('recordSearch').fill('beta fictif 02');await checkText('recordResultCount',/^1 fiche$/);
   await checkText('recordStatTotal',/^1$/);await checkText('recordStatPending',/^1$/);
@@ -597,7 +597,7 @@ async function run(browser,origin,width,height){
   let leaveWarning=null;page.once('dialog',async dialog=>{leaveWarning=dialog.type();await dialog.accept()});
   await page.reload({waitUntil:'load'});await assertVisible(q('homeNew'));
   assert.equal(leaveWarning,'beforeunload','avertissement avant d’effacer les fiches de la session');
-  await click('homeRecords');await assertVisible(q('records'));await checkText('recordResultCount',/^0 fiches$/);
+  await click('homeRecords');await assertVisible(q('records'));await checkText('recordResultCount',/^0 fiche$/);
   assert.deepEqual(await page.evaluate(()=>[localStorage.length,sessionStorage.length]),[0,0],'no persistent browser storage');
   assert.deepEqual(external,[],'no external page requests');
   assert.deepEqual(errors,[],'no uncaught browser errors');
@@ -613,7 +613,7 @@ async function wide(browser,origin,width,height){
   const home=await page.evaluate(()=>{const r=s=>{const b=document.querySelector(s).getBoundingClientRect();return{l:Math.round(b.left),r:Math.round(b.right),w:Math.round(b.width)}};return{button:r('#homeNew'),session:r('.home-session-summary'),activity:r('.home-activity'),library:r('.home-library-section')}});
   check(Math.abs(home.session.w-home.button.w)<=2&&Math.abs(home.activity.w-home.button.w)<=2,'accueil : blocs de la colonne gauche à la largeur du bouton',home);
   check(home.library.l>=home.button.r&&home.library.w>=300,'accueil : Organisation en colonne à droite',home);
-  await page.click('#homeNew');await page.click('#quickClassConfig');await page.getByLabel('1C-MAC',{exact:true}).check();await page.click('#rosterApplyClasses');
+  await page.click('#homeNew');{const h=await page.locator('#quickSearchPanel>summary').evaluate(e=>e.getBoundingClientRect().height);check(h>=43.5,'« Rechercher un élève » : cible de 44 px',h)}await page.click('#quickClassConfig');await page.getByLabel('1C-MAC',{exact:true}).check();await page.click('#rosterApplyClasses');
   await page.locator('#quickSearchPanel summary').click();await page.fill('#quickSearch','02 eleve');await page.locator('#quickSearchResults button').first().click();
   await page.fill('#quickDate','2026-12-17');await page.click('#quickSubmit');await page.waitForSelector('#visitView:not([hidden])');
   await page.evaluate(()=>{setMode('guide');showRubricSummary(1)});
@@ -647,9 +647,19 @@ async function rotated(browser,origin,width,height,phone){
  try{const page=await context.newPage(),errors=[],failures=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
   const check=(ok,label,detail)=>{if(!ok)failures.push(label+' '+JSON.stringify(detail))};
   const box=id=>page.evaluate(id=>{const e=document.getElementById(id),b=e.getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2,hit=document.elementFromPoint(x,y);return{l:Math.round(b.left),t:Math.round(b.top),r:Math.round(b.right),b:Math.round(b.bottom),w:Math.round(b.width),h:Math.round(b.height),seen:b.width>0&&b.top>=0&&b.left>=0&&b.bottom<=innerHeight+.5&&b.right<=innerWidth+.5&&!!hit&&(hit===e||e.contains(hit))}},id);
-  await page.goto(origin+'/');await page.waitForSelector('#homeNew');await page.click('#homeNew');await page.click('#quickClassConfig');await page.getByLabel('1C-MAC',{exact:true}).check();await page.click('#rosterApplyClasses');
+  await page.goto(origin+'/');await page.waitForSelector('#homeNew');await page.click('#homeNew');{const h=await page.locator('#quickSearchPanel>summary').evaluate(e=>e.getBoundingClientRect().height);check(h>=43.5,'« Rechercher un élève » : cible de 44 px',h)}await page.click('#quickClassConfig');await page.getByLabel('1C-MAC',{exact:true}).check();await page.click('#rosterApplyClasses');
   await page.locator('#quickSearchPanel summary').click();await page.fill('#quickSearch','02 eleve');await page.locator('#quickSearchResults button').first().click();
   await page.fill('#quickDate','2026-12-17');await page.click('#quickSubmit');await page.waitForSelector('#visitView:not([hidden])');
+  // V0.91 : la visite se lit et se renseigne en paysage sans défiler d'abord.
+  if(phone){const fold=()=>page.evaluate(()=>{scrollTo(0,0);const f=document.querySelector('footer').getBoundingClientRect(),h=document.querySelector('header').getBoundingClientRect(),shown=e=>{const r=e.getBoundingClientRect();return !!e.offsetParent&&r.height>0},inside=e=>{const r=e.getBoundingClientRect();return r.top>=h.bottom-1&&r.bottom<=f.top+1},small=e=>e.getBoundingClientRect().height<43.5;
+    const rubrics=[...document.querySelectorAll('#sections details.section>summary')].filter(shown),answers=[...document.querySelectorAll('#sections .guide-criterion .rating label')].filter(shown),title=document.getElementById('guideTitle').getBoundingClientRect();
+    const targets=[...document.querySelectorAll('header button,footer button,#visitView button,#sections summary,#sections .rating label')].filter(shown).filter(small).map(e=>(e.id||e.textContent.trim().slice(0,24))+' '+Math.round(e.getBoundingClientRect().height));
+    return{rubrics:rubrics.filter(inside).length,answers:answers.filter(inside).length,total:answers.length,title:title.top>=h.bottom-1&&title.bottom<=f.top,small:targets,wide:Math.round(document.getElementById('sections').getBoundingClientRect().width),overflow:document.documentElement.scrollWidth-innerWidth}});
+   for(const large of [false,true]){const mode=large?'lecture agrandie, ':'';await page.evaluate(v=>document.body.classList.toggle('reading-large',v),large);
+    await page.evaluate(()=>setMode('overview'));await page.waitForTimeout(80);const view=await fold();check(view.rubrics>=(large?1:2),mode+'vue d’ensemble : premières rubriques visibles sans défiler',view);check(view.wide>=width-90,mode+'vue d’ensemble : rubriques sur toute la largeur',view);check(!view.small.length&&view.overflow<=0,mode+'vue d’ensemble : cibles de 44 px, sans débordement',view);if(process.env.PFMP_EVIDENCE_DIR)await page.screenshot({path:path.join(process.env.PFMP_EVIDENCE_DIR,'paysage-'+width+'x'+height+(large?'-agrandi':'')+'-vue.png')});
+    await page.evaluate(()=>setMode('guide',steps().findIndex(x=>x.k)));await page.waitForTimeout(80);const guide=await fold();check(guide.total===5&&guide.title&&guide.answers>=(large?2:3),mode+'parcours guidé : question et réponses visibles sans défiler',guide);check(!guide.small.length&&guide.overflow<=0,mode+'parcours guidé : cibles de 44 px, sans débordement',guide);if(process.env.PFMP_EVIDENCE_DIR)await page.screenshot({path:path.join(process.env.PFMP_EVIDENCE_DIR,'paysage-'+width+'x'+height+(large?'-agrandi':'')+'-guide.png')})}
+   await page.evaluate(()=>document.body.classList.remove('reading-large'));const heights=await page.evaluate(()=>{const l=[...document.querySelectorAll('#sections .guide-criterion .rating label')],input=l[1].querySelector('input'),was=input.checked;input.checked=true;const h=l.map(e=>Math.round(e.getBoundingClientRect().height));input.checked=was;return h});check(Math.max(...heights)-Math.min(...heights)<=1,'parcours guidé : la réponse choisie garde la hauteur des autres',heights);
+   await page.evaluate(()=>setMode('overview'))}
   for(const large of [false,true]){const mode=large?'lecture agrandie, ':'';await page.evaluate(v=>document.body.classList.toggle('reading-large',v),large);
    await page.evaluate(()=>openSignature('sigTeacher' in d||sigs.some(([k])=>k==='sigTeacher')?'sigTeacher':sigs[1][0]));
    const canvas=await box('signatureCanvas');check(Math.abs(canvas.w-2*canvas.h)<=3,mode+'cadre de signature au format 2:1',canvas);
@@ -673,10 +683,46 @@ async function rotated(browser,origin,width,height,phone){
   console.log('PASS '+engineName+' '+width+'×'+height+': signature, vérification et document '+(phone?'en paysage':'sur iPad'));
  }finally{await context.close()}
 }
+// V0.95 : défauts relevés par la revue complète (messages rapprochés, dates de la comparaison, alignements, accords, sélecteur sombre).
+async function review95(browser,origin,width,height){
+ const context=await browser.newContext({...devices['iPhone 13'],locale:'fr-FR',timezoneId:'Europe/Paris',viewport:{width,height},screen:{width,height},reducedMotion:'reduce'});
+ const page=await context.newPage(),errors=[],failures=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
+ const check=(ok,label,detail)=>{if(!ok)failures.push(label+' '+JSON.stringify(detail))};const near=(a,b,t=2)=>Math.abs(a-b)<=t;
+ const text=id=>page.locator('#'+id).textContent(),pause=t=>page.waitForTimeout(t);
+ const escape=async()=>{for(let i=0;i<3;i++){await page.keyboard.press('Escape');await pause(60)}};
+ try{
+  await page.goto(origin,{waitUntil:'networkidle'});
+  const home=await page.evaluate(()=>{const t=document.querySelector('.home-title-row h2').getBoundingClientRect(),l=document.querySelector('.home-brand').getBoundingClientRect(),b={right:Math.max(...['homeNew','homeClasses'].map(x=>document.getElementById(x).getBoundingClientRect().right))},i=document.querySelector('#theme svg').getBoundingClientRect();return {title:t.left,brand:l.left,button:b.right,icon:i.right}});
+  check(near(home.brand,home.title),'Accueil : logo aligné sur le titre',home);check(home.button-home.icon>=0&&home.button-home.icon<=12,'Accueil : icônes alignées sur le contenu',home);
+  await page.click('#concealHome');await pause(80);const mask=await page.evaluate(()=>{const r=document.getElementById('privacyDialog').getBoundingClientRect();return {left:r.left,right:innerWidth-r.right}});
+  check(near(mask.left,mask.right,1),'Écran masqué : panneau centré ou sur toute la largeur',mask);await page.click('#privacyResume');
+  await page.click('#homeRecords');check(await text('recordResultCount')==='0 fiche','accord « 0 fiche »',await text('recordResultCount'));await escape();
+  await page.click('#homeNew');await page.click('#quickClassConfig');check(await text('rosterDraftCount')==='0 classe sélectionnée','accord « 0 classe »',await text('rosterDraftCount'));await page.getByLabel('1C-MAC',{exact:true}).check();await page.click('#rosterApplyClasses');await escape();
+  await page.click('#homeClasses');await page.click('#rosterAll');
+  const row=await page.evaluate(()=>{const b=document.getElementById('rosterChooseClasses').getBoundingClientRect(),g=document.querySelector('.roster-selection').getBoundingClientRect();return {row:b.width,group:g.width}});check(near(row.row,row.group),'Mes classes : ligne sur toute la largeur',row);
+  const visits=await page.locator('#rosterDialog .roster-row small').first().textContent();check(visits==='0 visite','accord « 0 visite »',visits);
+  // Deux messages dans la même fenêtre : le dernier reste ; fermer la fenêtre ne le fait pas disparaître.
+  await page.evaluate(()=>{toast('premier');toast('dernier')});await pause(200);check(await text('toast')==='dernier','messages rapprochés : le dernier est affiché',await text('toast'));
+  await page.keyboard.press('Escape');await pause(200);const seen=await page.evaluate(()=>{const e=document.getElementById('toast');return {text:e.textContent,shown:e.getBoundingClientRect().height>0}});check(seen.shown&&seen.text==='dernier','message conservé quand la fenêtre se ferme',seen);
+  await page.click('#homeClasses');await page.evaluate(()=>toast('avant le masque'));await pause(120);await page.evaluate(()=>{document.getElementById('rosterDialog').close();document.getElementById('concealHome').click()});await pause(200);
+  const hidden=await page.evaluate(()=>{const e=document.getElementById('toast');return !document.getElementById('privacyDialog').contains(e)||e.classList.contains('hidden')});check(hidden,'aucun message posé sur l’écran masqué',hidden);await page.click('#privacyResume');await escape();
+  // Comparaison de deux visites complètes fictives : dates au format français.
+  const compared=await page.evaluate(()=>{const make=(id,visit,score)=>{const r={id,updated:visit+'T10:00:00.000Z',data:{level:'cap',class:'1C-MAC',student:'ÉLÈVE FICTIF 02'}};for(const s of configFor(r.data)){for(const f of s.fields||[])r.data[f[0]]='Valeur fictive';for(const x of s.ratings||[])r.data[x[0]]=score;for(const g of s.groups||[])r.data[g[0]]=g[3]?[g[2][0]]:g[2][0]}for(const [k] of sigs)r.data[k]='data:image/png;base64,fictif';r.data.visit=visit;r.data.class='1C-MAC';r.data.student='ÉLÈVE FICTIF 02';db.records[id]=r};make('fictif-a','2026-12-10','Satisfaisant');make('fictif-b','2026-12-17','Très satisfaisant');document.getElementById('homeClasses').click();document.getElementById('rosterAll').click();return Object.keys(db.records).length});
+  await page.fill('#rosterSearch','02');await pause(300);const target=page.locator('#rosterDialog .roster-row').filter({hasText:'2 visites'}).first();await target.click();const cmp=await text('rosterCompare');
+  check(/^Entre 10\/12\/2026 et 17\/12\/2026 : /.test(cmp)&&!/\d{4}-\d{2}|\(s\)/.test(cmp),'comparaison : dates françaises et accords',{cmp,compared});await escape();
+  // Sélecteur en sombre : l’onglet choisi est plus clair que le fond du sélecteur, partout.
+  await page.evaluate(()=>{delete db.records['fictif-a'];delete db.records['fictif-b']});await page.click('#theme');await page.click('[data-appearance="dark"]');await page.click('#closeAppearance');
+  const lum=(sel,track)=>page.evaluate(([a,b])=>{const l=e=>{const m=getComputedStyle(e).backgroundColor.match(/[\d.]+/g).map(Number);return m[0]+m[1]+m[2]};return [l(document.querySelector(a)),l(document.querySelector(b))]},[sel,track]);
+  await page.click('#homeNew');const quick=await lum('#quickForm .quick-scope [aria-pressed=true]','#quickForm .quick-scope');check(quick[0]>quick[1],'Nouvelle fiche en sombre : choix actif plus clair',quick);
+  await page.locator('#quickSearchPanel summary').click();await page.fill('#quickSearch','02 eleve');await page.locator('#quickSearchResults button').first().click();await page.click('#quickSubmit');await page.waitForSelector('#visitView:not([hidden])');
+  const tabs=await lum('#visitView>.viewtabs [aria-pressed=true]','#visitView>.viewtabs');check(tabs[0]>tabs[1],'Visite en sombre : vue active plus claire',tabs);
+  assert.deepEqual(errors,[],'no uncaught browser errors');assert.deepEqual(failures,[],'revue V0.95');console.log('PASS '+engineName+' '+width+'×'+height+': défauts de la revue V0.95');
+ }finally{await context.close()}
+}
 (async()=>{
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});
  const browser=await playwright[engine].launch({headless:true,...launchOptions});
- try{const origin='http://127.0.0.1:'+server.address().port;const failures=[];for(const [w,h] of [[320,568],[390,844],[430,932]]){try{await run(browser,origin,w,h)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err)}}for(const [w,h] of [[1024,768],[1440,900]]){try{await wide(browser,origin,w,h)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err)}}for(const [w,h,phone] of [[844,390,true],[750,342,true],[667,331,true],[820,1180,false]]){try{await rotated(browser,origin,w,h,phone)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err)}}assert.deepEqual(failures,[],'all screen sizes must pass');
+ try{const origin='http://127.0.0.1:'+server.address().port;const failures=[];for(const [w,h] of [[320,568],[390,844],[430,932]]){try{await run(browser,origin,w,h)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err)}}for(const [w,h] of [[1024,768],[1440,900]]){try{await wide(browser,origin,w,h)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err)}}for(const [w,h,phone] of [[932,370,true],[844,390,true],[750,342,true],[667,331,true],[820,1180,false]]){try{await rotated(browser,origin,w,h,phone)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err)}}for(const [w,h] of [[320,568],[390,844],[768,1024],[844,390],[1024,768],[1440,900]]){try{await review95(browser,origin,w,h)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err.message)}}assert.deepEqual(failures,[],'all screen sizes must pass');
   if(axeSource){
    if(process.env.PFMP_AXE_REPORT)await fs.writeFile(process.env.PFMP_AXE_REPORT,JSON.stringify(axeFindings,null,1));
    const byRule={};for(const f of axeFindings)(byRule[f.rule+' ('+f.impact+')']??=new Set()).add(f.screen+'@'+f.size);

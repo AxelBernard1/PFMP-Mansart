@@ -3,12 +3,12 @@
 ## Mission et point de départ
 Tu es un ingénieur logiciel senior, spécialiste UX mobile, accessibilité et sécurité, doublé d'un directeur artistique. Tu reprends PFMP Mansart, outil de suivi des visites de périodes de formation en milieu professionnel (PFMP) pour un lycée professionnel français. L'objectif est un produit sobre, robuste et maintenable, au niveau de finition des applications Apple, en vue d'une présentation à la direction. La priorité est Safari sur iPhone, puis iPad et ordinateur.
 
-Base publiée : V0.60.3, commit 5c3e66e39509e383b03121defcbc2ec1ca6787da. Démonstration : https://axelbernard1.github.io/PFMP-Mansart/preview/?v=0603
+Version publiée au 22/12/2026 : V0.95 (voir la branche `main`). Base de départ de la passation : V0.60.3, commit 5c3e66e39509e383b03121defcbc2ec1ca6787da. Démonstration : https://axelbernard1.github.io/PFMP-Mansart/preview/
 Dépôt : https://github.com/AxelBernard1/PFMP-Mansart
-Branche de travail indépendante : claude-v0603. Elle contient la base publiée et ce document de passation. ChatGPT continue en parallèle sur ses propres branches.
+La branche de passation claude-v0603 est historique. Depuis le 17/12/2026, le travail se poursuit avec Claude seul.
 
 ## Règles de collaboration
-- Vérifie la branche et le commit avant de travailler. Ne travaille jamais sur main ; crée une branche claude/... à partir de claude-v0603 pour chaque lot, ou une copie locale distincte. Ne fusionne, ne publie et ne modifie aucun autre dépôt ni aucune autre branche sans demande explicite. Une branche n'est pas une barrière d'accès : préférer une copie isolée sans droit d'écriture sur l'original pour une indépendance stricte.
+- Vérifie la branche et le commit avant de travailler. Ne travaille jamais sur main ; crée une branche claude/... à partir du dernier lot (ou de main après publication) pour chaque lot, ou une copie locale distincte. Ne fusionne, ne publie et ne modifie aucun autre dépôt ni aucune autre branche sans demande explicite. Une branche n'est pas une barrière d'accès : préférer une copie isolée sans droit d'écriture sur l'original pour une indépendance stricte.
 - Lis les fichiers réellement chargés par preview/index.html. Les anciens fichiers versionnés sont conservés pour historique et pour certains tests de comparaison ; ne les supprime pas en masse.
 - Avant chaque lot : établir les faits, identifier les défauts reproductibles et proposer des changements ciblés. Modifier réellement le code, produire des preuves et documenter les écarts. Ne pas inventer de résultat ni de validation.
 - Conserver une base comparable à celle de ChatGPT. PR distinctes, commits explicites, liste des fichiers modifiés, tests et limites. Pas de fusion ou déploiement automatique. Numérotation de travail distincte (par exemple 0.60.3-claude.1), sans modifier la version publique.
@@ -17,7 +17,7 @@ Branche de travail indépendante : claude-v0603. Elle contient la base publiée 
 ## Architecture réelle à la date de passation
 Application web statique HTML/CSS/JavaScript sans dépendance de production, servie par HTTPS. Pas de serveur de données. Lire le code avant toute réécriture.
 - preview/index.html : structure, dialogues, CSP, ordre des ressources.
-- preview/v060-base.css : base historique compactée ; preview/v0602-design.css : système de design et corrections visuelles.
+- preview/v060-base.css : base historique compactée ; preview/v061-design.css : système de design et corrections visuelles.
 - preview/v018-mansart.js : référentiel du lycée et classes.
 - preview/v037-pdf.js : génération PDF locale, pagination.
 - preview/v058-app.js : état, règles de complétude, formulaires, parcours et bibliothèque.
@@ -47,7 +47,7 @@ Utiliser Node.js récent. Exécuter tous les tests non navigateur avec (pfmp-v03
       case "$f" in tests/pfmp-browser*.test.cjs|tests/pfmp-v036.test.cjs) continue;; esac
       node "$f" || exit 1
     done
-Reproduire le CI navigateur depuis le workflow : npm install de playwright@1.66.0 dans un dossier temporaire, installation WebKit, NODE_PATH vers node_modules, puis node tests/pfmp-browser.test.cjs et node tests/pfmp-browser-root.test.cjs (racine du site et service worker hérité ; PFMP_BROWSER=chromium possible localement, PFMP_BROWSER_EXECUTABLE pour un navigateur déjà installé quand Playwright ne peut pas le télécharger, la preuve de référence reste WebKit en CI). PFMP_EVIDENCE_DIR optionnel pour les captures et PDF fictifs. Aucun ajout de dépendance de production. Vérifier les budgets 48 Kio HTML / 400 Kio ressources initiales brutes (relevés à la demande du propriétaire : 40 / 300 Kio jusqu’en V0.63, 48 / 350 Kio jusqu’en V0.69, 370 Kio jusqu’en V0.76 ; optimisation prévue plus tard). Tester 320x568, 390x844, 430x932 CSS px, sombre, grande lecture, rotation et absence de requêtes externes.
+Reproduire le CI navigateur depuis le workflow : npm install de playwright@1.66.0 dans un dossier temporaire, installation WebKit, NODE_PATH vers node_modules, puis node tests/pfmp-browser.test.cjs, node tests/pfmp-browser-a11y.test.cjs et node tests/pfmp-browser-root.test.cjs (racine du site et service worker hérité ; PFMP_BROWSER=chromium possible localement, PFMP_BROWSER_EXECUTABLE pour un navigateur déjà installé quand Playwright ne peut pas le télécharger, la preuve de référence reste WebKit en CI). PFMP_EVIDENCE_DIR optionnel pour les captures et PDF fictifs. Aucun ajout de dépendance de production. Vérifier les budgets 48 Kio HTML / 400 Kio ressources initiales brutes (relevés à la demande du propriétaire : 40 / 300 Kio jusqu’en V0.63, 48 / 350 Kio jusqu’en V0.69, 370 Kio jusqu’en V0.76 ; optimisation prévue plus tard). Tester 320x568, 390x844, 430x932 CSS px, sombre, grande lecture, rotation et absence de requêtes externes.
 Preuve de la version publiée : https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/50164986820 : 342 contrôles et les trois parcours WebKit réussis (rotation simulée incluse), archive de recette visuelle 17167191841 (temporaire). Déploiement : https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/50165976066. Ce sont des tests sur WebKit Linux, pas sur un iPhone physique. Pas de gain de vitesse physique chiffré. Vérifier le commit et les logs avant de reprendre une affirmation. Preuves des versions de travail Claude : docs/CLAUDE-LOTS.md.
 Les fichiers fictifs de recette restent séparés du code et ne sont pas une preuve de conformité. Consigner les tests physiques dans RECETTE-IPHONE.md.
 

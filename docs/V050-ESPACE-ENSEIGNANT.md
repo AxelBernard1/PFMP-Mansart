@@ -1,5 +1,7 @@
 # PFMP Mansart — V0.50 : espace enseignant
 
+> Document historique : il décrit la V0.50, pas l'état actuel. Voir CLAUDE-LOTS.md.
+
 ## Objet de cette version majeure
 Transformer la démonstration en poste de travail enseignant, en privilégiant l'iPhone. La création d'une fiche demeure l'action principale, la consultation de la session et la finalisation deviennent plus directes. Cette version ne doit pas être utilisée avec des données d'élèves réels.
 

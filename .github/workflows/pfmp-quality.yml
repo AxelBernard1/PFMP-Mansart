@@ -84,7 +84,7 @@ jobs:
     name: Parcours WebKit — iPhone simulé
     needs: quality
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     permissions:
       contents: read
     steps:
@@ -103,6 +103,11 @@ jobs:
           export PFMP_AXE="$RUNNER_TEMP/pfmp-browser/node_modules/axe-core/axe.min.js"
           export PFMP_AXE_REPORT="$RUNNER_TEMP/pfmp-evidence/audit-accessibilite.json"
           node tests/pfmp-browser.test.cjs
+      - name: Contrôler l’accessibilité en paysage, sur iPad, sur ordinateur et avec zoom
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/pfmp-browser/node_modules"
+          export PFMP_AXE="$RUNNER_TEMP/pfmp-browser/node_modules/axe-core/axe.min.js"
+          node tests/pfmp-browser-a11y.test.cjs
       - name: Vérifier hors connexion que l’ancien Cap Stage ne prend plus la main sur la démonstration
         run: |
           export NODE_PATH="$RUNNER_TEMP/pfmp-browser/node_modules"

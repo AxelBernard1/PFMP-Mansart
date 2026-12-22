@@ -1,5 +1,7 @@
 # PFMP Mansart — V0.60, consolidation (publiée en V0.60.3)
 
+> Document historique : budgets, fichiers et preuves sont ceux de la V0.60. Voir CLAUDE-LOTS.md.
+
 ## Périmètre
 Version cumulative V0.52–0.59 : réglages simplifiés, commandes de visite réduites, finalisation contextuelle, cartes de signature compactes, évaluations lisibles, progression guidée distincte de la complétude, bibliothèque réactive, en-têtes harmonisés. La priorité est Safari sur iPhone.
 
