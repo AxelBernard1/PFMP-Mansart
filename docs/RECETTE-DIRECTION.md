@@ -11,9 +11,9 @@ Démonstration du suivi pédagogique des périodes de formation en milieu profes
 - Masquage visuel de l'écran, sauvegarde de démonstration chiffrée et absence de conservation volontaire des fiches au rechargement.
 
 ## Preuves techniques disponibles
-État au 22/12/2026. La version publiée est la V0.95 (branche `main`) ; ses CI sont consignées dans CLAUDE-LOTS.md.
+État au 22/12/2026. La version publiée est la V0.95 (branche `main`). La V0.96, candidate, n'est pas publiée. Leurs CI sont consignées dans CLAUDE-LOTS.md.
 
-- 538 contrôles automatisés hors navigateur, rejoués sur le poste de travail.
+- 585 contrôles automatisés hors navigateur, rejoués sur le poste de travail.
 - Parcours navigateur à dix formats : trois tailles d'iPhone en portrait, iPad, ordinateur et iPhone en paysage.
 - Audit automatique axe sans violation : 27 états en portrait et tous les écrans principaux en paysage, sur iPad, sur ordinateur et avec un zoom de 200 et 400 %. Ce n'est pas un audit RGAA.
 - Parcours vérifiés : recherche, navigation, signature fictive et invalidation, PDF, sauvegarde chiffrée, masque, disparition des fiches au rechargement.

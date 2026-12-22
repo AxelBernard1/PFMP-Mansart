@@ -485,3 +485,12 @@ done
 - Preuves : recette Node 538 contrôles ; parcours Chromium complet ; axe 0 violation sur 27 états ; audit étendu 224 états ; racine 12 contrôles ; PDF fictifs complet et provisoire relus en image. Ressources initiales 375 598 octets sur 409 600. CI WebKit [50933497459](https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/50933497459) réussie (commit ba8662d).
 - Laissé tel quel : le PDF provisoire écrit encore « 28 élément(s) manquant(s) » (détail de texte, PDF non modifié dans ce lot).
 - Limites : aucun essai sur iPhone physique, aucun audit RGAA, aucun essai VoiceOver. Modèle : Opus 5.6.
+
+## 0.60.3-claude.54 — V0.96 : nouvelle identité de la fiche PDF (branche claude/v096-pdf, partie de main 3fc9790)
+- Demande du propriétaire (22/12/2026) : PDF très professionnel, clair et lisible, avec une vraie identité.
+- Constat sur la V0.95 : bandeau orangé, numéros bleus « 01, 02 », bleu sans lien avec le logo, gras sur toutes les réponses (pas de hiérarchie), points isolés difficiles à rattacher à leur colonne, noms absents des cadres de signature, « élément(s) manquant(s) ».
+- `v037-pdf.js` : en-tête et faisceau vert tirés du logo, cartouche de plan pour l'identité, titres de rubrique en marge, cases de formulaire (« Non observé » à l'écart), appréciation globale mise en valeur, nom de chaque signataire, accords corrigés, nom trop long abrégé par « … » avec la classe conservée. Détail dans DESIGN-SYSTEM.md. « Nom, fonction, cachet ou remarque » (facultatif) n'apparaît plus s'il est vide.
+- Conservés : avertissement de démonstration en haut et en bas de chaque page, dates françaises, pagination, « (suite) », aucune police ni dépendance ajoutée, contenu des réponses. Contrôleur de signature inchangé.
+- Tests : `pfmp-pdf.test.cjs` adapté (cases, titre, pagination en pied de page) et complété (accords, nom abrégé, signataires).
+- Preuves : recette Node 585 contrôles ; parcours Chromium complet ; trois PDF fictifs (complet, provisoire, textes longs) relus en image. Ressources initiales 376 637 octets sur 409 600.
+- Limites : rendu à valider par le propriétaire (pas de maquette préalable) ; non essayé sur iPhone ni imprimé ; logo source de 104 × 104 pixels, donc peu net à l'impression. Modèle : Opus 5.6.

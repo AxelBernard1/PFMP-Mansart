@@ -1,4 +1,4 @@
-# Système de design PFMP Mansart — état V0.95
+# Système de design PFMP Mansart — état V0.96
 
 Objectif : cohérence et lisibilité de l'interface, sans modification des traitements ni des règles pédagogiques. Les maquettes validées par le propriétaire font foi et s'implémentent strictement.
 
@@ -42,3 +42,11 @@ Deux feuilles actives, dans l'ordre : `preview/v060-base.css` (base historique) 
 Recette Node, parcours navigateur (320 à 1440 px, paysage et iPad compris, avec axe sur les tailles de téléphone), audit `tests/pfmp-browser-a11y.test.cjs` (paysage, iPad, ordinateur, zoom 200 et 400 %, texte agrandi et espacé, clavier, noms lus) puis CI WebKit. Allègement : `tools/merge-rules.cjs` puis `tools/factor-selectors.cjs` (équivalence contrôlée règle par règle). `tools/compare-styles.cjs` compare les styles calculés (allègements) et capture tous les écrans (`SHOTS=`). Les essais sur appareil physique restent nécessaires (RECETTE-IPHONE.md).
 
 Sources de référence : WCAG 2.2, critères 1.4.3 et 1.4.11 (https://www.w3.org/TR/WCAG22/), référentiel RGAA (https://accessibilite.numerique.gouv.fr/), cadre du projet dans CONFORMITE.md.
+
+## Fiche PDF (V0.96)
+Identité tirée du logo du lycée, vocabulaire du plan et du formulaire :
+- faisceau vert oblique sous l'en-tête, jusqu'au bord droit ; c'est la seule couleur, avec le brun de l'avertissement de démonstration ;
+- cartouche à filets noirs : élève en premier, puis entreprise, période, métier, personnes ;
+- titres de rubrique en marge, contenu sur une colonne ; un filet noir par rubrique, des filets gris entre les lignes ;
+- cases de formulaire : noire pour la réponse, vide sinon ; « Non observé » à l'écart et en gris, car ce n'est pas un niveau. Lisible en noir et blanc ;
+- gras réservé au titre, à l'élève, aux rubriques et à l'appréciation globale. Pas de fond coloré, de numéro décoratif ni d'arrondi.

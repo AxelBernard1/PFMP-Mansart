@@ -1,6 +1,6 @@
 # Recette iPhone avant présentation à la direction
 
-Version candidate 0.95 (versions de travail 0.60.3-claude.N consignées dans docs/CLAUDE-LOTS.md) — données fictives uniquement. Ce document est une procédure d'essai, pas une attestation de conformité ou un relevé de tests réalisés.
+Version candidate 0.96 (versions de travail 0.60.3-claude.N consignées dans docs/CLAUDE-LOTS.md) — données fictives uniquement. Ce document est une procédure d'essai, pas une attestation de conformité ou un relevé de tests réalisés.
 
 ## Conditions
 - Ouvrir la version candidate approuvée directement dans Safari sur iPhone, jamais un dossier réel.
@@ -18,7 +18,7 @@ Aucun essai sur iPhone physique n'est consigné à ce jour. Ces dix essais visen
 | E3 (M38) | En paysage : signer les trois personnes, annuler un tracé | Cadre, boutons et état visibles sans défiler | Non testé |
 | E4 (M06) | Tourner l’iPhone pendant et entre deux tracés | Tracés terminés conservés, seul le tracé interrompu disparaît | Non testé |
 | E5 (M24) | Pendant une signature, verrouiller l’iPhone puis revenir | Masque au retour ; « Reprendre » rouvre une signature vierge | Non testé |
-| E6 (M20) | Vérifier la fiche, signatures, Préparer le PDF, ouvrir et partager | PDF lisible ; « Retour » ramène au Document de visite | Non testé |
+| E6 (M20) | Vérifier la fiche, signatures, Préparer le PDF, ouvrir et partager, imprimer si possible | PDF lisible, cases cochées nettes, noms sous « Tuteur », « Enseignant », « Élève » (0.96, après publication) ; « Retour » ramène au Document de visite | Non testé |
 | E7 (M33) | Toucher des lignes, des dates, des en-têtes, fermer une fenêtre | Aucun cadre ni rond bleu qui reste | Non testé |
 | E8 (M43) | Menu de Safari : texte à 150 %, puis 200 % | Aucun contenu perdu ni bouton hors d’atteinte | Non testé |
 | E9 (M42) | Mes classes : ajouter un élève fictif | Message visible au-dessus de la fenêtre | Non testé |
