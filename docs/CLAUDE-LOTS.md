@@ -482,5 +482,6 @@ done
   6. en sombre, Nouvelle fiche et visite : choix actif plus foncé que le fond ; même gris que dans Mes fiches désormais (changement visible, sans maquette préalable) ;
   7. accords : « 0 fiche », « 0 classe sélectionnée », plus de « élément(s) » ni « critère(s) » à l'écran ; guillemets insécables dans l'aide CSV.
 - Fichiers : `v058-app.js`, `v036-classes.js`, `v0603-interface.js` (texte seulement, contrôleur de signature inchangé), `index.html`, fin de `v061-design.css`, `pfmp-browser.test.cjs` (dont l'attente « 0 fiches » devenue « 0 fiche »). `v037-pdf.js` inchangé.
-- Preuves : recette Node 538 contrôles ; parcours Chromium complet ; axe 0 violation sur 27 états ; audit étendu 224 états ; racine 12 contrôles ; PDF fictifs complet et provisoire relus en image. Ressources initiales 375 598 octets sur 409 600.
+- Preuves : recette Node 538 contrôles ; parcours Chromium complet ; axe 0 violation sur 27 états ; audit étendu 224 états ; racine 12 contrôles ; PDF fictifs complet et provisoire relus en image. Ressources initiales 375 598 octets sur 409 600. CI WebKit [50933497459](https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/50933497459) réussie (commit ba8662d).
+- Laissé tel quel : le PDF provisoire écrit encore « 28 élément(s) manquant(s) » (détail de texte, PDF non modifié dans ce lot).
 - Limites : aucun essai sur iPhone physique, aucun audit RGAA, aucun essai VoiceOver. Modèle : Opus 5.6.
