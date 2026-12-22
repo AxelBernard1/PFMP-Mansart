@@ -469,4 +469,4 @@ done
 - `CLAUDE.md` : faits mis à jour (version publiée, point de départ d'une branche de lot, nom de la feuille de design). Règles de sécurité et de publication inchangées.
 - `README.md` complété ; V0.50 et V0.60 marqués « document historique » ; fiche direction et système de design à la version 0.94. `CONFORMITE.md` inchangé : les textes officiels n'ont pas été revérifiés.
 - Code : version affichée 0.94 seulement. Pas de dossier de présentation (choix du propriétaire).
-- Preuves : recette Node 538 contrôles ; parcours Chromium complet et axe 0 violation sur 27 états ; audit étendu 224 états. Modèle : Sonnet 5.6.
+- Preuves : recette Node 538 contrôles ; parcours Chromium complet et axe 0 violation sur 27 états ; audit étendu 224 états. CI WebKit [50929832592](https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/50929832592) réussie (commit 0c8399a). Modèle : Sonnet 5.6.
