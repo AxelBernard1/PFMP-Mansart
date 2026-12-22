@@ -568,5 +568,5 @@ done
 - Écart volontaire avec la maquette 12 : elle conseillait la sauvegarde chiffrée pour « retrouver » les fiches, or la démonstration ne sait pas relire une sauvegarde. L'écran propose de télécharger d'abord les PDF, avec un accès à « Mes fiches ».
 - Fichiers : `v100-exemple.js`, `index.html`, `v036-classes.js` (`pfmpSetClasses`), `v100-visites.js` (`pfmpSheet`), `v061-design.css`. Contrôleur de signature, PDF et CSP inchangés.
 - Tests : nouveau `pfmp-example.test.cjs` (dates vérifiées pour chaque jour du 01/12/2026 au 31/03/2027, dans la CI) ; `reviewExample` à 4 formats ; audit étendu à 3 états.
-- Preuves locales : recette Node 1 057 contrôles ; parcours Chromium ; axe 0 violation ; audit étendu 280 états. Ressources initiales 403 974 octets sur 409 600 (5 626 de marge). CI WebKit : CI_ICI.
+- Preuves locales : recette Node 1 057 contrôles ; parcours Chromium ; axe 0 violation ; audit étendu 280 états. Ressources initiales 403 974 octets sur 409 600 (5 626 de marge). CI WebKit [51128394760](https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/51128394760) réussie (commit 014f5e7).
 - Limites : jours fériés et vacances non pris en compte dans les dates de l'exemple ; aucun essai sur iPhone physique ni VoiceOver ; rien n'est publié, version affichée 0.98. Modèle : Opus 5.6.
