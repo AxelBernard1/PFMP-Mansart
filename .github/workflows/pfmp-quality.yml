@@ -82,6 +82,8 @@ jobs:
 
       - name: Vérifier le suivi des visites (dates, états, stages)
         run: node tests/pfmp-visits.test.cjs
+      - name: Vérifier la classe d’exemple (dates, noms fictifs, comptes)
+        run: node tests/pfmp-example.test.cjs
 
   browser:
     name: Parcours WebKit — iPhone simulé

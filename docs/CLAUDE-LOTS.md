@@ -560,3 +560,13 @@ done
 - Fichiers : `index.html`, `v058-app.js` (`pdfReady`), `v0603-interface.js`, `v100-visites.js`. `v037-pdf.js`, contrôleur de signature et styles inchangés. Politique de sécurité (CSP) inchangée.
 - Preuves locales : nouveau `reviewLazyPDF` (réseau coupé après ouverture, module bloqué, nouvel essai), en échec sur le code précédent ; recette Node 688 contrôles ; parcours Chromium ; axe 0 violation sur 33 états ; audit étendu 259 états ; racine 12 contrôles. CI WebKit [51120656343](https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/51120656343) réussie (commit 11d59ab).
 - Limites : coupure de réseau simulée, non essayée sur iPhone physique. Rien n'est publié. Modèle : Opus 5.6.
+
+## 0.60.3-claude.61 — Lot 1.0-D, étape 2 : classe d'exemple (branche claude/v100d2-classe-exemple, partie de claude/v100d-pdf-a-la-demande)
+- Maquettes 8 à 12 validées par le propriétaire le 22/12/2026. Nouveau module `v100-exemple.js`.
+- Réalisé : accès depuis l'accueil vide et depuis Réglages ; fenêtre « Classe d'exemple » ; accueil rempli (2TMA, 12 élèves, 6 visites faites, 3 prévues, 3 à planifier, 5 fiches complètes) avec bandeau « tout est fictif » et « Quitter » ; dates calculées autour du jour.
+- Règles : l'exemple remplace la session, jamais de mélange ; avertissement avant tout effacement de fiches ou de visites ; « Quitter » rétablit la liste d'élèves, les classes suivies et les dates de stage de l'enseignant ; question posée seulement si l'exemple a été modifié ; aucune signature imitée, uniquement le mot « SPÉCIMEN », visible aussi dans le PDF.
+- Écart volontaire avec la maquette 12 : elle conseillait la sauvegarde chiffrée pour « retrouver » les fiches, or la démonstration ne sait pas relire une sauvegarde. L'écran propose de télécharger d'abord les PDF, avec un accès à « Mes fiches ».
+- Fichiers : `v100-exemple.js`, `index.html`, `v036-classes.js` (`pfmpSetClasses`), `v100-visites.js` (`pfmpSheet`), `v061-design.css`. Contrôleur de signature, PDF et CSP inchangés.
+- Tests : nouveau `pfmp-example.test.cjs` (dates vérifiées pour chaque jour du 01/12/2026 au 31/03/2027, dans la CI) ; `reviewExample` à 4 formats ; audit étendu à 3 états.
+- Preuves locales : recette Node 1 057 contrôles ; parcours Chromium ; axe 0 violation ; audit étendu 280 états. Ressources initiales 403 974 octets sur 409 600 (5 626 de marge). CI WebKit : CI_ICI.
+- Limites : jours fériés et vacances non pris en compte dans les dates de l'exemple ; aucun essai sur iPhone physique ni VoiceOver ; rien n'est publié, version affichée 0.98. Modèle : Opus 5.6.

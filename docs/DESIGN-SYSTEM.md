@@ -60,3 +60,6 @@ Trois états, toujours nommés en toutes lettres : « À planifier » (`--warnin
 
 ## Bilan de classe (lot 1.0-C)
 Même identité que la fiche PDF : cartouche, titres en marge, points de conduite, cases pleines ou vides, aucun trait entre les groupes. Ordre : visites faites, prévues, à planifier. Dans la fenêtre, le bouton principal passe de « Préparer le PDF » à « Télécharger le PDF ». Le bilan ne contient jamais d'évaluation, d'appréciation ni de signature.
+
+## Classe d'exemple (lot 1.0-D)
+Bandeau gris (`--track`) sous « Nouvelle fiche », toujours visible tant que l'exemple est ouvert, avec « Quitter » à droite. Le bouton qui efface des fiches est rouge sur fond blanc, jamais en bouton principal. Une signature d'exemple est le mot « SPÉCIMEN », jamais un tracé.

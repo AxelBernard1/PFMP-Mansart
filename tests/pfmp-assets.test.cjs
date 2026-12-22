@@ -10,7 +10,7 @@ check(styles.length===2,'two local stylesheets');
 check(/^v\d+-base\.css$/.test(styles[0])&&/^v\d+-design\.css$/.test(styles[1]),'cascade order');
 check(!/<style\b/i.test(html),'no inline stylesheet');
 check((html.match(/<link\b[^>]*rel="stylesheet"/g)||[]).length===styles.length,'all styles local');
-check(scripts.length===8,'eight initial scripts');
+check(scripts.length===9,'nine initial scripts');
 // V1.0 : modules chargés après l’affichage, avec leur propre limite.
 const deferred=scripts.flatMap(f=>[...read(f).matchAll(/\.src='\.\/([^']+\.js)'/g)].map(m=>m[1]));
 check(deferred.length===1&&/^v\d+-pdf\.js$/.test(deferred[0])&&!scripts.includes(deferred[0]),'seul le module PDF est différé');

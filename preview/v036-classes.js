@@ -67,6 +67,8 @@ const rosterCore = function rosterCore(){
  const sorted=x=>visits(x).sort((a,b)=>String(b.data.visit||'').localeCompare(String(a.data.visit||''))||String(b.updated).localeCompare(String(a.updated)));
  const status=r=>metrics(r.data).complete?'Complète':'À terminer';
  function save(items){db.roster=items;list=items;persist(false);paint();return storageOK}
+ /* Classe d’exemple : remplace la liste et les classes suivies, puis les rétablit. */
+ globalThis.pfmpSetClasses=(items,followed)=>{selected=new Set(followed);db.followed=[...selected];scope='mine';save(items)};
  function current(){return C.selectRows(list,selected,scope,q('rosterSearch').value)}
  function updateHomeCount(){q('rosterCount').textContent=selected.size?selected.size+' classe'+(selected.size===1?'':'s')+' sélectionnée'+(selected.size===1?'':'s'):'Choisir mes classes'}
  function paint(){

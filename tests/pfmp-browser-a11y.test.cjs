@@ -94,6 +94,7 @@ async function walk(browser,origin,[label,width,height,touch]){
   for(const [opener,name] of [['moreSettings','preferences'],['openGrid','grilles'],['openFullBackup','sauvegarde']]){await pg.click('#openHomeMore');if(!(await pg.locator('#'+opener).isVisible()))await pg.locator('#homeAdvancedTools summary').click();await pg.click('#'+opener);await take(name);await close()}
   await pg.click('#homeClasses');await pg.click('#rosterAll');await take('mes-classes');await pg.locator('#rosterDialog .roster-row').first().click();await take('fiche-eleve');await close();
   await pg.click('#homeClasses');await pg.click('#openRosterImport');await take('ajout-eleve');await close();
+  await pg.evaluate(()=>{for(const x of document.querySelectorAll('dialog[open]'))x.close()});await pg.click('#openHomeMore');await pg.click('#openExample');await take('exemple-avertissement');await pg.click('#exampleReplace');await take('exemple-ouvert');await pg.click('#openHomeMore');await pg.click('#openExample');await take('exemple-offre');await close();
   assert.deepEqual(errors,[],'no uncaught browser errors');
  }finally{await context.close()}
 }
