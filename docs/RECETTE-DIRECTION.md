@@ -4,18 +4,20 @@
 Démonstration du suivi pédagogique des périodes de formation en milieu professionnel (PFMP). La priorité d'usage est l'iPhone de l'enseignant sur le terrain. Le projet reste un prototype à données fictives, sans autorisation d'exploitation de données d'élèves réels.
 
 ## Ce que la direction pourra constater
+- Suivi des visites : à planifier, prévues, faites, avec les dates de stage de la classe et le bilan de classe en PDF.
 - Préparation de la visite à partir des classes suivies, création et recherche d'une fiche.
+- Classe d'exemple entièrement fictive pour présenter l'application sans rien saisir.
 - Saisie en vue d'ensemble ou en parcours guidé, contrôle des informations attendues.
 - Signature manuscrite numérique avec confirmation avant invalidation lors d'une modification.
 - PDF de démonstration et consultation des visites dans la session.
 - Masquage visuel de l'écran, sauvegarde de démonstration chiffrée et absence de conservation volontaire des fiches au rechargement.
 
 ## Preuves techniques disponibles
-État au 22/12/2026. La version publiée est la V0.98 (branche `main`). Les CI sont consignées dans CLAUDE-LOTS.md.
+État au 30/12/2026. La version publiée est la V1.0 (branche `main`). Les CI sont consignées dans CLAUDE-LOTS.md.
 
-- 586 contrôles automatisés hors navigateur, rejoués sur le poste de travail.
+- 1 057 contrôles automatisés hors navigateur, rejoués sur le poste de travail.
 - Parcours navigateur à dix formats : trois tailles d'iPhone en portrait, iPad, ordinateur et iPhone en paysage.
-- Audit automatique axe sans violation : 27 états en portrait et tous les écrans principaux en paysage, sur iPad, sur ordinateur et avec un zoom de 200 et 400 %. Ce n'est pas un audit RGAA.
+- Audit automatique axe sans violation : 33 états en portrait et tous les écrans principaux en paysage, sur iPad, sur ordinateur et avec un zoom de 200 et 400 %. Ce n'est pas un audit RGAA.
 - Parcours vérifiés : recherche, navigation, signature fictive et invalidation, PDF, sauvegarde chiffrée, masque, disparition des fiches au rechargement.
 
 Détail lot par lot dans [CLAUDE-LOTS.md](CLAUDE-LOTS.md). Avant la présentation, figer une version et reporter ici son commit et sa CI.
@@ -23,7 +25,7 @@ Détail lot par lot dans [CLAUDE-LOTS.md](CLAUDE-LOTS.md). Avant la présentatio
 ## Démonstration proposée (10 minutes)
 | Durée | Action | Intérêt pédagogique |
 |---|---|---|
-| 1 min | Accueil et Mes classes | Préparer ses visites |
+| 1 min | Accueil, classe d'exemple et Mes visites | Voir qui reste à visiter |
 | 2 min | Créer une fiche d’élève fictif | Retrouver la classe et le contexte |
 | 3 min | Vue d’ensemble et parcours guidé | Renseigner les observations, sans confondre passage et complétude |
 | 2 min | Relecture et signatures fictives | Vérifier les informations avant validation |

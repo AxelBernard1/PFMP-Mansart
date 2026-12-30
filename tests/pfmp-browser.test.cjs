@@ -20,7 +20,7 @@ const server=http.createServer(async(req,res)=>{
 });
 const axeSource=process.env.PFMP_AXE?require('node:fs').readFileSync(process.env.PFMP_AXE,'utf8'):null;
 const axeFindings=[],axeAudited=[];
-const EXPECTED_BASE_RULES=493; // V0.93 : 535 avant réunion des règles de même sélecteur ou de mêmes déclarations (tools/merge-rules.cjs). V0.82 : règles du pied de page « Brouillon · % » et du bouton « Replier » retirées avec ces éléments. V0.81 : déclarations toujours battues retirées (tools/prune-beaten.cjs) et règles identiques regroupées (csso), styles calculés identiques sur 111 états et 3 tailles. V0.76 : règles de l’ancienne carte « Reprendre » retirées (classes disparues). V0.71 : déclarations jamais appliquées retirées (tools/compare-styles.cjs MODE=cascade), styles calculés identiques sur 96 états et 3 tailles.
+const EXPECTED_BASE_RULES=490; // V1.0 mouvement : deux anciennes animations retirées (492 auparavant). V1.0-B : styles de la liste « Récentes » retirés avec elle (493 auparavant). V0.93 : 535 avant réunion des règles de même sélecteur ou de mêmes déclarations (tools/merge-rules.cjs). V0.82 : règles du pied de page « Brouillon · % » et du bouton « Replier » retirées avec ces éléments. V0.81 : déclarations toujours battues retirées (tools/prune-beaten.cjs) et règles identiques regroupées (csso), styles calculés identiques sur 111 états et 3 tailles. V0.76 : règles de l’ancienne carte « Reprendre » retirées (classes disparues). V0.71 : déclarations jamais appliquées retirées (tools/compare-styles.cjs MODE=cascade), styles calculés identiques sur 96 états et 3 tailles.
 const assertVisible=async locator=>{await locator.waitFor({state:'visible'});assert.ok(await locator.isVisible())};
 async function run(browser,origin,width,height){
  const context=await browser.newContext({...devices['iPhone 13'],locale:'fr-FR',timezoneId:'Europe/Paris',viewport:{width,height},screen:{width,height},acceptDownloads:true,reducedMotion:'reduce'});
@@ -178,8 +178,9 @@ async function run(browser,origin,width,height){
   await capture('01-accueil');
   assert.ok(startup.sheets.every(s=>s.rules>0),'styles parsed');
   console.log('MEASURE '+engineName+' '+width+'×'+height+' local cold load '+JSON.stringify(startup));
-  await checkText('homeAllNumber',/^0$/);await checkText('homePendingNumber',/^0$/);await checkText('homeDoneNumber',/^0$/);
-  for(const id of ['homeNew','homeAllVisits','homePendingVisits','homeDoneVisits']){
+  // V1.0-B : les compteurs suivent les visites (À planifier, Prévues, Faites) et non plus les fiches de la session.
+  await checkText('homeToPlanNumber',/^0$/);await checkText('homePlannedNumber',/^0$/);await checkText('homeDoneNumber',/^0$/);await checkText('homeEmptyTitle',/^Aucune classe suivie$/);
+  for(const id of ['homeNew','homeToPlan','homePlanned','homeDoneVisits','homeChoose']){
    const rect=await q(id).boundingBox();assert.ok(rect&&rect.height>=44&&rect.width>=44,id+' touch target');
   }
   await click('theme');await checkDialogHeader('appearanceDialog');await audit('a1-apparence');await page.locator('[data-appearance="dark"]').click();await page.locator('[data-reading="large"]').click();await checkDialogHeader('appearanceDialog');await click('closeAppearance');
@@ -191,7 +192,7 @@ async function run(browser,origin,width,height){
   await click('theme');await page.locator('[data-appearance="light"]').click();await page.locator('[data-reading="normal"]').click();await click('closeAppearance');
   await page.setViewportSize({width:1024,height:768});await checkHomeTitle('wide screen');await noHorizontalOverflow('wide screen');
   await page.setViewportSize({width,height});await checkHomeTitle('restored mobile');
-  await click('homeAllVisits');await assertVisible(q('records'));await checkText('recordResultCount',/^0 fiche$/);await checkDialogHeader('records');await audit('a2-mes-fiches');
+  await click('homeRecords');await assertVisible(q('records'));await checkText('recordResultCount',/^0 fiche$/);await checkDialogHeader('records');await audit('a2-mes-fiches');
   await assertVisible(q('recordCreate'));await click('recordCreate');await assertVisible(q('quickStart'));assert.ok(await q('quickForm').getByText('Données fictives uniquement. N’utilisez aucun dossier réel.',{exact:true}).isVisible());await click('quickClose');
   await click('homeNew');await assertVisible(q('quickStart'));assert.ok(await q('quickSubmit').isDisabled());
   await checkQuickGroups();await capture('03-nouvelle-fiche');
@@ -461,8 +462,8 @@ async function run(browser,origin,width,height){
   await click('openHomeMore');await checkDialogHeader('homeMoreDialog');await audit('a5-reglages');
   assert.ok(await q('moreSettings').isVisible(),'preferences visible');
   // V0.70 : les outils restent hors de l'accueil (un niveau plus bas), groupés dans Réglages selon la maquette validée.
-  for(const id of ['openPlanning','openGrid','openFullBackup'])assert.ok(!(await q(id).evaluate(e=>!!e.closest('#homeView'))),id+' absent from home screen');
-  for(const id of ['moreAppearance','openPlanning','openGrid','moreImport','openFullBackup'])assert.ok(await q(id).isVisible(),id+' accessible in Réglages');
+  for(const id of ['openGrid','openFullBackup'])assert.ok(!(await q(id).evaluate(e=>!!e.closest('#homeView'))),id+' absent from home screen');
+  for(const id of ['moreAppearance','openGrid','moreImport','openFullBackup'])assert.ok(await q(id).isVisible(),id+' accessible in Réglages');
   await click('openFullBackup');await assertVisible(q('fullBackupDialog'));await audit('a8-sauvegarde');
   await q('exportPassword').fill('Fictif-test-1234');await q('exportPasswordConfirm').fill('Fictif-test-1234');
   await interruptAndResume('fullBackupDialog');
@@ -490,10 +491,11 @@ async function run(browser,origin,width,height){
   // V0.70b : une feuille ouverte depuis Réglages y ramène.
   await assertVisible(q('homeMoreDialog'));await click('closeHomeMore');
   console.log('PASS '+width+'×'+height+' : interruptions et export chiffré vérifié');
-  await checkText('homeAllNumber',/^1$/);await checkText('homePendingNumber',/^1$/);await checkText('homeDoneNumber',/^0$/);
-  await click('homeDoneVisits');await assertVisible(q('records'));await checkText('recordResultCount',/^0 fiche$/);
+  // Une fiche commencée sans visite fixée est une visite prévue ; elle ne passe jamais seule dans « Faites ».
+  await checkText('homePlannedNumber',/^1$/);await checkText('homeDoneNumber',/^0$/);await checkText('homeSessionCount',/^1$/);
+  await click('homeRecords');await assertVisible(q('records'));await page.locator('[data-record-scope="all"]').click();await page.locator('[data-record-status="complete"]').click();await checkText('recordResultCount',/^0 fiche$/);
   assert.equal(await page.locator('[data-record-status="complete"]').getAttribute('aria-pressed'),'true');
-  await click('closeRecords');await click('homePendingVisits');await checkText('recordResultCount',/^1 fiche$/);
+  await page.locator('[data-record-status="pending"]').click();await checkText('recordResultCount',/^1 fiche$/);
   assert.equal(await page.locator('[data-record-status="pending"]').getAttribute('aria-pressed'),'true');
   assert.equal(await page.locator('[data-record-scope="all"]').getAttribute('aria-pressed'),'true');
   await click('closeRecords');await click('homeRecords');await assertVisible(q('records'));
@@ -580,15 +582,19 @@ async function run(browser,origin,width,height){
   await click('reviewPDF');await assertVisible(q('finishDownload'));assert.ok(!(await q('finishContext').textContent()).includes('pfmp-probe'),'clean final sample');await capture('08-document-final');
   if(evidenceDir){const event=page.waitForEvent('download');await click('finishDownload');const final=await event;const data=await fs.readFile(await final.path());assert.equal(data.subarray(0,8).toString(),'%PDF-1.4');assert.ok(data.includes(Buffer.from('DÉMONSTRATION','latin1').toString('hex')));await final.saveAs(path.join(evidenceDir,'09-fiche-complete-fictive.pdf'))}
   await click('finishClose');
-  await click('backHome');await checkText('homeDoneNumber',/^1$/);await checkText('homePendingNumber',/^0$/);
-  await click('homeDoneVisits');await checkText('recordResultCount',/^1 fiche$/);await click('closeRecords');
+  await click('backHome');await checkText('homeDoneNumber',/^0$/);await checkText('homeCompleteCount',/^1$/);
+  // Fiche complète : la visite reste « Prévue » jusqu’à l’action de l’enseignant.
+  await click('homePlanned');await assertVisible(q('visitsDialog'));await checkDialogHeader('visitsDialog');await audit('a17-visites-prevues');
+  await page.locator('#visitsList .visit-row',{hasText:'Fiche complète'}).first().click();await assertVisible(q('visitSheet'));await checkDialogHeader('visitSheet');await audit('a18-visite-prevue');await click('seeDone');
+  await page.locator('[data-visit-tab="done"]').click();await checkText('visitsList',/Fiche complète.*PDF disponible/s);await audit('a19-visites-faites');await click('closeVisits');await checkText('homeDoneNumber',/^1$/);
   console.log('PASS '+width+'×'+height+' : nouvel accueil, filtres directs, étapes de finalisation et thèmes');
   // Écrans secondaires hors parcours principal : ouverture réelle, audit, fermeture par Échap.
   const closeAll=async()=>{for(let i=0;i<4&&(await page.evaluate(()=>document.querySelectorAll('dialog[open]').length));i++){await page.keyboard.press('Escape');await page.waitForTimeout(50)}assert.equal(await page.evaluate(()=>document.querySelectorAll('dialog[open]').length),0,'dialogs closed with Escape')};
-  for(const [opener,dialog,name] of [['moreSettings','settings','a11-preferences'],['openPlanning','planningDialog','a12-planning'],['openGrid','gridDialog','a13-grilles']]){
+  for(const [opener,dialog,name] of [['moreSettings','settings','a11-preferences'],['openGrid','gridDialog','a13-grilles']]){
    await click('openHomeMore');
    await click(opener);await assertVisible(q(dialog));await audit(name);await closeAll();
   }
+  await click('homeAllToPlan');await audit('a20-a-planifier');await click('openBilan');await assertVisible(q('bilanDialog'));await checkDialogHeader('bilanDialog');await audit('a12-bilan');await click('bilanMake');await assertVisible(q('bilanDownload'));await audit('a22-bilan-pret');await click('closeBilan');await page.locator('#visitsList .visit-fix').first().click();await assertVisible(q('visitFix'));await checkDialogHeader('visitFix');await page.locator('#fixStage summary').click();await audit('a21-fixer-visite');await closeAll();
   await click('homeClasses');await assertVisible(q('rosterDialog'));await click('rosterAll');await audit('a14-mes-classes');
   await page.locator('#rosterDialog .roster-row').first().click();await assertVisible(q('rosterStudent'));await audit('a15-fiche-eleve');await closeAll();
   await click('homeClasses');await click('openRosterImport');await assertVisible(q('rosterImport'));await audit('a16-ajout-eleve');await closeAll();
@@ -634,9 +640,9 @@ async function wide(browser,origin,width,height){
    const head=await page.evaluate(id=>{const d=document.getElementById(id),r=d.getBoundingClientRect(),h=d.querySelector('h2').getBoundingClientRect(),b=d.querySelector('.dialoghead button').getBoundingClientRect(),row=[...d.querySelectorAll('button')].filter(x=>x.offsetParent&&!x.closest('.dialoghead'));return{centre:Math.abs(h.left+h.width/2-r.left-r.width/2),left:b.right<h.left+h.width/2,rows:row.length,small:row.filter(x=>x.getBoundingClientRect().height<44).length}},id);
    check(head.centre<=16&&head.left&&head.rows>4&&head.small===0,id+' : titre centré, « Fermer » à gauche, lignes de 44 px',head);await page.keyboard.press('Escape');await page.waitForTimeout(60)}
   await page.click('#openGuideOptions');const before=await page.locator('#autoNext').textContent();await page.click('#autoNext');check(await page.locator('#autoNext').getAttribute('aria-pressed')==='false'&&await page.locator('#autoNext').textContent()!==before,'enchaînement automatique : état mis à jour',before);if(!await page.locator('#guideOptions').isVisible())await page.click('#openGuideOptions');await page.click('#autoNext');await page.keyboard.press('Escape');await page.waitForTimeout(60);
-  await page.evaluate(()=>displayScreen('home'));await page.click('#openHomeMore');await page.click('#openPlanning');
-  const plan=await page.evaluate(()=>{const row=document.querySelector('#planList .roster-row'),r=row.getBoundingClientRect(),t=row.querySelector('strong').getBoundingClientRect();return{pad:Math.round(t.left-r.left),h:Math.round(r.height)}});
-  check(plan.pad>=12&&plan.h>=44,'planning : texte des lignes décalé du bord de la carte',plan);
+  await page.evaluate(()=>displayScreen('home'));await page.click('#homePlanned');
+  const plan=await page.evaluate(()=>{const row=document.querySelector('#visitsList .visit-row'),r=row.getBoundingClientRect(),t=row.querySelector('strong').getBoundingClientRect();return{pad:Math.round(t.left-r.left),h:Math.round(r.height)}});
+  check(plan.pad>=12&&plan.h>=44,'Mes visites : texte des lignes décalé du bord de la carte',plan);
   assert.deepEqual(errors,[],'no uncaught browser errors');assert.deepEqual(failures,[],'grands écrans');
   console.log('PASS '+engineName+' '+width+'×'+height+': accueil deux colonnes, bilan de rubrique, date de la relecture');
  }finally{await context.close()}
@@ -758,10 +764,150 @@ async function review98(browser,origin){
   assert.ok(out.pages>150,'enough synthetic pages');assert.deepEqual(errors,[]);assert.equal(out.count,0,'PDF intègre '+JSON.stringify(out.faults));console.log('PASS '+engineName+': 80 fiches fictives extrêmes, '+out.pages+' pages PDF sans perte, débordement ni superposition');
  }finally{await context.close()}
 }
+// V1.0-B : suivi des visites, du choix des classes à la visite faite. Horloge fixée au lundi 11/01/2027, navigateur en anglais.
+// V1.0 : module PDF chargé après l'affichage. Réseau coupé ensuite : le PDF se prépare toujours. Module jamais reçu : message clair, saisie intacte, nouvel essai possible.
+async function reviewLazyPDF(browser,origin){
+ const context=await browser.newContext({viewport:{width:390,height:844}});
+ const prepare=async p=>{await p.evaluate(()=>showReview());await p.click('#reviewPDF')},ready=p=>p.waitForSelector('#finishLinks:not([hidden])',{timeout:8000});
+ const enter=p=>p.evaluate(()=>{d.student='ÉLÈVE FICTIF 03';displayScreen('visit');setMode('overview')});
+ try{
+  let page=await context.newPage();await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
+  assert.equal(await page.locator('head script[src$="-pdf.js"], body script[src$="-pdf.js"]').evaluateAll(l=>l.filter(s=>!s.async).length),0,'module PDF absent des scripts qui bloquent l’affichage');
+  await page.waitForFunction(()=>typeof buildVisitPDF==='function',null,{timeout:8000});await enter(page);
+  await context.setOffline(true);await prepare(page);await ready(page);await context.setOffline(false);await page.close();
+  page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.route('**/*-pdf.js',r=>r.abort());await page.goto(origin+'/',{waitUntil:'load'});await enter(page);await prepare(page);
+  await page.waitForFunction(()=>/Impossible de préparer le PDF/.test(document.getElementById('finishState').textContent),null,{timeout:8000});
+  assert.match(await page.locator('#finishState').textContent(),/connexion/,'cause indiquée');assert.equal(await page.evaluate(()=>d.student),'ÉLÈVE FICTIF 03','saisie intacte');assert.deepEqual(errors,[],'aucune erreur non traitée');
+  await page.unroute('**/*-pdf.js');await page.click('#finishClose');await prepare(page);await ready(page);
+  assert.equal(await page.evaluate(()=>document.querySelectorAll('script[src$="-pdf.js"]').length),1,'module chargé une seule fois');
+  console.log('PASS '+engineName+': module PDF après affichage, réseau coupé, nouvel essai');
+ }finally{await context.close()}
+}
+// V1.0 : mouvement. Rien ne déborde, rien ne reste après l'animation, rien ne bouge en « Réduire les animations » ; signature et masque jamais animés.
+async function reviewMotion(browser,origin,width,height,reduced){
+ const context=await browser.newContext({locale:'fr-FR',viewport:{width,height},reducedMotion:reduced?'reduce':'no-preference'}),errors=[],id=width+'×'+height+(reduced?' (réduit)':'');
+ try{
+  const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));await page.goto(origin+'/');await page.waitForSelector('#homeNew');
+  // Même tâche que le geste : les animations sont figées à leur premier instant, le plus éloigné du repos.
+  const act=async(name,code,expected)=>{
+   const r=await page.evaluate(async code=>{(0,eval)(code);await new Promise(ok=>setTimeout(ok));const a=document.getAnimations().filter(x=>x.playState!=='finished');for(const x of a){x.pause();x.currentTime=0}const r={n:a.length,wide:document.documentElement.scrollWidth-innerWidth,on:a.map(x=>(x.effect.target.id||x.effect.target.className)+(x.effect.pseudoElement||''))};for(const x of a)x.finish();return r},code);
+   if(reduced)assert.equal(r.n,0,id+' '+name+' : aucune animation '+r.on);else if(expected)assert.ok(r.on.some(x=>x.includes(expected)),id+' '+name+' : animation attendue, '+r.on);
+   assert.ok(r.wide<=0,id+' '+name+' : aucun débordement ('+r.wide+' px)');return r};
+  await act('fenêtre','document.querySelector("#homeNew").click()','quickStart');await page.keyboard.press('Escape');
+  await page.evaluate(()=>{d.student='ÉLÈVE FICTIF 02';render();persist(false)});
+  await act('fiche','setMode("overview")','visitView');await act('rubrique','document.querySelector(\'.section[data-index="1"] summary\').click()','content');
+  await act('parcours','setMode("guide",1)');await act('suivant','guideNext.click()','guide-criterion');await act('précédent','guidePrev.click()','guide-criterion');
+  await act('réponse','db.autoNext=false;document.querySelector(".guide-criterion .rating input").click()','::after');
+  assert.equal(await page.evaluate(()=>{const from=guidePos;for(let i=0;i<5;i++)guideNext.click();const n=guidePos-from;for(let i=0;i<5;i++)guidePrev.click();return n+'/'+(guidePos-from)}),'5/0',id+' : appuis rapides tous pris en compte');
+  await act('bilan','for(const [k] of cfg[1].ratings)d[k]="Satisfaisant";updateProgress();guidePos=steps().findIndex(s=>s.i===2)-1;applyGuide(true);guideNext.click()','summary-mark');
+  await act('anneau','setMode("overview")','visitRing');assert.equal(await page.evaluate(()=>getComputedStyle(visitRing).getPropertyValue('--p').trim()===String(activeProgress().pct)),true,id+' : anneau exact au repos');
+  for(const [name,code,box] of [['signature','openSignature("sigTutor")','signatureDialog'],['masque','signatureCancel.click();concealVisit.click()','privacyDialog']]){const r=await act(name,code);assert.ok(!r.on.some(x=>x.includes(box)),id+' '+name+' : jamais animé')}
+  await page.click('#privacyResume');
+  await act('accueil','displayScreen("home")','homeView');await act('mes fiches','document.querySelector("#homeRecords,#homeLibrary").click()','records');
+  if(!reduced)assert.notEqual(await page.evaluate(async()=>{const b=[...document.querySelectorAll('#records .record-filterbar button')];b[1].click();await new Promise(ok=>setTimeout(ok));const c=b[1].style.getPropertyValue('--seg');await new Promise(ok=>setTimeout(ok,300));return c}),'rgba(0, 0, 0, 0)',id+' : pastille visible pendant son trajet');
+  await act('sélecteur','[...document.querySelectorAll("#records .record-filterbar button")].at(-1).click()','seg-move::before');
+  await page.waitForTimeout(350);assert.deepEqual(await page.evaluate(()=>[document.querySelectorAll('.seg-move,.seg-group').length,document.getAnimations().length,getComputedStyle(records).transform]),[0,0,'none'],id+' : rien ne reste');
+  // Un appui tout au bord du bouton principal, qui se contracte, doit rester un appui.
+  await page.keyboard.press('Escape');const b=await page.locator('#homeNew').boundingBox();await page.mouse.move(b.x+1,b.y+b.height/2);await page.mouse.down();await page.waitForTimeout(150);await page.mouse.up();assert.ok(await page.locator('#quickStart').isVisible(),id+' : appui au bord pris en compte');
+  assert.deepEqual(errors,[]);console.log('PASS '+engineName+' '+id+': mouvement V1.0');
+ }finally{await context.close()}
+}
+// V1.0-E : défauts trouvés à la revue complète.
+async function review101(browser,origin,width,height){
+ const context=await browser.newContext({locale:'fr-FR',viewport:{width,height}}),errors=[],id=width+'×'+height;
+ const begin=async()=>{const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));await page.goto(origin+'/');await page.waitForSelector('#homeNew');return page};
+ try{
+  // Ce qui est saisi dans « Fixer une visite » arrive dans la fiche, quel que soit le chemin.
+  for(const way of ['nouvelle fiche','fiche élève']){
+   const page=await begin();await page.evaluate(()=>{pfmpSetClasses(db.roster,[rosterCore().classKey('cap','1C-MEN')]);renderHome()});
+   await page.locator('.visit-fix').first().click();const name=await page.textContent('#fixStudent');await page.fill('#fixCompany','Entreprise fictive Alpha');await page.fill('#fixTutor','Tuteur fictif');await page.click('#fixStage>summary');await page.fill('#fixStart','2026-12-21');await page.fill('#fixEnd','2027-01-29');await page.locator('#fixDays button').last().click();await page.click('#fixSubmit');const day=await page.evaluate(()=>Object.values(db.visits)[0].date);
+   if(way==='nouvelle fiche'){
+    await page.click('#homeNew');await page.click('#quickSearchPanel summary');await page.fill('#quickSearch',name);await page.locator('#quickSearchResults button',{hasText:'1C-MEN'}).first().click();
+    assert.deepEqual(await page.evaluate(()=>[quickPeriodStart.value,quickPeriodEnd.value,quickDate.value,Object.values(db.visits)[0].date].join()),'2026-12-21,2027-01-29,'+day+','+day,id+' : dates de stage de la classe et date prévue proposées');await page.click('#quickSubmit');
+   }else{await page.click('#homeClasses');await page.locator('#rosterDialog .roster-row',{hasText:name}).first().click();assert.equal(await page.inputValue('#prepPeriod'),'Du 21/12/2026 au 29/01/2027');assert.equal(await page.inputValue('#prepDate'),day);await page.fill('#prepDate','2027-01-05');await page.locator('#prepareVisit .primary').click()}
+   await page.waitForSelector('#visitView:not([hidden])');assert.deepEqual(await page.evaluate(()=>[d.company,d.tutor,d.periodStart,d.periodEnd,d.period]),['Entreprise fictive Alpha','Tuteur fictif','2026-12-21','2027-01-29','Du 21/12/2026 au 29/01/2027'],id+' '+way+' : rien de perdu');await page.close();
+  }
+  // Des dates saisies à la main ne sont jamais remplacées par celles d'une autre classe.
+  let page=await begin();await page.evaluate(()=>{pfmpSetClasses(db.roster,[]);db.stages[rosterCore().classKey('cap','1C-MEN')]={start:'2026-12-21',end:'2027-01-29'}});await page.click('#homeNew');await page.fill('#quickPeriodStart','2026-11-02');await page.selectOption('#quickLevel','cap');await page.selectOption('#quickClass','1C-MEN');assert.deepEqual(await page.evaluate(()=>[quickPeriodStart.value,quickPeriodEnd.value]),['2026-11-02',''],id+' : saisie conservée');
+  // Clavier refermé ou écran tourné : la fenêtre ouverte ne remonte pas une seconde fois.
+  await page.waitForTimeout(600);await page.evaluate(()=>document.documentElement.classList.add('keyboard-visible'));await page.waitForTimeout(50);assert.equal(await page.evaluate(()=>{document.documentElement.classList.remove('keyboard-visible');return document.getAnimations().length}),0,id+' : clavier refermé, aucune animation');
+  await page.setViewportSize({width:height,height:width});assert.deepEqual(await page.evaluate(()=>document.getAnimations().filter(a=>/^sheet/.test(a.animationName)).length),0,id+' : rotation, aucune animation');await page.setViewportSize({width,height});await page.close();
+  // Classe d'exemple : utilisable réseau coupé après l'affichage ; message clair si le module n'a pas pu être chargé, puis nouvel essai.
+  page=await begin();await page.waitForSelector('#exampleDialog',{state:'attached'});await context.setOffline(true);await page.click('#homeExample');await page.click('#exampleOpen');assert.equal(await page.textContent('#homeDoneNumber'),'6');await context.setOffline(false);
+  // Noms et titres entiers.
+  await page.click('#homeRecords');assert.ok(await page.locator('#records .record-copy strong').evaluateAll(l=>l.length===6&&l.every(e=>e.scrollWidth<=e.clientWidth)),id+' : noms entiers dans « Mes fiches »');await page.keyboard.press('Escape');
+  await page.evaluate(()=>{switchRecord('exemple-1','overview');showReview();reviewPDF.click()});await page.waitForSelector('#finishLinks:not([hidden])');const title=()=>page.locator('#finishTitle').evaluate(h=>{const a=h.getBoundingClientRect();const r=[...document.querySelectorAll('#finishDialog .dialoghead>button')].map(x=>x.getBoundingClientRect()).filter(x=>x.width);const t=document.createRange();t.selectNodeContents(h);const c=t.getBoundingClientRect();return h.scrollWidth<=h.clientWidth&&r.every(x=>x.right<=c.left||x.left>=c.right)});
+  assert.ok(await title(),id+' : titre « Document de visite » entier');await page.click('#finishPreview>summary');assert.ok(await title(),id+' : titre « Contenu de la fiche » entier, sans toucher « Retour »');await page.close();
+  page=await context.newPage();await page.route('**/*-exemple.js',r=>r.abort());await page.goto(origin+'/');await page.waitForSelector('#homeNew');await page.click('#homeExample');await page.waitForFunction(()=>/Impossible d’ouvrir l’exemple.*connexion/.test(toastBox.textContent),null,{timeout:8000});await page.unroute('**/*-exemple.js');await page.click('#homeExample');await page.waitForSelector('#exampleDialog[open]',{timeout:8000});
+  assert.deepEqual(errors,[]);console.log('PASS '+engineName+' '+id+': revue V1.0');
+ }finally{await context.close()}
+}
+// V1.0-D : classe d'exemple. Ouverture sans saisie, repères « fictif » et « Spécimen », aucun mélange, aucun effacement sans avertissement.
+async function reviewExample(browser,origin,width,height){
+ const context=await browser.newContext({viewport:{width,height}}),errors=[];
+ try{
+  const page=await context.newPage(),asked=[];let answer=true;page.on('pageerror',e=>errors.push(e.message));page.on('dialog',x=>{asked.push(x.message());return answer?x.accept():x.dismiss()});
+  const fits=async s=>assert.ok(await page.locator(s).evaluate(e=>e.scrollWidth<=e.clientWidth+1),s+' : aucun débordement'),counts=async()=>(await page.locator('.home-session-grid strong').allInnerTexts()).join('/');
+  const state=()=>page.evaluate(()=>({records:Object.values(db.records).filter(r=>metrics(r.data).started).length,visits:Object.keys(db.visits).length,roster:db.roster.length,followed:[...pfmpPreferredClasses()].length,stages:Object.keys(db.stages).length,example:!!db.example}));
+  await page.goto(origin+'/',{waitUntil:'load'});await page.waitForSelector('#exampleDialog',{state:'attached'});const empty=await state();assert.ok(await page.locator('#exampleBand').isHidden());
+  await page.click('#homeExample');assert.ok(await page.locator('#exampleOffer').isVisible()&&await page.locator('#exampleWarn').isHidden(),'session vide : aucune alerte');await fits('#exampleDialog');assert.ok(await page.locator('#exampleDialog h2').evaluate(h=>h.scrollWidth<=h.clientWidth),'titre entier');
+  await page.click('#closeExample');assert.deepEqual(await state(),empty,'« Annuler » ne change rien');
+  await page.click('#homeExample');await page.click('#exampleOpen');assert.equal(await counts(),'3/3/6');assert.equal(await page.locator('#homeStudents').innerText(),'12 élèves en stage');assert.match(await page.locator('#exampleBand').innerText(),/Classe d’exemple · tout est fictif/);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'accueil sans débordement');
+  assert.equal(await page.evaluate(()=>{try{validateBackupCore().state({format:'mansart-2',state:db});return 'ok'}catch(e){return e.message}}),'ok','données de l’exemple acceptées par le contrôle des sauvegardes');
+  const facts=await page.evaluate(()=>{const r=Object.values(db.records).filter(r=>metrics(r.data).started);return {complete:r.filter(r=>metrics(r.data).complete).length,names:Object.values(db.visits).every(v=>/^ÉLÈVE FICTIF \d\d$/.test(v.student)&&/fictive/.test(v.company)&&/fictif/.test(v.tutor)),marks:new Set(r.flatMap(r=>['sigTutor','sigTeacher','sigStudent'].map(k=>r.data[k]).filter(Boolean))).size}});assert.deepEqual(facts,{complete:5,names:true,marks:1},'5 fiches complètes, noms fictifs, une seule image « Spécimen »');
+  const ink=await page.evaluate(async()=>{const im=new Image();im.src=Object.values(db.records).find(r=>r.data.sigTutor).data.sigTutor;await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);const p=g.getImageData(0,0,c.width,c.height).data;let l=c.width,r=0,n=0;for(let i=3;i<p.length;i+=4)if(p[i]>128){n++;const x=(i-3)/4%c.width;l=Math.min(l,x);r=Math.max(r,x)}return {n,wide:(r-l)/c.width,inside:l>5&&r<c.width-5}});assert.ok(ink.n>5000&&ink.wide>.5&&ink.inside,'mention « Spécimen » large et entière '+JSON.stringify(ink));
+  const pdf=await page.evaluate(async()=>{switchRecord('exemple-1','overview');return (await makePDF()).text()});assert.ok(!pdf.includes(Buffer.from('provisoire').toString('hex'))&&pdf.includes(Buffer.from('DÉMONSTRATION','latin1').toString('hex')),'PDF complet, avertissement conservé');
+  await page.evaluate(()=>displayScreen('home'));answer=false;await page.evaluate(()=>{db.records['exemple-2'].data.company='Modifiée'});await page.click('#exampleQuit');assert.equal(asked.length,1,'exemple modifié : question posée');assert.ok((await state()).example,'refus : l’exemple reste ouvert');
+  answer=true;await page.click('#exampleQuit');assert.deepEqual(await state(),empty,'exemple quitté : session, classes et élèves rétablis');assert.ok(await page.locator('#exampleBand').isHidden()&&await page.locator('#homeExample').isVisible());
+  await page.click('#homeExample');await page.click('#exampleOpen');await page.click('#exampleQuit');assert.equal(asked.length,2,'exemple intact : quitté sans question');
+  // Session commencée : jamais d'effacement sans avertissement, et les classes de l'enseignant reviennent.
+  await page.evaluate(()=>{pfmpSetClasses(db.roster,[rosterCore().classKey('cap','1C-MEN')]);for(const n of ['01','02']){const r=fresh();Object.assign(r.data,{student:'ÉLÈVE FICTIF '+n,company:'Entreprise fictive'});db.records[r.id]=r}renderHome()});const work=await state();
+  await page.click('#openHomeMore');await page.click('#openExample');assert.ok(await page.locator('#exampleWarn').isVisible()&&await page.locator('#exampleOffer').isHidden(),'fiches présentes : avertissement');assert.equal(await page.locator('#exampleCount').innerText(),'2 fiches dans cette session');assert.match(await page.locator('#exampleText').innerText(),/les remplacera.*Téléchargez d’abord leurs PDF/);await fits('#exampleDialog');
+  await page.click('#exampleRecords');assert.ok(await page.locator('#records').isVisible());await page.evaluate(()=>document.getElementById('records').close());assert.deepEqual(await state(),work,'fiches intactes');
+  await page.click('#openHomeMore');await page.click('#openExample');await page.click('#exampleReplace');assert.equal((await state()).records,6,'aucun mélange');await page.click('#exampleQuit');const after=await state();assert.equal(after.records,0);assert.equal(after.followed,1,'classes suivies rétablies');assert.equal(after.roster,work.roster);
+  assert.deepEqual(errors,[],'aucune erreur');console.log('PASS '+engineName+' '+width+'×'+height+': classe d’exemple V1.0-D');
+ }finally{await context.close()}
+}
+async function review100(browser,origin,width,height){
+ const context=await browser.newContext({locale:'en-US',timezoneId:'Europe/Paris',viewport:{width,height},reducedMotion:'reduce'}),page=await context.newPage(),errors=[];page.setDefaultTimeout(12000);page.on('pageerror',e=>errors.push(e.message));let answer=true;page.on('dialog',d=>answer?d.accept():d.dismiss());
+ try{
+  await page.clock.setFixedTime(new Date('2027-01-11T09:00:00+01:00'));await page.goto(origin+'/');await page.waitForSelector('#homeNew');
+  const text=s=>page.locator(s).innerText(),counts=async()=>(await Promise.all(['#homeToPlanNumber','#homePlannedNumber','#homeDoneNumber'].map(text))).join('/'),fits=async s=>assert.ok(await page.evaluate(s=>{const e=s?document.querySelector(s):document.documentElement;return e.scrollWidth<=e.clientWidth+1},s),(s||'accueil')+' sans débordement '+width);
+  const fix=async(i,day,company)=>{await page.locator('#homePlanList .visit-fix').nth(i).click();await page.fill('#fixCompany',company);await page.click('[data-day="'+day+'"]');await page.click('#fixSubmit')};
+  assert.equal(await counts(),'0/0/0');await page.click('#homeChoose');for(const c of ['2TMA','1C-MEN'])await page.getByLabel(c,{exact:true}).check();await page.click('#rosterApplyClasses');
+  assert.equal(await counts(),'10/0/0','tous les élèves des classes suivies sont à planifier');assert.equal(await text('#homeStudents'),'10 élèves suivis');assert.equal(await text('#homeClassesValue'),'1C-MEN, 2TMA');await fits();
+  // Fixer : dates du stage par classe, cohérence, date hors stage, date choisie en français.
+  await page.locator('#homePlanList .visit-fix').first().click();assert.ok(await page.locator('#fixSubmit').isDisabled(),'aucune date : bouton inactif');await page.fill('#fixCompany','Entreprise fictive Alpha');await page.fill('#fixTutor','Tuteur fictif');
+  await page.click('#fixStage summary');await page.fill('#fixStart','2027-01-04');await page.fill('#fixEnd','2027-01-02');assert.match(await text('#fixNote'),/fin du stage doit suivre/);await page.click('[data-day="2027-01-12"]');assert.ok(await page.locator('#fixSubmit').isDisabled(),'dates de stage incohérentes : bouton inactif');
+  await page.fill('#fixEnd','2027-01-29');assert.equal(await text('#fixMeta'),'1C-MEN · Stage du 04/01/2027 au 29/01/2027');await page.click('[data-day="2027-01-30"]');assert.match(await text('#fixNote'),/en dehors du stage/);
+  await page.click('#fixNext');assert.equal(await text('#fixMonth'),'Février 2027');await page.click('#fixPrev');await page.locator('[data-day="2027-01-13"]').focus();await page.keyboard.press('ArrowLeft');await page.keyboard.press('Enter');assert.equal(await text('#fixChosen'),'Mardi 12/01/2027','choix au clavier');await fits('#visitFix');await page.click('#fixSubmit');
+  assert.equal(await counts(),'9/1/0');assert.match((await text('#homeNextList')).replace(/\s+/g,' '),/mar\. 12 .*ÉLÈVE FICTIF 01 .*1C-MEN · Entreprise fictive Alpha/);
+  await page.locator('#homePlanList .visit-fix').first().click();await page.click('[data-day="2027-01-12"]');assert.equal(await text('#fixNote'),'Déjà prévu ce jour : ÉLÈVE FICTIF 01.');await page.click('#closeVisitFix');assert.equal(await counts(),'9/1/0','« Annuler » ne fixe rien');
+  await fix(0,'2027-01-08','Entreprise fictive Delta');assert.match(await text('#homeNextList .visit-next:first-child'),/Date passée, à confirmer/);assert.equal(await counts(),'8/2/0','une date passée ne passe pas seule dans « Faites »');
+  // Commencer la fiche : informations reprises ; « Nouvelle fiche » rejoint la visite prévue du même élève.
+  await page.locator('#homeNextList .visit-next',{hasText:'FICTIF 01'}).click();assert.equal(await text('#seeDate'),'Mardi 12/01/2027');await fits('#visitSheet');await page.click('#seeOpen');await page.waitForSelector('#visitView:not([hidden])');
+  assert.deepEqual(await page.evaluate(()=>[d.student,d.class,d.company,d.tutor,d.visit,d.period]),['ÉLÈVE FICTIF 01','1C-MEN','Entreprise fictive Alpha','Tuteur fictif','2027-01-12','Du 04/01/2027 au 29/01/2027']);await page.click('#backHome');assert.equal(await counts(),'8/2/0');
+  await page.evaluate(()=>{const r=fresh();Object.assign(r.data,{level:'cap',class:'1C-MEN',student:'ÉLÈVE FICTIF 02',visit:'2027-01-11'});db.records[r.id]=r;pfmpLinkVisit(r);persist(false)});assert.equal(await counts(),'8/2/0','pas de visite en double');
+  // Marquer comme faite, revenir en arrière, puis annuler une visite (refus, puis accord).
+  await page.locator('#homeNextList .visit-next',{hasText:'FICTIF 02'}).click();assert.ok(!(await page.locator('#seeCancel').isVisible())&&!(await page.locator('#seeMove').isVisible()),'fiche commencée : date modifiable dans la fiche, visite non annulable');await page.click('#seeDone');assert.equal(await counts(),'8/1/1');
+  await page.click('#homeDoneVisits');assert.match(await text('#visitsList'),/Fiche à terminer[\s\S]*Faite le 11\/01\/2027[\s\S]*Fiche remplie à \d+ %/);await fits('#visitsDialog');if(width<=600)assert.ok(await page.evaluate(()=>{const r=document.getElementById('visitsDialog').getBoundingClientRect();return r.top<=0&&r.bottom>=innerHeight-1&&r.width>=innerWidth-1}),'« Mes visites » en plein écran (maquette)');
+  await page.locator('#visitsList .visit-row').first().click();assert.equal(await text('#visitSheetTitle'),'Visite faite');await page.click('#seeDone');assert.match(await text('#visitsList'),/Aucune visite faite/);await page.click('#closeVisits');assert.equal(await counts(),'8/2/0');
+  await fix(0,'2027-01-20','Entreprise fictive Gamma');assert.equal(await counts(),'7/3/0');const last=page.locator('#homeNextList .visit-next',{hasText:'FICTIF 03'});answer=false;await last.click();await page.click('#seeCancel');assert.ok(await page.locator('#visitSheet').isVisible(),'annulation refusée : rien ne change');answer=true;await page.click('#seeMove');await page.click('[data-day="2027-01-21"]');await page.click('#fixSubmit');assert.match(await text('#homeNextList'),/21/);await last.click();await page.click('#seeCancel');assert.equal(await counts(),'8/2/0');
+  await page.click('#homeAllToPlan');await page.selectOption('#visitsClass','2TMA');assert.match(await text('.visit-tabs'),/À planifier 5/);await page.click('#closeVisits');
+  // V1.0-C : bilan de classe, ouvert sur la classe choisie ; comptes, PDF sans évaluation, remis à zéro au changement de classe.
+  await page.click('#homePlanned');await page.selectOption('#visitsClass','1C-MEN');await page.click('#openBilan');assert.equal(await page.locator('#bilanClass option:checked').innerText(),'1C-MEN');assert.equal(await text('#bilanStage'),'04/01/2027 au 29/01/2027');assert.equal((await page.locator('#bilanStats strong').allInnerTexts()).join('/'),'0/2/3');await fits('#bilanDialog');assert.ok(await page.locator('#bilanDialog h2').evaluate(h=>h.scrollWidth<=h.clientWidth),'titre du bilan entier');
+  await page.click('#bilanMake');await page.waitForSelector('#bilanLinks:not([hidden])');assert.equal(await text('#bilanState'),'PDF prêt · 1 page');assert.equal(await page.getAttribute('#bilanDownload','download'),'demo-bilan-visites-1C-MEN-2027-01-11.pdf');
+  await page.selectOption('#bilanClass',{label:'2TMA'});assert.ok(await page.locator('#bilanMake').isVisible()&&!(await page.locator('#bilanLinks').isVisible()),'autre classe : PDF à préparer de nouveau');assert.equal((await page.locator('#bilanStats strong').allInnerTexts()).join('/'),'0/0/5');await page.click('#closeBilan');await page.click('#closeVisits');
+  // La sauvegarde chiffrée emporte le suivi ; un état falsifié est refusé.
+  const saved=await page.evaluate(()=>{const V=validateBackupCore(),ok=V.state({format:'mansart-2',state:structuredClone(db)}),bad=[s=>{Object.values(s.visits)[0].date='12/01/2027'},s=>{Object.values(s.visits)[0].done='oui'},s=>{s.stages={x:{start:'',end:''}}},s=>{s.followed=[3]}].filter(f=>{const s=structuredClone(db);f(s);try{V.state({format:'mansart-2',state:s});return true}catch{return false}}).length;const old=structuredClone(db);delete old.visits;delete old.stages;delete old.followed;const o=V.state({format:'mansart-2',state:old});return [Object.keys(ok.visits).length,Object.keys(ok.stages).length,ok.followed.length,bad,Object.keys(o.visits).length]});
+  assert.deepEqual(saved,[2,1,2,0,0],'suivi sauvegardé, contrôlé, anciennes sauvegardes acceptées');
+  assert.deepEqual(errors,[]);console.log('PASS '+engineName+' '+width+'×'+height+': suivi des visites V1.0-B');
+ }finally{await context.close()}
+}
 (async()=>{
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});
  const browser=await playwright[engine].launch({headless:true,...launchOptions});
- try{const origin='http://127.0.0.1:'+server.address().port;const failures=[];for(const [w,h] of [[320,568],[390,844],[430,932]]){try{await run(browser,origin,w,h)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err)}}for(const [w,h] of [[1024,768],[1440,900]]){try{await wide(browser,origin,w,h)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err)}}for(const [w,h,phone] of [[932,370,true],[844,390,true],[750,342,true],[667,331,true],[820,1180,false]]){try{await rotated(browser,origin,w,h,phone)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err)}}for(const [w,h] of [[320,568],[390,844],[768,1024],[844,390],[1024,768],[1440,900]]){try{await review95(browser,origin,w,h)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err.message)}}for(const [w,h] of [[320,568],[390,844],[844,390],[667,331],[1024,768]]){try{await review97(browser,origin,w,h)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err.message)}}try{await review98(browser,origin)}catch(err){failures.push('PDF');console.error('FAIL PDF',err.message)}assert.deepEqual(failures,[],'all screen sizes must pass');
+ try{const origin='http://127.0.0.1:'+server.address().port;const failures=[];for(const [w,h] of [[320,568],[390,844],[430,932]]){try{await run(browser,origin,w,h)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err)}}for(const [w,h] of [[320,568],[390,844],[844,390],[1024,768]]){try{await review100(browser,origin,w,h)}catch(err){failures.push(w+'×'+h+' (suivi)');console.error('FAIL suivi '+w+'×'+h,err)}}for(const [w,h] of [[1024,768],[1440,900]]){try{await wide(browser,origin,w,h)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err)}}for(const [w,h,phone] of [[932,370,true],[844,390,true],[750,342,true],[667,331,true],[820,1180,false]]){try{await rotated(browser,origin,w,h,phone)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err)}}for(const [w,h] of [[320,568],[390,844],[768,1024],[844,390],[1024,768],[1440,900]]){try{await review95(browser,origin,w,h)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err.message)}}for(const [w,h] of [[320,568],[390,844],[844,390],[667,331],[1024,768]]){try{await review97(browser,origin,w,h)}catch(err){failures.push(w+'×'+h);console.error('FAIL '+w+'×'+h,err.message)}}for(const [w,h] of [[320,568],[390,844],[844,390],[1024,768]]){try{await reviewExample(browser,origin,w,h)}catch(err){failures.push(w+'×'+h+' (exemple)');console.error('FAIL exemple '+w+'×'+h,err)}}for(const [w,h] of [[320,568],[390,844]]){try{await review101(browser,origin,w,h)}catch(err){failures.push(w+'×'+h+' (revue 1.0)');console.error('FAIL revue 1.0 '+w+'×'+h,err)}}for(const [w,h,r] of [[320,568],[390,844],[844,390],[1024,768],[390,844,true]]){try{await reviewMotion(browser,origin,w,h,!!r)}catch(err){failures.push(w+'×'+h+' (mouvement)');console.error('FAIL mouvement '+w+'×'+h,err)}}try{await reviewLazyPDF(browser,origin)}catch(err){failures.push('module PDF');console.error('FAIL module PDF',err.message)}try{await review98(browser,origin)}catch(err){failures.push('PDF');console.error('FAIL PDF',err.message)}assert.deepEqual(failures,[],'all screen sizes must pass');
   if(axeSource){
    if(process.env.PFMP_AXE_REPORT)await fs.writeFile(process.env.PFMP_AXE_REPORT,JSON.stringify(axeFindings,null,1));
    const byRule={};for(const f of axeFindings)(byRule[f.rule+' ('+f.impact+')']??=new Set()).add(f.screen+'@'+f.size);

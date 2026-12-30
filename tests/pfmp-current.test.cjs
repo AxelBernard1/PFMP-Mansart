@@ -45,7 +45,7 @@ check(K({...k,top:-10})?.top===0,'negative offset');
 check(C.initialPreferred(C.preferredCatalog(roster,one),null)===R.classKey('cap','1C-MAC'),'single-class priority');
 const ids=[...new Set([...rs.matchAll(/q\('([^']+)'\)/g),...js.matchAll(/q\('([^']+)'\)/g)].map(x=>x[1]))];
 check(ids.every(id=>html.includes('id="'+id+'"')),'HTML references');
-check(/PFMP Mansart · Version 0\.\d+/.test(html),'version label');
+check(/PFMP Mansart · Version \d+\.\d+/.test(html),'version label');
 const documentIds=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
 check(new Set(documentIds).size===documentIds.length,'unique HTML identifiers');
 check(roster.every(x=>/^ÉLÈVE FICTIF \d+$/.test(x.name)),'only synthetic demo students');

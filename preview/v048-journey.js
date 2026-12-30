@@ -25,7 +25,7 @@ const journeyCore=function journeyCore(){
  const modal=q('quickStart'),form=q('quickForm'),level=q('quickLevel'),cls=q('quickClass'),other=q('quickOther'),student=q('quickStudent'),students=q('quickStudents'),submit=q('quickSubmit'),hint=q('quickHint'),error=q('quickError');
  // Native select is reliable on touch screens; manual entry remains possible.
  const picker=q('quickStudentPicker'),manualWrap=q('quickStudentManual');
- const ownPicker=q('quickOwnClass'),ownWrap=q('quickOwnWrap'),levelWrap=q('quickLevelWrap'),classWrap=q('quickClassWrap');let scope='all';
+ const ownPicker=q('quickOwnClass'),ownWrap=q('quickOwnWrap'),levelWrap=q('quickLevelWrap'),classWrap=q('quickClassWrap');let scope='all',stageKey='',stageAuto='',whoKey='',dateAuto='';
  const preferred=()=>C.preferredCatalog(db.roster,globalThis.pfmpPreferredClasses?.()||new Set());
  const selectedClass=()=>cls.value==='__custom__'?other.value.trim():cls.value;
  const search=q('quickSearch'),searchPanel=q('quickSearchPanel'),searchResults=q('quickSearchResults');
@@ -33,7 +33,10 @@ const journeyCore=function journeyCore(){
  function clearSearch(){search.value='';searchResults.replaceChildren();q('quickSearchStatus').textContent='';searchPanel.open=false}
  function check(){
   setText(error,'');
-  const date=q('quickDate'),status=q('quickReadyStatus');let message='';
+  /* Dates de stage de la classe et date déjà fixée pour l’élève, proposées tant que l’enseignant n’en a pas saisi d’autres. */
+  const sk=level.value+selectedClass(),a=q('quickPeriodStart'),b=q('quickPeriodEnd');if(sk!==stageKey){stageKey=sk;if(a.value+b.value===stageAuto){const s=globalThis.pfmpStage?.({level:level.value,class:selectedClass()})||{};a.value=s.start||'';b.value=s.end||'';stageAuto=a.value+b.value}}
+  const date=q('quickDate'),status=q('quickReadyStatus'),who=sk+student.value;if(who!==whoKey){whoKey=who;if(date.value===dateAuto)date.value=dateAuto=globalThis.pfmpPlanned?.({level:level.value,class:selectedClass(),student:student.value})?.date||localDate();sizeDatePills();frenchDates()}
+ let message='';
   if(scope==='mine'&&!ownPicker.value)message='Choisissez une de vos classes.';
   else if(!level.value)message='Choisissez une formation.';
   else if(!selectedClass())message='Renseignez la classe.';
@@ -96,7 +99,7 @@ const journeyCore=function journeyCore(){
  let previousId=null,lastClass=null;function refreshHistory(){const identity={...currentIdentity(),student:student.value,visit:q('quickDate').value},matches=identity.student.trim()&&identity.class?Object.values(db.records).filter(r=>C.sameIdentity(r.data,identity)&&metrics(r.data).started).sort((a,b)=>String(b.data.visit||'').localeCompare(String(a.data.visit||''))||String(b.updated).localeCompare(String(a.updated))):[];const duplicate=C.duplicateVisit(db.records,identity);previousId=duplicate?.id||matches[0]?.id||null;q('quickHistory').hidden=!matches.length;setText(q('quickHistoryCount'),duplicate?'Une fiche existe déjà pour cet élève à cette date.':matches.length+' visite'+(matches.length>1?'s':'')+' précédente'+(matches.length>1?'s':'')+' dans cette session');setText(q('quickPrevious'),duplicate?'Ouvrir la fiche existante':'Consulter la dernière visite')}q('quickPrevious').onclick=()=>{if(previousId){modal.close();switchRecord(previousId,'overview')}};
  function open(){
   if(modal.open)return;
-  form.reset();clearSearch();q('quickDate').value=localDate();error.textContent='';const p=lastClass||db.settings||{};
+  form.reset();stageKey=stageAuto=whoKey='';clearSearch();q('quickDate').value=dateAuto=localDate();error.textContent='';const p=lastClass||db.settings||{};
   showScope('mine',{level:classGroup(p.class)||p.level,class:p.class});modal.showModal();modal.scrollTop=0;
  }
  form.onsubmit=e=>{
@@ -107,7 +110,7 @@ const journeyCore=function journeyCore(){
    const r=fresh();delete r.data.customGrid;Object.assign(r.data,identity);adoptDefaultGrid(r.data);
    // Replace only a never-started placeholder. No existing evaluated visit is changed.
    if(!metrics(d).started){r.id=db.active;db.records[r.id]=r}else db.records[r.id]=r;
-   lastClass={level:identity.level,class:identity.class};modal.close();switchRecord(r.id,'overview');
+   lastClass={level:identity.level,class:identity.class};globalThis.pfmpLinkVisit?.(r);modal.close();switchRecord(r.id,'overview');
   }catch(err){error.textContent=err.message}
  };
  globalThis.openQuickStart=open;

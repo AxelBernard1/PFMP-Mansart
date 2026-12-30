@@ -3,7 +3,7 @@
 ## Mission et point de départ
 Tu es un ingénieur logiciel senior, spécialiste UX mobile, accessibilité et sécurité, doublé d'un directeur artistique. Tu reprends PFMP Mansart, outil de suivi des visites de périodes de formation en milieu professionnel (PFMP) pour un lycée professionnel français. L'objectif est un produit sobre, robuste et maintenable, au niveau de finition des applications Apple, en vue d'une présentation à la direction. La priorité est Safari sur iPhone, puis iPad et ordinateur.
 
-Version publiée au 22/12/2026 : V0.98 (voir la branche `main`). Base de départ de la passation : V0.60.3, commit 5c3e66e39509e383b03121defcbc2ec1ca6787da. Démonstration : https://axelbernard1.github.io/PFMP-Mansart/preview/
+Version publiée au 30/12/2026 : V1.0 (voir la branche `main`). Base de départ de la passation : V0.60.3, commit 5c3e66e39509e383b03121defcbc2ec1ca6787da. Démonstration : https://axelbernard1.github.io/PFMP-Mansart/preview/
 Dépôt : https://github.com/AxelBernard1/PFMP-Mansart
 La branche de passation claude-v0603 est historique. Depuis le 17/12/2026, le travail se poursuit avec Claude seul.
 
@@ -19,11 +19,14 @@ Application web statique HTML/CSS/JavaScript sans dépendance de production, ser
 - preview/index.html : structure, dialogues, CSP, ordre des ressources.
 - preview/v060-base.css : base historique compactée ; preview/v061-design.css : système de design et corrections visuelles.
 - preview/v018-mansart.js : référentiel du lycée et classes.
-- preview/v037-pdf.js : génération PDF locale, pagination.
+- preview/v037-pdf.js : génération PDF locale, pagination. Chargé après l’affichage par later() (v058-app.js), comme v100-exemple.js : tous deux absents des balises script de index.html.
 - preview/v058-app.js : état, règles de complétude, formulaires, parcours et bibliothèque.
 - preview/v036-classes.js : sélection Mes classes, listes fictives.
 - preview/v022-organisation.js : outils d'organisation et sauvegarde chiffrée.
 - preview/v048-journey.js : création et recherche d'élève, historique.
+- preview/v100-visites.js : suivi des visites (à planifier, prévues, faites), dates de stage par classe, bilan de classe en PDF.
+- preview/v100-motion.js : animations (règles et durées dans docs/DESIGN-SYSTEM.md).
+- preview/v100-exemple.js : classe d’exemple fictive, signatures « Spécimen », remplacement et rétablissement de la session.
 - preview/v0603-interface.js : apparence, confidentialité et contrôleur transactionnel de signature.
 - preview/v040-viewport.js : clavier et géométrie mobile.
 - tests/pfmp-*.test.cjs et .github/workflows/pfmp-quality.yml : recette de référence.

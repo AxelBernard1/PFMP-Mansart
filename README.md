@@ -1,6 +1,10 @@
 # PFMP Mansart
 
-Suivi des visites de périodes de formation en milieu professionnel (PFMP), Lycée François Mansart. Prototype destiné à l'iPhone des enseignants.
+Suivi des visites de périodes de formation en milieu professionnel (PFMP), Lycée François Mansart. Prototype destiné à l'iPhone des enseignants. Version 1.0 (30/12/2026).
+
+- Suivre les visites de ses élèves : à planifier, prévues, faites.
+- Remplir la fiche (vue d'ensemble ou parcours guidé), signer, télécharger le PDF et le bilan de classe.
+- Essayer avec la classe d'exemple, entièrement fictive.
 
 **Données fictives uniquement.** Aucune autorisation de traiter des données réelles d'élèves.
 

@@ -522,3 +522,91 @@ done
 - Pull request de `claude/v098-integrite` vers `main` (V0.96, V0.97 et V0.98). Documents mis à jour : CLAUDE.md, RECETTE-IPHONE.md, RECETTE-DIRECTION.md. Aucun code modifié.
 - Les mentions « non publiée » des entrées 0.96 à 0.98 sont dépassées.
 - Limites : aucun essai sur iPhone physique ni VoiceOver.
+
+## 0.60.3-claude.57 — Lot 1.0-B : suivi des visites (branche claude/v100b-suivi-visites, partie de main 5f41d21)
+- Objet : première étape codée de la 1.0, « suivre tous ses élèves en stage ». Maquettes validées par le propriétaire le 22/12/2026 : https://claude.ai/artifact/SjqsgxvJmDLQWZfyMkU1Ve (accueil, Mes visites, Fixer une visite, Visite prévue).
+- Constat : « Planning et bilan » ne liste que les fiches commencées ; un élève sans fiche n'apparaissait dans aucun suivi.
+- Réalisé : accueil avec compteurs « À planifier », « Prévues », « Faites », prochaines visites et élèves à planifier (remplace « Cette session » et « Récentes ») ; fenêtres « Mes visites », « Fixer une visite » (calendrier français, jours déjà pris, alerte hors stage, flèches du clavier) et « Visite prévue » ; dates de stage saisies une fois par classe et reprises dans la fiche.
+- Règles : une visite ne passe dans « Faites » que sur action de l'enseignant, même date passée ou fiche complète ; « faite » et « fiche complète » sont distincts ; une fiche liée fait foi pour la date, l'entreprise et le tuteur ; date et annulation bloquées dès qu'une fiche existe ; « Nouvelle fiche » rejoint la visite déjà prévue du même élève ; une visite faite avant le début du nouveau stage de la classe ne compte plus.
+- Écarts avec les maquettes : ligne « Stage de la classe » ajoutée dans « Fixer une visite » ; classe ajoutée dans les lignes de « Prévues » et « Faites » (les noms fictifs se répètent d'une classe à l'autre) ; « élèves suivis » au lieu de « en stage » tant que les dates de stage ne couvrent pas le jour ; état « Date passée, à confirmer ».
+- Fichiers : nouveau `v100-visites.js` ; `index.html`, `v058-app.js`, `v036-classes.js` (classes suivies dans `db.followed`), `v048-journey.js`, `v022-organisation.js` (sauvegarde : `visits`, `stages`, `followed`, contrôlés, anciennes sauvegardes acceptées), `v0603-interface.js` (alerte de départ étendue aux visites), `v061-design.css`, `v060-base.css` (styles de « Récentes » retirés). Signature et PDF inchangés. Données toujours en mémoire seulement.
+- Tests : nouveau `tests/pfmp-visits.test.cjs` (29 contrôles, dans la CI) ; `review100` (parcours complet à 4 formats) ; audits étendus aux nouvelles fenêtres. Contrôles de l'ancien accueil adaptés au nouveau comportement.
+- Preuves locales : recette Node 615 contrôles ; parcours Chromium réussi ; axe 0 violation sur 32 états ; audit étendu 252 états sans écart. CI WebKit [51103028130](https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/51103028130) réussie (commit 1375682). Ressources initiales 408 323 octets sur 409 600.
+- Limites : **il reste 1 277 octets de marge** : alléger ou charger le PDF à la demande avant le lot 1.0-C. Aucun essai sur iPhone physique ni VoiceOver. Version affichée inchangée (0.98) jusqu'à la publication. Modèle : Opus 5.6.
+
+## 0.60.3-claude.58 — Lot 1.0-C, étape 1 : allègement (branche claude/v100c-bilan-classe, partie de claude/v100b-suivi-visites)
+- Objet : retrouver de la marge avant le bilan de classe. Outils `prune-dead-selectors`, `merge-rules` et `factor-selectors` appliqués aux deux feuilles, sans changement visible.
+- Résultat : ressources initiales 408 323 → 407 664 octets (1 936 octets de marge). Gain faible : les styles sont déjà compacts. Code inutilisé : aucun trouvé dans les scripts.
+- Piste principale, à valider par le propriétaire : « Planning et bilan » (Réglages) fait double emploi avec « Mes visites » et le futur bilan ; son retrait libérerait environ 4,6 Ko.
+- Preuves locales : styles calculés identiques sur 37 états à 390 × 844 et à 1024 × 768 (320 × 568 non mené à terme) ; recette Node ; parcours Chromium ; axe 0 violation.
+- Maquettes du bilan (accès, fenêtre, PDF) ajoutées au canvas des maquettes 1.0, non validées à cette date. Modèle : Opus 5.6.
+
+## 0.60.3-claude.59 — Lot 1.0-C, étape 2 : bilan de classe en PDF (branche claude/v100c-bilan-classe)
+- Maquettes 5 à 7 et retrait de « Planning et bilan » validés par le propriétaire le 22/12/2026 (« Oui poursuivons »).
+- Réalisé : ligne « Bilan de classe en PDF » dans « Mes visites » ; fenêtre « Bilan de classe » (classe, stage, effectif, comptes, préparation, téléchargement, ouverture) ; PDF « Bilan des visites de stage » avec l'identité de la fiche : visites faites, prévues, à planifier.
+- Règles : comptes par élève (un élève vu deux fois compte une fois) ; le bilan ne reçoit ni évaluation, ni appréciation, ni signature ; changer de classe ou fermer la fenêtre oblige à préparer un nouveau PDF ; ligne masquée tant qu'aucune classe n'est suivie ; l'avertissement de démonstration figure sur chaque page.
+- Retiré : « Planning et bilan » (Réglages), avec sa fenêtre, son code et ses styles.
+- Écart avec les maquettes : une entreprise au nom très long est abrégée par « … » dans le PDF.
+- Défaut corrigé pendant la vérification : titre « Bilan de cl… » coupé à 320 px ; contrôle ajouté. Première CI WebKit (51114182285) en échec sur ce contrôle : police de substitution plus large ; le titre peut désormais passer à la ligne au lieu d'être coupé.
+- Fichiers : `v100-visites.js`, `v037-pdf.js`, `v022-organisation.js`, `v0603-interface.js`, `v061-design.css`, `index.html`. Contrôleur de signature inchangé, rendu de la fiche PDF inchangé (contrôles existants conservés).
+- Preuves locales : recette Node 686 contrôles (bilans de 2, 12 et 100 élèves) ; parcours Chromium ; axe 0 violation sur 33 états ; audit étendu 259 états ; bilans de 12 et 36 élèves relus en image. Ressources initiales 409 286 octets sur 409 600. CI WebKit [51116305824](https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/51116305824) réussie (commit dfa8710).
+- Limites : **314 octets de marge** ; prochaine piste, charger le module PDF seulement à la demande. Aucun essai sur iPhone physique ni VoiceOver. Version affichée inchangée (0.98), rien n'est publié. Modèle : Opus 5.6.
+
+## 0.60.3-claude.60 — Lot 1.0-D, étape 1 : module PDF chargé après l'affichage (branche claude/v100d-pdf-a-la-demande, partie de claude/v100c-bilan-classe)
+- Demande validée par le propriétaire le 22/12/2026. Bilan de classe (lot 1.0-C) validé le même jour.
+- Choix : un chargement seulement au moment du besoin aurait empêché de préparer le PDF sans réseau en entreprise, alors que cela fonctionnait. `v037-pdf.js` est donc chargé en arrière-plan juste après l'affichage, et redemandé au retour du réseau ou à la préparation d'un PDF s'il n'est pas encore là.
+- Si le module n'a jamais pu être chargé : « Impossible de préparer le PDF : vérifiez la connexion, puis réessayez. » ; la saisie reste intacte.
+- Résultat : ressources initiales 409 286 → 393 313 octets (limite 409 600, marge 16 287). Le volume total téléchargé ne baisse pas : les 16 482 octets du module arrivent après l'affichage, avec leur propre limite de 24 Kio.
+- Fichiers : `index.html`, `v058-app.js` (`pdfReady`), `v0603-interface.js`, `v100-visites.js`. `v037-pdf.js`, contrôleur de signature et styles inchangés. Politique de sécurité (CSP) inchangée.
+- Preuves locales : nouveau `reviewLazyPDF` (réseau coupé après ouverture, module bloqué, nouvel essai), en échec sur le code précédent ; recette Node 688 contrôles ; parcours Chromium ; axe 0 violation sur 33 états ; audit étendu 259 états ; racine 12 contrôles. CI WebKit [51120656343](https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/51120656343) réussie (commit 11d59ab).
+- Limites : coupure de réseau simulée, non essayée sur iPhone physique. Rien n'est publié. Modèle : Opus 5.6.
+
+## 0.60.3-claude.61 — Lot 1.0-D, étape 2 : classe d'exemple (branche claude/v100d2-classe-exemple, partie de claude/v100d-pdf-a-la-demande)
+- Maquettes 8 à 12 validées par le propriétaire le 22/12/2026. Nouveau module `v100-exemple.js`.
+- Réalisé : accès depuis l'accueil vide et depuis Réglages ; fenêtre « Classe d'exemple » ; accueil rempli (2TMA, 12 élèves, 6 visites faites, 3 prévues, 3 à planifier, 5 fiches complètes) avec bandeau « tout est fictif » et « Quitter » ; dates calculées autour du jour.
+- Règles : l'exemple remplace la session, jamais de mélange ; avertissement avant tout effacement de fiches ou de visites ; « Quitter » rétablit la liste d'élèves, les classes suivies et les dates de stage de l'enseignant ; question posée seulement si l'exemple a été modifié ; aucune signature imitée, uniquement le mot « SPÉCIMEN », visible aussi dans le PDF.
+- Écart volontaire avec la maquette 12 : elle conseillait la sauvegarde chiffrée pour « retrouver » les fiches, or la démonstration ne sait pas relire une sauvegarde. L'écran propose de télécharger d'abord les PDF, avec un accès à « Mes fiches ».
+- Fichiers : `v100-exemple.js`, `index.html`, `v036-classes.js` (`pfmpSetClasses`), `v100-visites.js` (`pfmpSheet`), `v061-design.css`. Contrôleur de signature, PDF et CSP inchangés.
+- Tests : nouveau `pfmp-example.test.cjs` (dates vérifiées pour chaque jour du 01/12/2026 au 31/03/2027, dans la CI) ; `reviewExample` à 4 formats ; audit étendu à 3 états.
+- Preuves locales : recette Node 1 057 contrôles ; parcours Chromium ; axe 0 violation ; audit étendu 280 états. Ressources initiales 403 974 octets sur 409 600 (5 626 de marge). CI WebKit [51128394760](https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/51128394760) réussie (commit 014f5e7).
+- Limites : jours fériés et vacances non pris en compte dans les dates de l'exemple ; aucun essai sur iPhone physique ni VoiceOver ; rien n'est publié, version affichée 0.98. Modèle : Opus 5.6.
+
+## 0.60.3-claude.62 — Mouvement et interactions (branche claude/v100f-animations, partie de claude/v100d2-classe-exemple)
+- Demande du propriétaire (30/12/2026) : étudier neuf bibliothèques d'interface, choisir ce qui convient, l'intégrer en restant cohérent avec le design.
+- Constat : aucune fenêtre, navigation ni progression n'était animée ; seuls restaient des fondus de couleur.
+- Contrainte : huit des neuf bibliothèques visent React ou une étape de compilation, l'application n'en a pas et n'accepte aucune dépendance de production. Principes repris et réécrits en CSS et JavaScript natifs, aucun code copié.
+
+| Bibliothèque | Décision |
+|---|---|
+| Motion | principe retenu : animations natives, sens de navigation, appui |
+| NumberFlow | retenu : sens du changement sur les compteurs, nombre de l'anneau |
+| Animate UI, affectUI | retenus : pastille glissante des sélecteurs ; courbe (.22,1,.36,1), la plus fréquente des composants relevés |
+| Magic UI | retenu : anneau de progression ; écartés : confettis, bordures lumineuses, particules |
+| bezier-easing | utilisé hors application pour comparer les courbes ; le navigateur les calcule déjà |
+| React Bits | écarté : effets décoratifs, licence MIT avec Commons Clause (comme Animate UI) |
+| liquid-glass-react | écarté : la réfraction n'est pas visible sur Safari selon sa notice ; le flou existant des barres suffit |
+| dnd-kit | écarté : rien à réordonner dans l'application |
+
+- Fichiers : nouveau `v100-motion.js` ; `v058-app.js`, `v100-visites.js` (compteurs), `v061-design.css`, `v060-base.css` (deux anciennes animations retirées), `index.html`. Contrôleur de signature, PDF et CSP inchangés. Détail des durées dans DESIGN-SYSTEM.md.
+- Défauts trouvés en relisant les images figées, puis corrigés : pastille des sélecteurs invisible pendant son trajet ; débordement horizontal de 4 px au premier instant.
+- Tests : nouveau `reviewMotion` (320, 390, 844 et 1024 px, plus « Réduire les animations ») : aucun débordement, rien ne reste après l'animation, appuis rapides tous pris en compte, appui au bord d'un bouton, signature et masque jamais animés.
+- Preuves locales : styles calculés au repos identiques à la version précédente sur 72 états (390 et 1024 px, hors déclaration de la variable de l'anneau) ; audit étendu 280 états ; racine 12 contrôles. Recette Node et parcours Chromium complets, axe 0 violation sur 33 états. CI WebKit [52780820983](https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/52780820983) réussie (commit 5d42986).
+- Limites : fluidité non mesurée et non essayée sur iPhone physique ; fermeture des fenêtres non animée ; sans maquette préalable, rendu à valider par le propriétaire. Ressources initiales 409 199 octets sur 409 600 : **401 octets de marge**. Rien n'est publié, version affichée 0.98. Modèle : Opus 5.6.
+
+## 0.60.3-claude.63 — Lot 1.0-E : revue complète (branche claude/v100e-revue, partie de claude/v100f-animations)
+- Méthode : relecture du code ajouté depuis la 0.98 ; 40 écrans capturés à 320, 390 (clair et sombre), 844 et 1440 px, avec la classe d'exemple ; gestes aléatoires sur le suivi des visites et sur la saisie. Chaque défaut est reproduit avant correction.
+- Défauts corrigés :
+  1. **perte de saisie** : l'entreprise et le tuteur saisis dans « Fixer une visite » n'arrivaient pas dans la fiche créée par « Nouvelle fiche » ou depuis la fiche de l'élève, et la date prévue était remplacée par celle du jour. Ils sont repris ; les dates de stage de la classe et la date prévue sont proposées, sans jamais remplacer une saisie manuelle ;
+  2. une fenêtre ouverte remontait depuis le bas à chaque fermeture du clavier ou rotation (régression du lot précédent, non publiée) ;
+  3. à 320 px : noms coupés (« ÉLÈVE F… ») dans « Mes fiches », titre « Document de … » coupé ;
+  4. « Filtres et tri » : anciens champs encadrés remplacés par les lignes des autres fenêtres ; « Taille du texte » : même sélecteur que partout ; second texte des fiches moins appuyé que le nom ; lignes de visites mieux coupées.
+- Taille : `v100-exemple.js` est chargé juste après l'affichage, comme le PDF (solution validée pour celui-ci le 22/12/2026) ; un appui avant son arrivée ouvre l'exemple dès qu'il est là, un échec affiche un message. Le volume total téléchargé ne baisse pas. Ressources initiales : 403 411 octets sur 409 600 ; après affichage : 24 318 sur 24 576 (**presque plein**).
+- Fichiers : `v100-visites.js`, `v048-journey.js`, `v036-classes.js`, `v100-motion.js`, `v058-app.js`, `v0603-interface.js` (chargement seulement), `v100-exemple.js`, `v061-design.css`, `v060-base.css`, `index.html`. Contrôleur de signature, PDF et CSP inchangés.
+- Tests : nouveau `review101` (320 et 390 px) ; contrôles de chargement adaptés aux deux modules différés.
+- Preuves locales : recette Node (tous les fichiers) et parcours Chromium complets ; axe 0 violation sur 33 états ; audit étendu 280 états ; racine 12 contrôles ; gestes aléatoires sur le suivi des visites (840 avant les corrections, 600 après) sans élève disparu, fiche liée deux fois ni donnée refusée par le contrôle des sauvegardes (une partie des gestes tombe sur un bouton masqué et ne fait rien). CI WebKit [52789885886](https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/52789885886) réussie (commit d00f63e).
+- Limites : aucun essai sur iPhone physique ni VoiceOver ; « Filtres et tri » et « Taille du texte » changés sans maquette, à valider. Rien n'est publié, version affichée 0.98. Modèle : Opus 5.6.
+
+## 0.60.3-claude.64 — Publication de la V1.0 (30/12/2026, à la demande du propriétaire)
+- Version affichée 1.0. README, recettes iPhone (essais E11 et E12 ajoutés, non réalisés) et direction, système de design et `CLAUDE.md` mis à jour. Deux contrôles de version acceptent désormais un numéro 1.x.
+- Contient les lots 1.0-B, C, D, F et E (claude.57 à claude.63). Aucun changement de comportement dans ce lot.
+- Limites : aucun essai sur iPhone physique ni VoiceOver ; « Filtres et tri », « Taille du texte » et les animations sans maquette préalable.

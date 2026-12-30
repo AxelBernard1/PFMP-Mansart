@@ -59,7 +59,7 @@ const rosterCore = function rosterCore(){
  try{list=(Array.isArray(db.roster)?db.roster:[]).map(C.sanitize)}catch(e){toast('La liste de classe enregistrée ne peut pas être lue. Elle n’a pas été modifiée.')}
  if(DEMO_MODE&&!Array.isArray(db.roster)){list=C.demoList(MANSART_CLASSES);db.roster=list}
  let pending=[],selection=null,importToken=0;
- let selected=new Set(),draft=new Set(),scope='mine',chooserReturn=null;window.pfmpClassCount=()=>selected.size;
+ let selected=new Set(Array.isArray(db.followed)?db.followed:[]),draft=new Set(),scope='mine',chooserReturn=null;window.pfmpClassCount=()=>selected.size;window.pfmpClassNames=()=>C.catalog(MANSART_CLASSES,list).filter(x=>selected.has(x.key)).map(x=>x.class);
  globalThis.pfmpPreferredClasses=()=>new Set(selected);
  const q=id=>document.getElementById(id);
  const keyOf=x=>C.identity(x.name,x.class);
@@ -67,6 +67,8 @@ const rosterCore = function rosterCore(){
  const sorted=x=>visits(x).sort((a,b)=>String(b.data.visit||'').localeCompare(String(a.data.visit||''))||String(b.updated).localeCompare(String(a.updated)));
  const status=r=>metrics(r.data).complete?'Complète':'À terminer';
  function save(items){db.roster=items;list=items;persist(false);paint();return storageOK}
+ /* Classe d’exemple : remplace la liste et les classes suivies, puis les rétablit. */
+ globalThis.pfmpSetClasses=(items,followed)=>{selected=new Set(followed);db.followed=[...selected];scope='mine';save(items)};
  function current(){return C.selectRows(list,selected,scope,q('rosterSearch').value)}
  function updateHomeCount(){q('rosterCount').textContent=selected.size?selected.size+' classe'+(selected.size===1?'':'s')+' sélectionnée'+(selected.size===1?'':'s'):'Choisir mes classes'}
  function paint(){
@@ -95,7 +97,7 @@ const rosterCore = function rosterCore(){
   const recent=dated[0],previous=recent&&dated.find(r=>r.data.visit<recent.data.visit);
   if(previous){const prior=new Map(configFor(previous.data).flatMap(s=>s.ratings||[])),keys=configFor(recent.data).flatMap(s=>s.ratings||[]).filter(([k,label])=>prior.get(k)===label).map(([k])=>k),v=C.compare(previous.data,recent.data,keys),n=v.up+v.same+v.down;q('rosterCompare').textContent=n?`Entre ${recordLogic.frenchDate(previous.data.visit)} et ${recordLogic.frenchDate(recent.data.visit)} : ${plural(v.up,'critère')} en progression, ${plural(v.same,'stable')}, ${v.down} en recul, sur ${plural(n,'critère comparable','critères comparables')}. Les réponses « Non observé » sont exclues.`:'Aucun critère comparable dans les deux fiches.'}
   else q('rosterCompare').textContent='La comparaison requiert deux fiches complètes, datées de jours différents, du même profil.';
-  q('prepCompany').value='';q('prepJob').value='';q('prepPeriod').value='';q('prepDate').value='';q('rosterDialog').close();q('rosterStudent').showModal();
+  q('prepCompany').value='';q('prepJob').value='';{const s=globalThis.pfmpStage?.(x)||{};q('prepPeriod').value=periodText(s.start,s.end)}q('prepDate').value=globalThis.pfmpPlanned?.({student:x.name,class:x.class,level:x.level})?.date||'';q('rosterDialog').close();q('rosterStudent').showModal();
  }
  q('homeClasses').onclick=show;q('recordsClasses').onclick=show;
  q('closeRoster').onclick=()=>q('rosterDialog').close();
@@ -108,7 +110,7 @@ const rosterCore = function rosterCore(){
  q('rosterChooseClasses').onclick=()=>openChooser();
  q('rosterCancelClasses').onclick=()=>returnRoster(false);chooser.addEventListener('cancel',e=>{e.preventDefault();returnRoster(false)});
  q('rosterClearClasses').onclick=()=>{draft.clear();paintChooser()};
- q('rosterApplyClasses').onclick=()=>{selected=new Set(draft);scope='mine';q('rosterSearch').value='';returnRoster(true)};
+ q('rosterApplyClasses').onclick=()=>{selected=new Set(draft);db.followed=[...selected];persist(false);scope='mine';q('rosterSearch').value='';returnRoster(true)};
  q('rosterMine').onclick=()=>{scope='mine';paint()};q('rosterAll').onclick=()=>{scope='all';paint()};
  q('rosterSearch').oninput=paint;q('rosterClearSearch').onclick=()=>{q('rosterSearch').value='';paint();q('rosterSearch').focus()};
  q('openRosterImport').onclick=()=>{resetImport();const own=C.catalog(MANSART_CLASSES,list).filter(x=>selected.has(x.key));q('rosterDefaultClass').value=(own.length===1?own[0].class:db.settings.class)||'';q('rosterDefaultLevel').value=(own.length===1?own[0].level:classGroup(q('rosterDefaultClass').value))||profileOf(db.settings);q('rosterDialog').close();syncClassPicker('rosterDefaultLevel','rosterDefaultClass','rosterDefaultClassPicker');q('rosterImport').showModal()};
@@ -124,7 +126,7 @@ const rosterCore = function rosterCore(){
  q('rosterRemove').onclick=()=>{if(selection&&confirm('Retirer cet élève de la liste ? Ses fiches de visite seront conservées.')){const ok=save(list.filter(x=>keyOf(x)!==keyOf(selection)));q('rosterStudent').close();show();toast(ok?'Élève retiré de la liste.':'Modification en mémoire seulement.')}};
  q('prepareVisit').onsubmit=e=>{e.preventDefault();if(!selection)return;const period=q('prepPeriod').value.trim(),date=q('prepDate').value,company=q('prepCompany').value.trim(),job=q('prepJob').value.trim();
   if(visits(selection).some(r=>C.norm(r.data.period)===C.norm(period)&&r.data.visit===date)&&!confirm('Une fiche existe déjà pour cette période et cette date. Créer une nouvelle visite distincte ?'))return;
-  const r=fresh();Object.assign(r.data,{student:selection.name,class:selection.class,level:selection.level,period,visit:date,company,job});delete r.data.customGrid;adoptDefaultGrid(r.data);db.records[r.id]=r;q('rosterStudent').close();switchRecord(r.id,'overview');toast(storageOK?'Visite préparée.':'Visite créée en mémoire seulement. Exportez une sauvegarde.')};
+  const r=fresh();Object.assign(r.data,{student:selection.name,class:selection.class,level:selection.level,period,visit:date,company,job});delete r.data.customGrid;adoptDefaultGrid(r.data);db.records[r.id]=r;q('rosterStudent').close();globalThis.pfmpLinkVisit?.(r);switchRecord(r.id,'overview');toast(storageOK?'Visite préparée.':'Visite créée en mémoire seulement. Exportez une sauvegarde.')};
  q('rosterExport').onclick=()=>{if(DEMO_MODE){toast('Export nominatif désactivé dans la démonstration.');return}download(new Blob([C.csv([['élève','classe','profil'],...list.map(x=>[x.name,x.class,x.level])])],{type:'text/csv;charset=utf-8'}),'listes-classes.csv')};
  q('rosterSummary').onclick=()=>{if(DEMO_MODE){toast('Export nominatif désactivé dans la démonstration.');return}const rows=current();download(new Blob([C.csv([['Élève','Classe','Profil','Nombre de visites','Fiches complètes','Dernière date de visite','Dernière période'],...rows.map(x=>{let r=sorted(x);return [x.name,x.class,x.level,r.length,r.filter(z=>metrics(z.data).complete).length,r[0]?.data.visit||'',r[0]?.data.period||'']})])],{type:'text/csv;charset=utf-8'}),'bilan-classe.csv')};
  // Refresh home count when reopening the home page.
