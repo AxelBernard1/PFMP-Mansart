@@ -38,7 +38,7 @@ ok(/actions\/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6\.1\.0/.test(
 ok(!/Version candidate 0\.60\.2/.test(read('docs/RECETTE-IPHONE.md')),'RECETTE-IPHONE : version à jour');
 ok(!/da98409b408b743fba7b65da637a037ef69e3959 reste à confirmer/.test(read('docs/V060-CONSOLIDATION.md')),'V060-CONSOLIDATION : CI 0.60.3 consignée');
 {// V0.89 : les documents suivent la version affichée et la feuille de style réellement chargée.
- const shown=read('preview/index.html').match(/Version (0\.\d+)/)[1];
+ const shown=read('preview/index.html').match(/Version (\d+\.\d+)/)[1];
  ok(read('docs/RECETTE-IPHONE.md').includes('Version candidate '+shown),'RECETTE-IPHONE : version candidate '+shown);
  ok(read('docs/RECETTE-DIRECTION.md').includes('V'+shown),'RECETTE-DIRECTION : preuves à jour (V'+shown+')');
  const ds=read('docs/DESIGN-SYSTEM.md');ok(ds.includes('v061-design.css')&&!ds.includes('v039-design.css'),'DESIGN-SYSTEM : feuilles actives');

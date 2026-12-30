@@ -1,6 +1,6 @@
 # Recette iPhone avant présentation à la direction
 
-Version candidate 0.98 à la présentation, publiée le 22/12/2026 (versions de travail 0.60.3-claude.N consignées dans docs/CLAUDE-LOTS.md) — données fictives uniquement. Ce document est une procédure d'essai, pas une attestation de conformité ou un relevé de tests réalisés.
+Version candidate 1.0 à la présentation, publiée le 30/12/2026 (versions de travail 0.60.3-claude.N consignées dans docs/CLAUDE-LOTS.md) — données fictives uniquement. Ce document est une procédure d'essai, pas une attestation de conformité ou un relevé de tests réalisés.
 
 ## Conditions
 - Ouvrir la version publiée directement dans Safari sur iPhone, jamais un dossier réel.
@@ -8,8 +8,8 @@ Version candidate 0.98 à la présentation, publiée le 22/12/2026 (versions de 
 - Vérifier au minimum un iPhone compact si disponible et un iPhone standard/grand. L'iPad et l'ordinateur restent secondaires.
 - Répéter en clair/sombre et avec la taille de lecture agrandie. Utiliser uniquement des identités et tracés inventés. Ne conserver ni diffuser de preuve contenant des données personnelles.
 
-## Essai court (environ 20 minutes) — à faire en premier
-Aucun essai sur iPhone physique n'est consigné à ce jour. Ces dix essais visent les nouveautés et les points que les contrôles automatiques ne peuvent pas établir. La version 0.98 est publiée : vérifier « Version 0.98 » en bas des Réglages avant de commencer.
+## Essai court (environ 30 minutes) — à faire en premier
+Aucun essai sur iPhone physique n'est consigné à ce jour. Ces douze essais visent les nouveautés et les points que les contrôles automatiques ne peuvent pas établir. La version 1.0 est publiée : vérifier « Version 1.0 » en bas des Réglages avant de commencer.
 
 | ID | Faire | Attendu | Résultat |
 |---|---|---|---|
@@ -23,6 +23,8 @@ Aucun essai sur iPhone physique n'est consigné à ce jour. Ces dix essais visen
 | E8 (M43) | Menu de Safari : texte à 150 %, puis 200 % | Aucun contenu perdu ni bouton hors d’atteinte | Non testé |
 | E9 (M42) | Mes classes : ajouter un élève fictif | Message visible au-dessus de la fenêtre | Non testé |
 | E10 (M27) | Fiche en cours, Safari 15 à 30 minutes en arrière-plan | Noter si la page se recharge et la fiche se perd (limite connue) | Non testé |
+| E11 (M45) | Accueil, « Fixer » : élève fictif, date, entreprise et tuteur ; puis créer sa fiche par « Nouvelle fiche » | Date, entreprise, tuteur et dates de stage repris ; rien ne remplace ce qui est tapé | Non testé |
+| E12 (M44) | Ouvrir et fermer des fenêtres, enchaîner cinq réponses vite ; puis activer « Réduire les animations » | Mouvement fluide, aucun appui perdu ; plus de mouvement une fois réduit | Non testé |
 
 ## Essai VoiceOver conseillé (15 minutes)
 1. Réglages de l’iPhone > Accessibilité > Raccourci > VoiceOver, pour l’activer et l’arrêter par trois appuis sur le bouton latéral.
@@ -76,8 +78,8 @@ Aucun essai sur iPhone physique n'est consigné à ce jour. Ces dix essais visen
 | M41 | VoiceOver, vue d’ensemble : rotor sur « Titres », balayer les rubriques, puis Récentes et Mes fiches (0.92) | Rubriques atteintes par titres ; « Fiche remplie à … % » ; « 4 sur 9, à compléter » ; classe, date et action lues pour chaque fiche | Non testé |
 | M42 | VoiceOver : Mes classes, ajouter un élève fictif ; appréciation : vider le texte puis « Utiliser cette proposition » (0.92) | Le message apparaît au-dessus de la fenêtre et il est annoncé | Non testé |
 | M43 | Safari, menu de la page : texte à 150 %, puis 200 % ; accueil, vue d’ensemble, parcours guidé, Nouvelle fiche (0.92) | Aucun contenu perdu ni bouton hors d’atteinte ; noter les écarts | Non testé |
-| M44 | Animations (1.0, après publication) : ouvrir et fermer Nouvelle fiche, enchaîner cinq questions vite, changer de filtre dans Mes fiches ; puis Réglages iOS > Accessibilité > Mouvement > Réduire les animations | Fluide, sans saccade ni appui perdu ; aucun mouvement avec le réglage iOS | Non testé |
-| M45 | Suivi (1.0, après publication) : « Fixer » avec entreprise, tuteur et dates de stage, puis créer la fiche du même élève par « Nouvelle fiche » ; ouvrir et refermer le clavier dans la fenêtre | Dates, entreprise et tuteur repris ; la fenêtre ne remonte pas quand le clavier se ferme | Non testé |
+| M44 | Animations (1.0) : ouvrir et fermer Nouvelle fiche, enchaîner cinq questions vite, changer de filtre dans Mes fiches ; puis Réglages iOS > Accessibilité > Mouvement > Réduire les animations | Fluide, sans saccade ni appui perdu ; aucun mouvement avec le réglage iOS | Non testé |
+| M45 | Suivi (1.0) : « Fixer » avec entreprise, tuteur et dates de stage, puis créer la fiche du même élève par « Nouvelle fiche » ; ouvrir et refermer le clavier dans la fenêtre | Dates, entreprise et tuteur repris ; la fenêtre ne remonte pas quand le clavier se ferme | Non testé |
 
 ## Gestion des anomalies
 Consigner l'ID, le résultat observé, les étapes de reproduction, le modèle et la version iOS, sans donnée réelle. Une perte de saisie, une erreur de signature, un défaut de confidentialité ou un parcours bloqué empêche la validation. Le contrôle automatique WebKit ne remplace ni Safari sur iPhone physique, ni un audit RGAA, ni l'accord du responsable du traitement.

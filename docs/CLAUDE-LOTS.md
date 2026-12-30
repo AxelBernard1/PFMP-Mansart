@@ -605,3 +605,8 @@ done
 - Tests : nouveau `review101` (320 et 390 px) ; contrôles de chargement adaptés aux deux modules différés.
 - Preuves locales : recette Node (tous les fichiers) et parcours Chromium complets ; axe 0 violation sur 33 états ; audit étendu 280 états ; racine 12 contrôles ; gestes aléatoires sur le suivi des visites (840 avant les corrections, 600 après) sans élève disparu, fiche liée deux fois ni donnée refusée par le contrôle des sauvegardes (une partie des gestes tombe sur un bouton masqué et ne fait rien). CI WebKit [52789885886](https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/52789885886) réussie (commit d00f63e).
 - Limites : aucun essai sur iPhone physique ni VoiceOver ; « Filtres et tri » et « Taille du texte » changés sans maquette, à valider. Rien n'est publié, version affichée 0.98. Modèle : Opus 5.6.
+
+## 0.60.3-claude.64 — Publication de la V1.0 (30/12/2026, à la demande du propriétaire)
+- Version affichée 1.0. README, recettes iPhone (essais E11 et E12 ajoutés, non réalisés) et direction, système de design et `CLAUDE.md` mis à jour. Deux contrôles de version acceptent désormais un numéro 1.x.
+- Contient les lots 1.0-B, C, D, F et E (claude.57 à claude.63). Aucun changement de comportement dans ce lot.
+- Limites : aucun essai sur iPhone physique ni VoiceOver ; « Filtres et tri », « Taille du texte » et les animations sans maquette préalable.
