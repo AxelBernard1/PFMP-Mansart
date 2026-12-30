@@ -3,3 +3,31 @@
 #exampleBand{display:flex;align-items:center;gap:12px;min-height:48px;margin:0 0 22px;padding:0 4px 0 16px;border-radius:14px;background:var(--track)}#exampleBand[hidden]{display:none}#exampleBand p{flex:1;margin:0;font-size:15px;line-height:20px;color:var(--ink)}#exampleBand strong{font-weight:600}body.home-mode #homeView #exampleQuit{min-height:44px;margin:0;padding:0 12px;border:0;background:none;box-shadow:none;color:var(--primary);font-size:16px;font-weight:600}
 #homeMoreDialog .set-row.ic-teal .welcome-icon{background:#0b7285}.example-intro{margin:0 16px 22px;font-size:15px;line-height:21px}
 .visit-facts .example-warn{display:block;padding:14px 16px}.example-warn strong{display:block;color:var(--danger);font-size:17px;font-weight:600}.visit-facts .example-warn span{display:block;text-align:left;margin-top:4px;color:var(--muted);font-size:15px;line-height:21px}.example-replace{width:100%;min-height:54px;margin:0;border:0;border-radius:14px;background:var(--paper);box-shadow:none;color:var(--danger);font-size:18px;font-weight:600}
+/* V1.0 — mouvement (docs/DESIGN-SYSTEM.md) ; signature et masque exclus. */
+@property --p{syntax:"<integer>";inherits:true;initial-value:0}
+@media (prefers-reduced-motion:no-preference){
+:root{--ease:cubic-bezier(.22,1,.36,1)}
+html:not(.keyboard-visible) dialog[open]:not(#signatureDialog):not(#privacyDialog){animation:sheet-in .24s var(--ease)}
+dialog[open]:not(#signatureDialog):not(#privacyDialog)::backdrop{animation:fade-in .24s ease-out}
+@media (max-width:600px){html:not(.keyboard-visible) dialog[open]:not(#signatureDialog):not(#privacyDialog):not(.is-swap){animation:sheet-up .42s cubic-bezier(.32,.72,0,1)}}
+.toast{animation:toast-in .32s var(--ease)}
+.visit-ring{transition:--p .6s var(--ease)}
+.guide-segments span{transition:background-color .3s ease-out}
+.section .chevron{transition:transform .26s var(--ease)}
+html body #sections .criterion .rating label::after{clip-path:inset(0 100% 0 0)}
+html body #sections .criterion .rating label:has(input:checked)::after{clip-path:inset(-2px);transition:clip-path .24s var(--ease)}
+body:not(.guide-mode) #sections .section[open]>.content{animation:reveal .26s var(--ease)}
+button.primary{transition:transform .3s var(--ease),filter .15s,background .15s,opacity .15s}
+button.primary:active:not(:disabled){transform:scale(.98);transition-duration:.1s}
+button.primary:active::after{content:"";position:absolute;inset:-8px}
+[role=group]>button[aria-pressed]{transition:none}
+.seg-group{isolation:isolate}
+html body .seg-group.seg-group>button.seg-move:not(#_#_){position:relative;background:none;box-shadow:none}
+.seg-move::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--seg);transform-origin:0 0;animation:seg .24s var(--ease)}
+}
+@keyframes sheet-up{from{transform:translateY(100%)}}
+@keyframes sheet-in{from{opacity:0;transform:translateY(10px)}}
+@keyframes fade-in{from{opacity:0}}
+@keyframes toast-in{from{opacity:0;transform:translate(-50%,12px)}}
+@keyframes reveal{from{opacity:0;transform:translateY(-6px)}}
+@keyframes seg{from{transform:translateX(var(--dx)) scaleX(var(--sx))}}

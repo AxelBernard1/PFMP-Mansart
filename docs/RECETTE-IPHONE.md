@@ -76,6 +76,7 @@ Aucun essai sur iPhone physique n'est consigné à ce jour. Ces dix essais visen
 | M41 | VoiceOver, vue d’ensemble : rotor sur « Titres », balayer les rubriques, puis Récentes et Mes fiches (0.92) | Rubriques atteintes par titres ; « Fiche remplie à … % » ; « 4 sur 9, à compléter » ; classe, date et action lues pour chaque fiche | Non testé |
 | M42 | VoiceOver : Mes classes, ajouter un élève fictif ; appréciation : vider le texte puis « Utiliser cette proposition » (0.92) | Le message apparaît au-dessus de la fenêtre et il est annoncé | Non testé |
 | M43 | Safari, menu de la page : texte à 150 %, puis 200 % ; accueil, vue d’ensemble, parcours guidé, Nouvelle fiche (0.92) | Aucun contenu perdu ni bouton hors d’atteinte ; noter les écarts | Non testé |
+| M44 | Animations (1.0, après publication) : ouvrir et fermer Nouvelle fiche, enchaîner cinq questions vite, changer de filtre dans Mes fiches ; puis Réglages iOS > Accessibilité > Mouvement > Réduire les animations | Fluide, sans saccade ni appui perdu ; aucun mouvement avec le réglage iOS | Non testé |
 
 ## Gestion des anomalies
 Consigner l'ID, le résultat observé, les étapes de reproduction, le modèle et la version iOS, sans donnée réelle. Une perte de saisie, une erreur de signature, un défaut de confidentialité ou un parcours bloqué empêche la validation. Le contrôle automatique WebKit ne remplace ni Safari sur iPhone physique, ni un audit RGAA, ni l'accord du responsable du traitement.

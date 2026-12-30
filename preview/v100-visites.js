@@ -65,7 +65,7 @@ const visitCore=function visitCore(){
  function paintHome(){
   const b=board(),t=today(),count=followed().size,classes=[...followed()].map(k=>db.stages[k]),staged=count&&classes.every(s=>V.periodState(t,s)==='in');
   setText(q('homeStudents'),b.total?plural(b.total,'élève')+(staged?' en stage':b.total>1?' suivis':' suivi'):'');
-  setText(q('homeToPlanNumber'),b.plan.length);setText(q('homePlannedNumber'),b.next.length);setText(q('homeDoneNumber'),b.done.length);
+  setCount(q('homeToPlanNumber'),b.plan.length);setCount(q('homePlannedNumber'),b.next.length);setCount(q('homeDoneNumber'),b.done.length);
   const next=q('homeNextList');next.replaceChildren(...b.next.slice(0,3).map(v=>{const row=el('button','home-recent-row visit-next');row.type='button';const day=el('span','visit-day');
    if(v.date){const d=V.parts(v.date);day.append(el('small','',v.date.slice(0,7)===t.slice(0,7)?V.weekday(v.date).slice(0,3)+'.':d.toLocaleDateString('fr-FR',{month:'short'})),' ',el('strong','',String(d.getDate())));const full=el('span','visually-hidden',' '+V.MOIS[d.getMonth()]+', ');day.append(full)}else day.append(el('strong','','–'));
    row.append(day,rowText(v.student,[v.class,v.company].filter(Boolean).join(' · '),v.late?'Date passée, à confirmer':v.record?recordState(v):'',v.late?'is-late':v.complete?'is-done':''));row.insertAdjacentHTML('beforeend',chevron);row.onclick=()=>openSheet(v);return row}));

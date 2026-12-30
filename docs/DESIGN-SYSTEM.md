@@ -63,3 +63,22 @@ Même identité que la fiche PDF : cartouche, titres en marge, points de conduit
 
 ## Classe d'exemple (lot 1.0-D)
 Bandeau gris (`--track`) sous « Nouvelle fiche », toujours visible tant que l'exemple est ouvert, avec « Quitter » à droite. Le bouton qui efface des fiches est rouge sur fond blanc, jamais en bouton principal. Une signature d'exemple est le mot « SPÉCIMEN », jamais un tracé.
+
+## Mouvement (V1.0)
+Une animation explique d'où vient un écran, confirme un geste ou montre une progression ; sinon elle n'existe pas. Aucune boucle, aucun décor, aucune attente ajoutée : l'état change tout de suite, seul son affichage est accompagné.
+
+| Geste | Mouvement | Durée |
+|---|---|---|
+| ouvrir une fenêtre | monte depuis le bas (iPhone) ; fondu et 10 px (au-delà de 600 px de large, ou si elle en remplace une autre) | 420 / 240 ms |
+| accueil ↔ fiche, question suivante ou précédente | 12 px dans le sens de la navigation, avec fondu | 280 ms |
+| choisir une réponse | la coche se trace | 240 ms |
+| changer de filtre ou d'onglet | la pastille glisse jusqu'au choix | 240 ms |
+| terminer une rubrique, enregistrer une signature | la pastille verte prend sa place, dépassement de 5 % | 320 ms |
+| revenir à la vue d'ensemble | l'anneau et son pourcentage partent de la valeur précédente | 700 ms |
+| compteurs de l'accueil | le chiffre monte ou descend selon le sens | 320 ms |
+| appuyer sur un bouton principal | contraction de 2 % | 100 ms, retour 300 ms |
+
+- Courbes : `cubic-bezier(.22,1,.36,1)` partout, `(.32,.72,0,1)` pour les fenêtres, `(.34,1.4,.64,1)` pour les pastilles vertes seulement.
+- « Réduire les animations » : aucun mouvement. La fenêtre de signature et le masque de confidentialité ne sont jamais animés ; une fenêtre ne bouge pas non plus quand le clavier est ouvert.
+- La fermeture d'une fenêtre reste immédiate.
+- Code : `preview/v100-motion.js` et la fin de `v061-design.css`. Au repos, le rendu est celui des maquettes.

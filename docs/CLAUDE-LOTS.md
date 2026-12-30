@@ -570,3 +570,25 @@ done
 - Tests : nouveau `pfmp-example.test.cjs` (dates vérifiées pour chaque jour du 01/12/2026 au 31/03/2027, dans la CI) ; `reviewExample` à 4 formats ; audit étendu à 3 états.
 - Preuves locales : recette Node 1 057 contrôles ; parcours Chromium ; axe 0 violation ; audit étendu 280 états. Ressources initiales 403 974 octets sur 409 600 (5 626 de marge). CI WebKit [51128394760](https://github.com/AxelBernard1/PFMP-Mansart/actions/runs/51128394760) réussie (commit 014f5e7).
 - Limites : jours fériés et vacances non pris en compte dans les dates de l'exemple ; aucun essai sur iPhone physique ni VoiceOver ; rien n'est publié, version affichée 0.98. Modèle : Opus 5.6.
+
+## 0.60.3-claude.62 — Mouvement et interactions (branche claude/v100f-animations, partie de claude/v100d2-classe-exemple)
+- Demande du propriétaire (30/12/2026) : étudier neuf bibliothèques d'interface, choisir ce qui convient, l'intégrer en restant cohérent avec le design.
+- Constat : aucune fenêtre, navigation ni progression n'était animée ; seuls restaient des fondus de couleur.
+- Contrainte : huit des neuf bibliothèques visent React ou une étape de compilation, l'application n'en a pas et n'accepte aucune dépendance de production. Principes repris et réécrits en CSS et JavaScript natifs, aucun code copié.
+
+| Bibliothèque | Décision |
+|---|---|
+| Motion | principe retenu : animations natives, sens de navigation, appui |
+| NumberFlow | retenu : sens du changement sur les compteurs, nombre de l'anneau |
+| Animate UI, affectUI | retenus : pastille glissante des sélecteurs ; courbe (.22,1,.36,1), la plus fréquente des composants relevés |
+| Magic UI | retenu : anneau de progression ; écartés : confettis, bordures lumineuses, particules |
+| bezier-easing | utilisé hors application pour comparer les courbes ; le navigateur les calcule déjà |
+| React Bits | écarté : effets décoratifs, licence MIT avec Commons Clause (comme Animate UI) |
+| liquid-glass-react | écarté : la réfraction n'est pas visible sur Safari selon sa notice ; le flou existant des barres suffit |
+| dnd-kit | écarté : rien à réordonner dans l'application |
+
+- Fichiers : nouveau `v100-motion.js` ; `v058-app.js`, `v100-visites.js` (compteurs), `v061-design.css`, `v060-base.css` (deux anciennes animations retirées), `index.html`. Contrôleur de signature, PDF et CSP inchangés. Détail des durées dans DESIGN-SYSTEM.md.
+- Défauts trouvés en relisant les images figées, puis corrigés : pastille des sélecteurs invisible pendant son trajet ; débordement horizontal de 4 px au premier instant.
+- Tests : nouveau `reviewMotion` (320, 390, 844 et 1024 px, plus « Réduire les animations ») : aucun débordement, rien ne reste après l'animation, appuis rapides tous pris en compte, appui au bord d'un bouton, signature et masque jamais animés.
+- Preuves locales : styles calculés au repos identiques à la version précédente sur 72 états (390 et 1024 px, hors déclaration de la variable de l'anneau) ; audit étendu 280 états ; racine 12 contrôles. Recette Node et parcours Chromium complets, axe 0 violation sur 33 états.
+- Limites : fluidité non mesurée et non essayée sur iPhone physique ; fermeture des fenêtres non animée ; sans maquette préalable, rendu à valider par le propriétaire. Ressources initiales 409 199 octets sur 409 600 : **401 octets de marge**. Rien n'est publié, version affichée 0.98. Modèle : Opus 5.6.
