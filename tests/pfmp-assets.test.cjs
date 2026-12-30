@@ -10,10 +10,10 @@ check(styles.length===2,'two local stylesheets');
 check(/^v\d+-base\.css$/.test(styles[0])&&/^v\d+-design\.css$/.test(styles[1]),'cascade order');
 check(!/<style\b/i.test(html),'no inline stylesheet');
 check((html.match(/<link\b[^>]*rel="stylesheet"/g)||[]).length===styles.length,'all styles local');
-check(scripts.length===10,'dix scripts initiaux');
+check(scripts.length===9,'neuf scripts initiaux');
 // V1.0 : modules chargés après l’affichage, avec leur propre limite.
-const deferred=scripts.flatMap(f=>[...read(f).matchAll(/\.src='\.\/([^']+\.js)'/g)].map(m=>m[1]));
-check(deferred.length===1&&/^v\d+-pdf\.js$/.test(deferred[0])&&!scripts.includes(deferred[0]),'seul le module PDF est différé');
+const deferred=[...read('v058-app.js').match(/const laterFiles=\{[^}]+\}/)[0].matchAll(/'\.\/([^']+\.js)'/g)].map(m=>m[1]);
+check(deferred.length===2&&/-pdf\.js$/.test(deferred[0])&&/-exemple\.js$/.test(deferred[1])&&!deferred.some(f=>scripts.includes(f)),'PDF et classe d’exemple différés, eux seuls');
 const later=deferred.reduce((a,f)=>a+Buffer.byteLength(read(f),'utf8'),0);check(later<=24*1024,'modules différés : 24 Kio');
 const files=['index.html',...styles,...scripts];
 check(new Set(files).size===files.length,'unique resources');

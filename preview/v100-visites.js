@@ -58,7 +58,7 @@ const visitCore=function visitCore(){
  const shut=()=>{for(const d of [bilanBox,seeBox,fixBox,listBox])if(d.open)d.close()};
  function commit(message){persist(false);if(listBox.open)paintList();toast(message)}
  /* Accueil */
- function rowText(title,sub,state,tone){const c=el('span','home-recent-copy');c.append(el('strong','',title),' ',el('small','',sub));if(state)c.append(' ',el('small','visit-state '+(tone||''),state));return c}
+ function rowText(title,sub,state,tone){const c=el('span','home-recent-copy');c.append(el('strong','',title),' ',el('small','',sub.replaceAll(' ·','\u00a0·')));if(state)c.append(' ',el('small','visit-state '+(tone||''),state));return c}
  function planRow(x){const row=el('div','visit-row'),b=el('button','visit-fix','Fixer'),last=lastFor(x);b.type='button';b.setAttribute('aria-label','Fixer la visite de '+x.name+', '+x.class);b.onclick=()=>openFix(x);row.append(rowText(x.name,x.class+' · '+(last.company||'Entreprise à renseigner')),b);return row}
  function lastFor(x){const id={student:x.name,class:x.class,level:x.level};return items().filter(v=>same(v,id)).sort((a,b)=>b.date.localeCompare(a.date))[0]||{}}
  function recordState(v){return v.complete?'Fiche complète':'Fiche commencée · '+v.pct+' %'}
@@ -71,7 +71,7 @@ const visitCore=function visitCore(){
    row.append(day,rowText(v.student,[v.class,v.company].filter(Boolean).join(' · '),v.late?'Date passée, à confirmer':v.record?recordState(v):'',v.late?'is-late':v.complete?'is-done':''));row.insertAdjacentHTML('beforeend',chevron);row.onclick=()=>openSheet(v);return row}));
   q('homeNextBlock').hidden=!b.next.length;q('homeAllNext').hidden=b.next.length<=3;
   q('homePlanList').replaceChildren(...b.plan.slice(0,2).map(planRow));q('homePlanBlock').hidden=!b.plan.length;
-  const empty=!b.next.length&&!b.plan.length;q('homeEmpty').hidden=!empty;q('homeChoose').hidden=count>0;
+  const empty=!b.next.length&&!b.plan.length;q('homeEmpty').hidden=!empty;q('homeChoose').hidden=q('homeExample').hidden=count>0;
   if(empty){setText(q('homeEmptyTitle'),count?b.done.length?'Toutes les visites sont faites':'Aucun élève dans vos classes':'Aucune classe suivie');setText(q('homeEmptyText'),count?b.done.length?'Retrouvez les fiches dans « Mes fiches ».':'Ajoutez des élèves dans « Mes classes ».':'Choisissez vos classes pour voir les élèves à visiter.')}
  }
  const original=renderHome;renderHome=function(){original();paintHome()};
@@ -153,7 +153,8 @@ const visitCore=function visitCore(){
  q('seeOpen').onclick=()=>{const v=seen;if(v.record){shut();switchRecord(v.record)}else startRecord(entry(v))};
  function startRecord(v){const s=db.stages[R.classKey(v.level,v.class)]||{},r=fresh();delete r.data.customGrid;Object.assign(r.data,{level:v.level,class:v.class,student:v.student,visit:v.date});for(const [k,t] of [['company',v.company],['tutor',v.tutor],['periodStart',s.start],['periodEnd',s.end],['period',periodText(s.start,s.end)]])if(t)r.data[k]=t;adoptDefaultGrid(r.data);
   if(!metrics(d).started)r.id=db.active;db.records[r.id]=r;v.record=r.id;shut();switchRecord(r.id,'overview')}
- /* Une fiche créée par « Nouvelle fiche » pour un élève déjà attendu rejoint sa visite prévue. */
- globalThis.pfmpLinkVisit=r=>{const v=Object.values(db.visits).find(v=>!v.done&&!Object.hasOwn(db.records,v.record||'')&&same(v,r.data));if(v)v.record=r.id};
+ /* Une fiche créée par « Nouvelle fiche » pour un élève déjà attendu rejoint sa visite prévue et reprend ce qui y est déjà saisi. */
+ const planned=globalThis.pfmpPlanned=x=>Object.values(db.visits).find(v=>!v.done&&!Object.hasOwn(db.records,v.record||'')&&same(v,x));
+ globalThis.pfmpLinkVisit=r=>{const x=r.data,s=stageOf(x),v=planned(x);if(v){v.record=r.id;for(const k of ['company','tutor'])x[k]||=v[k]}if(s&&x.period===periodText(s.start,s.end)){x.periodStart=s.start;x.periodEnd=s.end}};globalThis.pfmpStage=x=>stageOf(x)||{};
  renderHome();
 })(visitCore());

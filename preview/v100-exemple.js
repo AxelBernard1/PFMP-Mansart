@@ -48,6 +48,6 @@ const exampleCore=function exampleCore(V){
   box.showModal();box.scrollTop=0}
  q('openExample').onclick=()=>{q('homeMoreDialog').close();show()};q('homeExample').onclick=show;q('closeExample').onclick=()=>box.close();
  q('exampleOpen').onclick=()=>{if(!db.example||sure())open()};q('exampleReplace').onclick=open;q('exampleRecords').onclick=()=>{box.close();q('homeRecords').click()};q('exampleQuit').onclick=quit;
- const before=renderHome;renderHome=function(){before();q('exampleBand').hidden=!db.example;q('homeExample').hidden=q('homeChoose').hidden};
+ const before=renderHome;renderHome=function(){before();q('exampleBand').hidden=!db.example};
  renderHome();
 })(visitCore());

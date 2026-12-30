@@ -193,9 +193,10 @@ $('#recordList').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(
 function download(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}$('#backup').onclick=()=>{$('#records').close();$('#openFullBackup').click()};$('#restore').onclick=()=>toast('Restauration désactivée dans la démonstration.');$('#importFile').onchange=e=>{e.target.value=''};
 function reportSections(){return cfg.map(s=>({title:s.title,scale:s.ratings?scales:null,rows:[...(s.ratings||[]).map(([k,t])=>[t,d[k],false,true]),...(s.groups||[]).map(([k,t])=>[t,Array.isArray(d[k])?d[k].join(' · '):d[k]]),...(s.fields||[]).filter(([k,t,type,required])=>required||done(k)).map(([k,t])=>[t,d[k]]),...(s.custom==='signatures'?[...(done('signatureNote')?[['Nom, fonction, cachet ou remarque',d.signatureNote]]:[]),...sigs.map(([k,t])=>[t,d[k],true])]:[])]}))}
 function imageLoad(src){return new Promise(resolve=>{let im=new Image();im.onload=()=>resolve(im);im.onerror=()=>resolve(null);im.src=src})}
-/* V1.0 : module PDF chargé juste après l’affichage, pour rester utilisable si le réseau est coupé ensuite ; nouvel essai à chaque demande. */
-let pdfModule=null;
-function pdfReady(){return pdfModule??=new Promise((ok,no)=>{const s=document.createElement('script');s.src='./v037-pdf.js';s.onload=ok;s.onerror=()=>{s.remove();pdfModule=null;no(Error('vérifiez la connexion, puis réessayez.'))};document.head.append(s)})}
+/* V1.0 : PDF et classe d’exemple chargés juste après l’affichage, pour rester utilisables si le réseau est coupé ensuite ; nouvel essai à chaque demande. */
+const laterFiles={pdf:'./v037-pdf.js',example:'./v100-exemple.js'},laterReady={};
+function later(k){return laterReady[k]??=new Promise((ok,no)=>{const s=document.createElement('script');s.src=laterFiles[k];s.onload=ok;s.onerror=()=>{s.remove();delete laterReady[k];no(Error('vérifiez la connexion, puis réessayez.'))};document.head.append(s)})}
+const pdfReady=()=>later('pdf');
 async function makePDF(){const snapshot=structuredClone(d),sections=structuredClone(reportSections()),missingCount=cfg.flatMap(s=>keys(s)).filter(k=>!done(k)).length,profile=structuredClone(profiles[profileOf(snapshot)]);await pdfReady();return buildVisitPDF({snapshot,sections,missingCount,profile},{imageLoad,document})}
 $('#pdf').onclick=()=>toast('Préparation indisponible : rechargez la démonstration.');
 let uiReady=false,screen='home',viewMode='overview',guidePos=0;

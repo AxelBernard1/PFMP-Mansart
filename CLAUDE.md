@@ -19,12 +19,13 @@ Application web statique HTML/CSS/JavaScript sans dépendance de production, ser
 - preview/index.html : structure, dialogues, CSP, ordre des ressources.
 - preview/v060-base.css : base historique compactée ; preview/v061-design.css : système de design et corrections visuelles.
 - preview/v018-mansart.js : référentiel du lycée et classes.
-- preview/v037-pdf.js : génération PDF locale, pagination. Chargé après l’affichage par pdfReady() (v058-app.js), donc absent des balises script de index.html.
+- preview/v037-pdf.js : génération PDF locale, pagination. Chargé après l’affichage par later() (v058-app.js), comme v100-exemple.js : tous deux absents des balises script de index.html.
 - preview/v058-app.js : état, règles de complétude, formulaires, parcours et bibliothèque.
 - preview/v036-classes.js : sélection Mes classes, listes fictives.
 - preview/v022-organisation.js : outils d'organisation et sauvegarde chiffrée.
 - preview/v048-journey.js : création et recherche d'élève, historique.
 - preview/v100-visites.js : suivi des visites (à planifier, prévues, faites), dates de stage par classe, bilan de classe en PDF.
+- preview/v100-motion.js : animations (règles et durées dans docs/DESIGN-SYSTEM.md).
 - preview/v100-exemple.js : classe d’exemple fictive, signatures « Spécimen », remplacement et rétablissement de la session.
 - preview/v0603-interface.js : apparence, confidentialité et contrôleur transactionnel de signature.
 - preview/v040-viewport.js : clavier et géométrie mobile.

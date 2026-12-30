@@ -79,6 +79,6 @@ Une animation explique d'où vient un écran, confirme un geste ou montre une pr
 | appuyer sur un bouton principal | contraction de 2 % | 100 ms, retour 300 ms |
 
 - Courbes : `cubic-bezier(.22,1,.36,1)` partout, `(.32,.72,0,1)` pour les fenêtres, `(.34,1.4,.64,1)` pour les pastilles vertes seulement.
-- « Réduire les animations » : aucun mouvement. La fenêtre de signature et le masque de confidentialité ne sont jamais animés ; une fenêtre ne bouge pas non plus quand le clavier est ouvert.
+- « Réduire les animations » : aucun mouvement. La fenêtre de signature et le masque de confidentialité ne sont jamais animés ; le mouvement d'une fenêtre est choisi une fois, à son ouverture : ni le clavier ni une rotation ne le relancent.
 - La fermeture d'une fenêtre reste immédiate.
 - Code : `preview/v100-motion.js` et la fin de `v061-design.css`. Au repos, le rendu est celui des maquettes.

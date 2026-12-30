@@ -11,8 +11,8 @@ function setCount(el,value){const old=el.textContent,up=value>Number(old)?1:-1;i
  let closed=-1e3;
  new MutationObserver(list=>{for(const {target:t,attributeName:a,oldValue:old} of list){
   if(t.tagName==='DIALOG'&&a==='open'){
-   /* Une fenêtre qui en remplace une autre se fond au lieu de remonter depuis le bas. */
-   if(t.open){if(old===null)t.classList.toggle('is-swap',performance.now()-closed<80)}else closed=performance.now();
+   /* Mouvement choisi à l’ouverture seulement : ni le clavier ni une rotation ne le relancent. Une fenêtre qui en remplace une autre se fond. */
+   if(!t.open)closed=performance.now();else if(old===null&&!/^(sig|privacy).*Dialog$/.test(t.id)){const kb=document.documentElement.classList.contains('keyboard-visible'),up=innerWidth<=600&&performance.now()-closed>80;t.classList.toggle('is-up',!kb&&up);t.classList.toggle('is-in',!kb&&!up)}
   }else if(a==='aria-pressed'&&old==='false'&&t.ariaPressed==='true'&&!calmMotion.matches)slide(t);
  }}).observe(document.body,{subtree:true,attributes:true,attributeOldValue:true,attributeFilter:['open','aria-pressed']});
  /* Sélecteurs : la pastille glisse de l’ancien choix au nouveau, puis le rendu habituel reprend. */

@@ -97,7 +97,7 @@ const rosterCore = function rosterCore(){
   const recent=dated[0],previous=recent&&dated.find(r=>r.data.visit<recent.data.visit);
   if(previous){const prior=new Map(configFor(previous.data).flatMap(s=>s.ratings||[])),keys=configFor(recent.data).flatMap(s=>s.ratings||[]).filter(([k,label])=>prior.get(k)===label).map(([k])=>k),v=C.compare(previous.data,recent.data,keys),n=v.up+v.same+v.down;q('rosterCompare').textContent=n?`Entre ${recordLogic.frenchDate(previous.data.visit)} et ${recordLogic.frenchDate(recent.data.visit)} : ${plural(v.up,'critère')} en progression, ${plural(v.same,'stable')}, ${v.down} en recul, sur ${plural(n,'critère comparable','critères comparables')}. Les réponses « Non observé » sont exclues.`:'Aucun critère comparable dans les deux fiches.'}
   else q('rosterCompare').textContent='La comparaison requiert deux fiches complètes, datées de jours différents, du même profil.';
-  q('prepCompany').value='';q('prepJob').value='';q('prepPeriod').value='';q('prepDate').value='';q('rosterDialog').close();q('rosterStudent').showModal();
+  q('prepCompany').value='';q('prepJob').value='';{const s=globalThis.pfmpStage?.(x)||{};q('prepPeriod').value=periodText(s.start,s.end)}q('prepDate').value=globalThis.pfmpPlanned?.({student:x.name,class:x.class,level:x.level})?.date||'';q('rosterDialog').close();q('rosterStudent').showModal();
  }
  q('homeClasses').onclick=show;q('recordsClasses').onclick=show;
  q('closeRoster').onclick=()=>q('rosterDialog').close();
